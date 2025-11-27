@@ -12,6 +12,23 @@ AI支援開発に最適化されたプロジェクトテンプレート集です
 
 ### クイックスタート
 
+#### 方法1: CLI ツール（推奨）
+
+```bash
+# CLIをインストール
+cd cli && ./install.sh
+
+# プロジェクト作成（インタラクティブ）
+aiuelab
+
+# または直接指定
+aiuelab new nextjs my-app
+aiuelab new laravel my-api
+aiuelab new ios MyApp
+```
+
+#### 方法2: 手動コピー
+
 ```bash
 # 1. テンプレートをコピー
 cp -r nextjs-template ~/Projects/my-new-app
