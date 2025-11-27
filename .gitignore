@@ -180,3 +180,25 @@ docs/_build/
 *.zip
 *.tar.gz
 *.rar
+
+# ========================================
+# Sensitive / Secret Files
+# ========================================
+# Actual API keys and secrets (never commit!)
+**/secrets.yaml
+**/secrets.yml
+**/secrets.json
+**/*.secret
+**/*.secrets
+**/credentials.json
+**/service-account.json
+
+# MCP config with actual keys (use .example version instead)
+mcp_unified_config.local.yaml
+.env.secrets
+
+# BFG Repo-Cleaner artifacts
+*.bfg-report
+
+# Git filter-repo artifacts
+.git-rewrite/
