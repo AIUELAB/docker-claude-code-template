@@ -1,0 +1,6 @@
+[submodule "laravel-template"]
+	path = laravel-template
+	url = git@github.com:AIUELAB/laravel-claude-code-template.git
+[submodule "nextjs-template"]
+	path = nextjs-template
+	url = git@github.com:AIUELAB/nextjs-claude-code-template.git
