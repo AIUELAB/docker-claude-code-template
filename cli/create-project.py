@@ -173,12 +173,18 @@ def initialize_git(dest_path: Path):
 def run_setup(dest_path: Path):
     """Run the template setup script if available."""
     setup_script = dest_path / "scripts" / "setup-project.sh"
-    
+
     if setup_script.exists():
         print(f"\n{Colors.CYAN}Running setup script...{Colors.ENDC}")
-        run_setup = input(f"{Colors.YELLOW}Run interactive setup? [Y/n]: {Colors.ENDC}").strip().lower()
-        
-        if run_setup != "n":
+        try:
+            run_setup_input = input(f"{Colors.YELLOW}Run interactive setup? [Y/n]: {Colors.ENDC}").strip().lower()
+        except EOFError:
+            # Non-interactive environment, skip setup
+            print(f"{Colors.YELLOW}⚠ Non-interactive mode, skipping setup script{Colors.ENDC}")
+            print(f"{Colors.CYAN}Run 'make init' in the project directory to set up later{Colors.ENDC}")
+            return False
+
+        if run_setup_input != "n":
             try:
                 subprocess.run(
                     ["bash", str(setup_script)],
@@ -188,7 +194,7 @@ def run_setup(dest_path: Path):
                 return True
             except subprocess.CalledProcessError:
                 print(f"{Colors.YELLOW}⚠ Setup script encountered issues{Colors.ENDC}")
-    
+
     return False
 
 
