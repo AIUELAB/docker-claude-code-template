@@ -124,7 +124,7 @@ if [ -d "$KEY_DIR" ]; then
     echo "キーディレクトリを検出: ${KEY_DIR}"
     echo ""
 
-    ***REMOVED***
+    # Anthropic API Key
     if [ -f "${KEY_DIR}/anthropic_api_key.txt" ] || [ -f "${KEY_DIR}/ANTHROPIC_API_KEY.txt" ]; then
         KEY_FILE="${KEY_DIR}/anthropic_api_key.txt"
         [ -f "${KEY_DIR}/ANTHROPIC_API_KEY.txt" ] && KEY_FILE="${KEY_DIR}/ANTHROPIC_API_KEY.txt"
@@ -140,7 +140,7 @@ if [ -d "$KEY_DIR" ]; then
         fi
     fi
 
-    ***REMOVED***
+    # OpenAI API Key
     if [ -f "${KEY_DIR}/openai_api_key.txt" ] || [ -f "${KEY_DIR}/OPENAI_API_KEY.txt" ]; then
         KEY_FILE="${KEY_DIR}/openai_api_key.txt"
         [ -f "${KEY_DIR}/OPENAI_API_KEY.txt" ] && KEY_FILE="${KEY_DIR}/OPENAI_API_KEY.txt"

@@ -42,7 +42,7 @@ if [[ -f "$KEY_DIR/supabase-001-final-hourglass-episode-database-api-key.txt" ]]
     echo "  ✅ SUPABASE_ANON_KEY loaded"
 fi
 
-***REMOVED***
+# Anthropic API Key
 if [[ -f "$KEY_DIR/anthropic_api_key.txt" ]]; then
     export ANTHROPIC_API_KEY=$(cat "$KEY_DIR/anthropic_api_key.txt" | tr -d '\n')
     echo "  ✅ ANTHROPIC_API_KEY loaded"
@@ -50,7 +50,7 @@ else
     echo "  ⚠️ anthropic_api_key.txt not found"
 fi
 
-***REMOVED***
+# OpenAI API Key
 if [[ -f "$KEY_DIR/OPENAI_API_KEY.txt" ]]; then
     export OPENAI_API_KEY=$(cat "$KEY_DIR/OPENAI_API_KEY.txt" | tr -d '\n')
     echo "  ✅ OPENAI_API_KEY loaded"
@@ -58,7 +58,7 @@ else
     echo "  ⚠️ OPENAI_API_KEY.txt not found"
 fi
 
-***REMOVED***
+# Firecrawl API Key
 if [[ -f "$KEY_DIR/Firecrawl API Key.txt" ]]; then
     export FIRECRAWL_API_KEY=$(cat "$KEY_DIR/Firecrawl API Key.txt" | tr -d '\n')
     echo "  ✅ FIRECRAWL_API_KEY loaded"

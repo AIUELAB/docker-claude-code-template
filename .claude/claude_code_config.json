@@ -8,7 +8,7 @@
       ],
       "env": {
         "N8N_API_URL": "http://localhost:5678",
-        "N8N_API_KEY": "***REMOVED***"
+        "N8N_API_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI1NzZhYjk3NS03MzViLTQ4ODctODRjNC1jYTg3Y2Y1MWVlOWUiLCJpc3MiOiJuOG4iLCJhdWQiOiJwdWJsaWMtYXBpIiwiaWF0IjoxNzU1NjUyNjQ3LCJleHAiOjE3NjMzNTU2MDB9.FLx49Rzi_10oHK0huI2AMqPz_YjTJ5yenMQohBVF9b8"
       }
     }
   }

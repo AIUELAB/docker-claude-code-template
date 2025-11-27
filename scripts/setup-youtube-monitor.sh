@@ -64,7 +64,7 @@ if [[ "$(uname -s)" != "Darwin" ]]; then
 fi
 echo_success "OS: macOS $(sw_vers -productVersion)"
 
-***REMOVED***チェック
+# YouTube API Keyチェック
 if [ -z "${YOUTUBE_API_KEY:-}" ] && [ -z "${GOOGLE_API_KEY:-}" ]; then
     echo_warning "YouTube API Keyが設定されていません"
     echo_info "人気度スコア取得には以下のいずれかの環境変数が必要です:"
