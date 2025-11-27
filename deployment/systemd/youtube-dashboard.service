@@ -1,0 +1,39 @@
+[Unit]
+Description=YouTube API Quota Dashboard
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/youtube-dashboard
+Environment="PATH=/opt/youtube-dashboard/venv/bin:/usr/bin"
+Environment="PYTHONPATH=/opt/youtube-dashboard"
+EnvironmentFile=/opt/youtube-dashboard/.env.production
+ExecStart=/opt/youtube-dashboard/venv/bin/uvicorn \
+    src.tech_auto_adopter.dashboard.app:app \
+    --host ${DASHBOARD_HOST} \
+    --port ${DASHBOARD_PORT} \
+    --workers ${DASHBOARD_WORKERS} \
+    --log-level ${LOG_LEVEL}
+
+# プロセス管理
+Restart=always
+RestartSec=10s
+StartLimitInterval=300
+StartLimitBurst=10
+
+# セキュリティ設定
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/youtube-dashboard/.tech_cache /var/log/youtube-dashboard
+
+# リソース制限
+LimitNOFILE=65536
+MemoryLimit=1G
+CPUQuota=200%
+
+[Install]
+WantedBy=multi-user.target

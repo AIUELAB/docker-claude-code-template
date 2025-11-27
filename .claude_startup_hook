@@ -1,0 +1,18 @@
+#!/bin/bash
+# Claude Code Startup Hook
+# Auto-executed when opening this project in Cursor/Claude Code
+
+SESSION_STATE=".session/CURRENT_SESSION.md"
+RECOVERY_PROMPT=".session/RECOVERY_PROMPT.txt"
+
+# Check if this is a recovery scenario
+if [ -f "$SESSION_STATE" ] && [ -f "$RECOVERY_PROMPT" ]; then
+    echo "🔄 Session Recovery Detected"
+    echo ""
+    echo "Previous session state found. Auto-recovery will be triggered."
+    echo ""
+    echo "Recovery prompt:"
+    cat "$RECOVERY_PROMPT"
+    echo ""
+    echo "This message will be automatically sent to Claude Code."
+fi

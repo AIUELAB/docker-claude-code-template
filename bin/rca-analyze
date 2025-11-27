@@ -1,0 +1,236 @@
+#!/usr/bin/env python3
+"""
+RCA-Kaizen Loop: AI支援分析ツール
+
+Usage:
+    bin/rca-analyze <event-id> [--auto-postmortem] [--ai-insights]
+"""
+
+import argparse
+import sys
+from pathlib import Path
+from datetime import datetime
+import json
+
+# プロジェクトルートをパスに追加
+sys.path.insert(0, str(Path(__file__).parent.parent))
+
+from src.rca_kaizen.failure_detector import create_detector, FailureEvent
+from src.rca_kaizen.ml_analyzer import create_ml_analyzer, RCAInsight
+
+try:
+    from src.rca_kaizen.proactive_monitor import create_proactive_monitor
+    PROACTIVE_AVAILABLE = True
+except ImportError:
+    PROACTIVE_AVAILABLE = False
+
+
+def analyze_event(event_id: str, auto_postmortem: bool = False, ai_insights: bool = True):
+    """イベントを分析"""
+
+    project_root = Path.cwd()
+    detector = create_detector(project_root)
+
+    # イベント取得
+    recent_events = detector.get_recent_events(hours=24*7)  # 7日間
+
+    event = None
+    for e in recent_events:
+        if event_id in e.title or event_id in e.description:
+            event = e
+            break
+
+    if not event:
+        print(f"❌ イベントが見つかりません: {event_id}")
+        print(f"\n💡 最近のイベント:")
+        for e in recent_events[:5]:
+            print(f"   - {e.timestamp.strftime('%Y-%m-%d %H:%M')} | {e.title}")
+        sys.exit(1)
+
+    print("=" * 70)
+    print(f"🔍 RCA分析: {event.title}")
+    print("=" * 70)
+    print(f"\n📅 発生時刻: {event.timestamp.strftime('%Y-%m-%d %H:%M:%S')}")
+    print(f"🎯 カテゴリ: {event.category.value}")
+    print(f"⚠️  重要度: {event.severity.value}")
+    print(f"\n📝 説明:\n{event.description}\n")
+
+    if ai_insights:
+        print("\n🤖 AI支援分析を実行中...\n")
+
+        ml_analyzer = create_ml_analyzer(project_root)
+        insight = ml_analyzer.analyze_failure(event)
+
+        print(f"✅ 信頼度: {insight.confidence * 100:.1f}%")
+        print(f"🎯 リスクスコア: {insight.risk_score:.1f}/10.0\n")
+
+        print("🔍 推定される根本原因:")
+        for i, cause in enumerate(insight.root_causes[:5], 1):
+            print(f"   {i}. {cause}")
+
+        print("\n💡 推奨対策:")
+        for i, action in enumerate(insight.suggested_actions[:5], 1):
+            print(f"   {i}. {action}")
+
+        if insight.similar_incidents:
+            print(f"\n📚 類似インシデント ({len(insight.similar_incidents)}件):")
+            for inc in insight.similar_incidents[:3]:
+                sim = inc.get("similarity", 0.0)
+                title = inc.get("title", "不明")
+                print(f"   - {title} (類似度: {sim * 100:.1f}%)")
+
+        if insight.related_patterns:
+            print(f"\n🔗 関連パターン:")
+            for pattern in insight.related_patterns:
+                print(f"   - {pattern}")
+
+        print(f"\n📊 影響範囲推定:")
+        for key, value in insight.impact_estimation.items():
+            print(f"   - {key}: {value}")
+
+        # 自動化提案
+        automations = ml_analyzer.suggest_automation(event)
+        if automations:
+            print(f"\n⚙️  自動化提案:")
+            for auto in automations:
+                print(f"   - {auto}")
+
+    # Postmortem自動作成
+    if auto_postmortem:
+        print("\n" + "=" * 70)
+        print("📝 Postmortem自動作成")
+        print("=" * 70)
+
+        from bin.new_postmortem import create_postmortem
+
+        # AIインサイトを含むPostmortem作成
+        postmortem_path = create_postmortem(
+            title=event.title,
+            priority=event.severity.value,
+            session_id=event.session_id or "N/A"
+        )
+
+        if ai_insights and 'insight' in locals():
+            # Postmortemにインサイトを追記
+            append_insights_to_postmortem(postmortem_path, event, insight)
+
+        print(f"\n✅ Postmortem作成完了: {postmortem_path}")
+        print("\n📝 次のステップ:")
+        print(f"   1. エディタで開く: {postmortem_path}")
+        print(f"   2. AI推定を確認・修正")
+        print(f"   3. bin/new-regression <issue-id> で回帰テスト作成")
+
+
+def append_insights_to_postmortem(filepath: Path, event: FailureEvent, insight: RCAInsight):
+    """PostmortemにAIインサイトを追記"""
+
+    content = filepath.read_text()
+
+    # AI推定セクションを追加
+    ai_section = f"""
+
+---
+
+## 🤖 AI支援分析結果
+
+**分析日時**: {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
+**信頼度**: {insight.confidence * 100:.1f}%
+**リスクスコア**: {insight.risk_score:.1f}/10.0
+
+### 推定される根本原因
+
+"""
+
+    for i, cause in enumerate(insight.root_causes, 1):
+        ai_section += f"{i}. {cause}\n"
+
+    ai_section += """
+### 推奨対策
+
+"""
+
+    for i, action in enumerate(insight.suggested_actions, 1):
+        ai_section += f"{i}. {action}\n"
+
+    if insight.similar_incidents:
+        ai_section += f"""
+### 類似インシデント ({len(insight.similar_incidents)}件)
+
+"""
+        for inc in insight.similar_incidents:
+            sim = inc.get("similarity", 0.0)
+            title = inc.get("title", "不明")
+            ai_section += f"- **{title}** (類似度: {sim * 100:.1f}%)\n"
+            if "countermeasure" in inc:
+                ai_section += f"  - 対策: {inc['countermeasure']}\n"
+
+    if insight.related_patterns:
+        ai_section += "\n### 関連パターン\n\n"
+        for pattern in insight.related_patterns:
+            ai_section += f"- {pattern}\n"
+
+    ai_section += f"""
+### 影響範囲推定
+
+"""
+    for key, value in insight.impact_estimation.items():
+        ai_section += f"- **{key}**: {value}\n"
+
+    # TODO部分にAI推定を挿入
+    content = content.replace(
+        "## 🧪 根本原因分析（Root Cause Analysis）",
+        ai_section + "\n## 🧪 根本原因分析（Root Cause Analysis）"
+    )
+
+    # WHY_1-5にAI推定を事前記入
+    if len(insight.root_causes) >= 1:
+        content = content.replace("{{WHY_1}}", insight.root_causes[0] if len(insight.root_causes) > 0 else "TODO")
+    if len(insight.root_causes) >= 2:
+        content = content.replace("{{WHY_2}}", insight.root_causes[1] if len(insight.root_causes) > 1 else "TODO")
+
+    filepath.write_text(content)
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="RCA-Kaizen Loop: AI支援分析ツール",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""
+Examples:
+    # イベント分析
+    bin/rca-analyze "認証エラー"
+
+    # AI分析 + Postmortem自動作成
+    bin/rca-analyze "認証エラー" --auto-postmortem
+
+    # AIインサイトなし
+    bin/rca-analyze "データ不整合" --no-ai-insights
+        """
+    )
+
+    parser.add_argument("event_id", help="イベントID または キーワード")
+    parser.add_argument(
+        "--auto-postmortem",
+        action="store_true",
+        help="Postmortemを自動作成"
+    )
+    parser.add_argument(
+        "--no-ai-insights",
+        dest="ai_insights",
+        action="store_false",
+        help="AI分析を無効化"
+    )
+
+    args = parser.parse_args()
+
+    try:
+        analyze_event(args.event_id, args.auto_postmortem, args.ai_insights)
+    except Exception as e:
+        print(f"❌ エラー: {e}", file=sys.stderr)
+        import traceback
+        traceback.print_exc()
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

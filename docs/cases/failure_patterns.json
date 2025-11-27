@@ -1,0 +1,36 @@
+[
+  {
+    "pattern_id": "session_context_loss_001",
+    "title": "Session context loss due to unexpected Cursor termination",
+    "description": "Cursor was accidentally closed without saving session state, causing loss of work context",
+    "category": "data_inconsistency",
+    "severity": "P1_HIGH",
+    "root_causes": [
+      "No automatic session save on Cursor exit",
+      "Manual intervention required to save session state",
+      "Exit hooks not configured"
+    ],
+    "countermeasures": [
+      "Implement automatic session save on Cursor exit",
+      "Create exit hooks that trigger session state persistence",
+      "Integrate with RCA-Kaizen Loop for automatic prevention",
+      "Add background monitoring for Cursor process termination"
+    ],
+    "frequency": 1,
+    "first_occurrence": "2025-10-17T19:33:00",
+    "last_occurrence": "2025-10-17T19:33:00",
+    "affected_modules": [".session/", "Session Recording System"],
+    "reproduction_steps": [
+      "Start working on a task in Cursor",
+      "Accidentally close Cursor application",
+      "Reopen Cursor - session context is lost",
+      "Manual recovery required using recovery prompts"
+    ],
+    "prevention_strategy": {
+      "proactive_monitoring": true,
+      "automatic_save": true,
+      "exit_hooks": true,
+      "background_watcher": true
+    }
+  }
+]

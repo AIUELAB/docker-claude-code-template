@@ -1,0 +1,40 @@
+{
+  "system": {
+    "auto_fix_enabled": true,
+    "real_time_monitoring": true,
+    "dashboard_port": 5000,
+    "alert_threshold": {
+      "critical": 1,
+      "high": 3,
+      "medium": 5,
+      "low": 10
+    }
+  },
+  "monitoring": {
+    "file_patterns": [
+      "*.py",
+      "*.js",
+      "*.ts",
+      "*.json",
+      "*.yaml",
+      "*.yml"
+    ],
+    "excluded_paths": [
+      "__pycache__",
+      "node_modules",
+      ".git",
+      "venv",
+      ".venv"
+    ],
+    "check_interval": 5
+  },
+  "notification": {
+    "enabled": true,
+    "channels": [
+      "console",
+      "dashboard",
+      "log"
+    ],
+    "min_severity": "MEDIUM"
+  }
+}

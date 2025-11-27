@@ -1,0 +1,196 @@
+#!/usr/bin/env python3
+"""
+OpenAI APIコスト履歴エクスポートCLI
+
+使用例:
+  # CSV形式でエクスポート
+  ./bin/openai-export --format csv --output costs.csv
+
+  # 期間指定
+  ./bin/openai-export --format csv --start 2025-01-01 --end 2025-01-31 -o january.csv
+
+  # モデル指定
+  ./bin/openai-export --format json --model gpt-5-pro -o gpt5_costs.json
+
+  # サマリーエクスポート
+  ./bin/openai-export --summary --days 30 -o summary.json
+"""
+
+import sys
+import argparse
+from pathlib import Path
+from datetime import datetime
+
+# プロジェクトルートをPYTHONPATHに追加
+project_root = Path(__file__).parent.parent
+sys.path.insert(0, str(project_root))
+
+from src.openai_cost_exporter import (
+    OpenAICostExporter,
+    ExportOptions,
+    export_to_csv,
+    export_to_json
+)
+
+
+def main():
+    """メイン処理"""
+    parser = argparse.ArgumentParser(
+        description="OpenAI APIコスト履歴エクスポート",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""
+使用例:
+  # CSV形式でエクスポート
+  %(prog)s --format csv --output costs.csv
+
+  # 期間指定（2025年1月）
+  %(prog)s --format csv --start 2025-01-01 --end 2025-01-31 -o january.csv
+
+  # GPT-5 Proのみ
+  %(prog)s --format json --model gpt-5-pro -o gpt5_costs.json
+
+  # Pretty Print JSON
+  %(prog)s --format json --pretty -o costs.json
+
+  # 30日間サマリー
+  %(prog)s --summary --days 30 -o summary.json
+        """
+    )
+
+    parser.add_argument(
+        "-o", "--output",
+        type=str,
+        required=True,
+        help="出力ファイルパス"
+    )
+
+    parser.add_argument(
+        "-f", "--format",
+        type=str,
+        choices=["csv", "json"],
+        default="csv",
+        help="出力形式（デフォルト: csv）"
+    )
+
+    parser.add_argument(
+        "--pretty",
+        action="store_true",
+        help="JSON Pretty Print有効化"
+    )
+
+    parser.add_argument(
+        "--start",
+        type=str,
+        help="開始日（YYYY-MM-DD形式）"
+    )
+
+    parser.add_argument(
+        "--end",
+        type=str,
+        help="終了日（YYYY-MM-DD形式）"
+    )
+
+    parser.add_argument(
+        "--model",
+        type=str,
+        help="モデルフィルター（例: gpt-5-pro）"
+    )
+
+    parser.add_argument(
+        "--no-metadata",
+        action="store_true",
+        help="メタデータを除外"
+    )
+
+    parser.add_argument(
+        "--summary",
+        action="store_true",
+        help="サマリーエクスポートモード"
+    )
+
+    parser.add_argument(
+        "--days",
+        type=int,
+        default=30,
+        help="サマリー期間（日数、デフォルト: 30）"
+    )
+
+    args = parser.parse_args()
+
+    # 日付検証
+    if args.start:
+        try:
+            datetime.fromisoformat(args.start)
+        except ValueError:
+            print(f"❌ 無効な開始日形式: {args.start}", file=sys.stderr)
+            print("   正しい形式: YYYY-MM-DD（例: 2025-01-01）", file=sys.stderr)
+            return 1
+
+    if args.end:
+        try:
+            datetime.fromisoformat(args.end)
+        except ValueError:
+            print(f"❌ 無効な終了日形式: {args.end}", file=sys.stderr)
+            print("   正しい形式: YYYY-MM-DD（例: 2025-01-31）", file=sys.stderr)
+            return 1
+
+    # エクスポーター初期化
+    exporter = OpenAICostExporter()
+
+    try:
+        if args.summary:
+            # サマリーエクスポート
+            print(f"📊 サマリーエクスポート（過去{args.days}日間）...")
+            result = exporter.export_summary(
+                output_path=Path(args.output),
+                days=args.days
+            )
+        else:
+            # 通常エクスポート
+            print(f"📤 データエクスポート開始...")
+            print(f"   形式: {args.format.upper()}")
+            if args.start:
+                print(f"   期間: {args.start} 〜 {args.end or '現在'}")
+            if args.model:
+                print(f"   モデル: {args.model}")
+
+            options = ExportOptions(
+                format="json_pretty" if args.pretty else args.format,
+                start_date=args.start,
+                end_date=args.end,
+                model_filter=args.model,
+                include_metadata=not args.no_metadata
+            )
+
+            result = exporter.export(Path(args.output), options)
+
+        # 結果表示
+        if result["success"]:
+            print(f"\n✅ エクスポート成功!")
+            print(f"   📁 ファイル: {result['file_path']}")
+            print(f"   📊 レコード数: {result.get('records', 'N/A'):,}")
+            print(f"   💾 ファイルサイズ: {result.get('size_bytes', 0):,} bytes")
+
+            if "total_cost_usd" in result:
+                print(f"   💰 総コスト: ${result['total_cost_usd']:.2f}")
+
+            return 0
+        else:
+            print(f"❌ エクスポート失敗: {result.get('message', 'Unknown error')}", file=sys.stderr)
+            return 1
+
+    except FileNotFoundError as e:
+        print(f"❌ ファイルエラー: {e}", file=sys.stderr)
+        print("   コストデータが存在しません。", file=sys.stderr)
+        print("   先にテストスクリプトを実行してデータを生成してください:", file=sys.stderr)
+        print("   python3 scripts/test_openai_cost_system.py", file=sys.stderr)
+        return 1
+    except Exception as e:
+        print(f"❌ エラーが発生しました: {e}", file=sys.stderr)
+        import traceback
+        traceback.print_exc()
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

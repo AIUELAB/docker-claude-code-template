@@ -1,0 +1,7 @@
+# AI協調分析システム 有効化フラグ
+# このファイルが存在する場合、システム起動時に自動的にAI協調分析システムが起動されます
+
+ENABLED=true
+API_PORT=8001
+AUTO_START=true
+CREATED_AT=2025-09-23T13:17:00Z

@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""
+ML Predictions Dashboard Launcher
+
+FastAPIベースのWebダッシュボードを起動
+
+Usage:
+    ./bin/ml-dashboard                           # デフォルト設定で起動
+    ./bin/ml-dashboard --port 8080               # カスタムポート
+    ./bin/ml-dashboard --host 0.0.0.0           # 外部アクセス許可
+    ./bin/ml-dashboard --workers 4               # ワーカー数指定
+    ./bin/ml-dashboard --reload                  # 開発モード（ホットリロード）
+"""
+
+import argparse
+import sys
+from pathlib import Path
+
+# プロジェクトルートをパスに追加
+project_root = Path(__file__).parent.parent
+sys.path.insert(0, str(project_root))
+
+
+def main():
+    """メインエントリーポイント"""
+    parser = argparse.ArgumentParser(
+        description="ML Predictions Dashboard Launcher",
+        formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+
+    parser.add_argument(
+        "--host",
+        type=str,
+        default="127.0.0.1",
+        help="Host to bind (default: 127.0.0.1)"
+    )
+
+    parser.add_argument(
+        "--port",
+        type=int,
+        default=8300,
+        help="Port to bind (default: 8300)"
+    )
+
+    parser.add_argument(
+        "--workers",
+        type=int,
+        default=1,
+        help="Number of worker processes (default: 1)"
+    )
+
+    parser.add_argument(
+        "--reload",
+        action="store_true",
+        help="Enable hot reload (development mode)"
+    )
+
+    parser.add_argument(
+        "--log-level",
+        type=str,
+        default="info",
+        choices=["critical", "error", "warning", "info", "debug"],
+        help="Log level (default: info)"
+    )
+
+    parser.add_argument(
+        "--project-root",
+        type=str,
+        default=".",
+        help="Project root directory (default: current directory)"
+    )
+
+    args = parser.parse_args()
+
+    # ダッシュボード起動
+    print("=" * 60)
+    print("🤖 ML Predictions Dashboard")
+    print("=" * 60)
+    print(f"Host:        {args.host}")
+    print(f"Port:        {args.port}")
+    print(f"Workers:     {args.workers}")
+    print(f"Reload:      {args.reload}")
+    print(f"Log Level:   {args.log_level}")
+    print(f"Project:     {args.project_root}")
+    print("=" * 60)
+    print(f"\n🌐 Dashboard URL: http://{args.host}:{args.port}")
+    print(f"📊 Predictions:   http://{args.host}:{args.port}/predictions")
+    print(f"📈 Monitoring:    http://{args.host}:{args.port}/monitoring")
+    print(f"🔔 Alerts:        http://{args.host}:{args.port}/alerts")
+    print("\n Press Ctrl+C to stop\n")
+    print("=" * 60)
+
+    try:
+        import uvicorn
+        from src.unified_analytics.dashboard.dashboard_app import app
+
+        uvicorn.run(
+            app,
+            host=args.host,
+            port=args.port,
+            workers=args.workers if not args.reload else 1,  # reload は worker=1 のみ
+            reload=args.reload,
+            log_level=args.log_level
+        )
+
+    except ImportError as e:
+        print(f"\n❌ Error: Failed to import required modules: {e}")
+        print("\n💡 Please install required dependencies:")
+        print("   pip install fastapi uvicorn jinja2")
+        sys.exit(1)
+
+    except KeyboardInterrupt:
+        print("\n\n🛑 Dashboard stopped by user")
+        sys.exit(0)
+
+    except Exception as e:
+        print(f"\n❌ Error: Failed to start dashboard: {e}")
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

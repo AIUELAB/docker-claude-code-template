@@ -1,0 +1,47 @@
+# RCA-Kaizen Loop: ML/AI機能の追加依存関係
+#
+# インストール:
+#   pip install -r requirements-rca-ml.txt
+#
+# または pyproject.toml の [project.optional-dependencies] に追加:
+#   rca-ml = [...]
+
+# セマンティック検索・エンベディング
+sentence-transformers==2.7.0  # 軽量版: all-MiniLM-L6-v2
+transformers==4.41.0
+torch==2.3.0  # CPU版（GPUが必要な場合は+cu118等を追加）
+
+# 機械学習
+scikit-learn==1.5.0
+scipy==1.13.0
+
+# グラフデータベース
+networkx==3.3
+# neo4j==5.20.0  # オプション: 大規模グラフDB
+
+# 可視化・ダッシュボード
+streamlit==1.35.0
+plotly==5.22.0
+dash==2.17.0  # オプション: より高度なダッシュボード
+
+# データ処理
+pandas==2.2.2
+polars==0.20.25  # 高速データ処理（オプション）
+
+# 推薦システム
+implicit==0.7.2  # 協調フィルタリング
+surprise==0.1  # レコメンデーション（オプション）
+
+# NLPユーティリティ
+nltk==3.8.1
+spacy==3.7.4  # オプション: 高度なNLP
+
+# モデルキャッシング
+diskcache==5.6.3
+redis==5.0.4  # オプション: 分散キャッシュ
+
+# 非同期処理
+celery==5.4.0  # オプション: バックグラウンドタスク
+
+# メトリクス収集
+prometheus-client==0.20.0  # オプション: Prometheus統合

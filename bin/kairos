@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""
+KAIROS CLI - 統合コマンドラインインターフェース
+"""
+import sys
+from pathlib import Path
+
+# プロジェクトルートをPYTHONPATHに追加
+project_root = Path(__file__).parent.parent
+sys.path.insert(0, str(project_root))
+
+from src.kairos.core_engine import get_kairos_engine
+from src.kairos.agent_orchestrator import create_orchestrator
+
+
+def main():
+    """メインエントリーポイント"""
+    if len(sys.argv) < 2:
+        print("Usage: kairos <command> [args]")
+        print("\nAvailable commands:")
+        print("  analyze <task>     - タスクの複雑度を分析")
+        print("  delegate <task>    - サブエージェントへ委譲")
+        print("  stats              - 統計情報を表示")
+        print("  version            - バージョン情報を表示")
+        sys.exit(1)
+
+    command = sys.argv[1]
+
+    if command == "version":
+        print("KAIROS CLI v1.0.0")
+        print("統合MCP管理システム対応版")
+        return
+
+    # KAIROSエンジン初期化
+    kairos = get_kairos_engine(".")
+    orchestrator = create_orchestrator(".")
+
+    if command == "analyze":
+        if len(sys.argv) < 3:
+            print("Usage: kairos analyze <task_description>")
+            sys.exit(1)
+
+        task = " ".join(sys.argv[2:])
+        analysis = kairos.analyze_task(task, {})
+
+        print(f"\n📊 タスク分析結果:")
+        print(f"  複雑度: {analysis['complexity_level']}")
+        print(f"  スコア: {analysis['complexity_score']:.2f}")
+        print(f"  自動委譲推奨: {'はい' if kairos.should_auto_delegate(analysis) else 'いいえ'}")
+
+        if analysis.get("recommendations"):
+            print(f"\n💡 推奨事項:")
+            recs = analysis["recommendations"]
+            if "agent_type" in recs:
+                print(f"  エージェントタイプ: {recs['agent_type']}")
+            if "pre_checks" in recs and recs["pre_checks"]:
+                print(f"  事前チェック: {', '.join(recs['pre_checks'])}")
+
+    elif command == "delegate":
+        if len(sys.argv) < 3:
+            print("Usage: kairos delegate <task_description>")
+            sys.exit(1)
+
+        task = " ".join(sys.argv[2:])
+        delegation_info = orchestrator.delegate_task(task)
+
+        if delegation_info["should_delegate"]:
+            print(f"\n🚀 サブエージェント委譲準備完了:")
+            print(f"  エージェントタイプ: {delegation_info['agent_type']}")
+            print(f"  複雑度: {delegation_info['analysis']['complexity_level']}")
+            print(f"\n📝 委譲プロンプト:")
+            print("-" * 60)
+            print(delegation_info['prompt'])
+            print("-" * 60)
+        else:
+            print(f"\n⚡ 委譲不要 - 直接実行可能")
+            print(f"  理由: {delegation_info['reason']}")
+
+    elif command == "stats":
+        stats = orchestrator.get_delegation_stats()
+        print(f"\n📈 委譲統計:")
+        print(f"  総委譲数: {stats['total_delegations']}")
+
+        if stats.get("by_agent_type"):
+            print(f"\n  エージェント別:")
+            for agent_type, count in stats["by_agent_type"].items():
+                print(f"    {agent_type}: {count}回")
+
+    else:
+        print(f"Unknown command: {command}")
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

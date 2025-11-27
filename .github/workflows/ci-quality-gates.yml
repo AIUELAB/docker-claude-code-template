@@ -1,0 +1,297 @@
+name: Quality Gates (Ruff + Coverage)
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+env:
+  PYTHON_VERSION: "3.11"
+  MIN_COVERAGE: 9 # 現在のカバレッジ（段階的に50まで引き上げ）
+  TARGET_COVERAGE: 50
+
+jobs:
+  quality-check:
+    name: Code Quality & Coverage Gates
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # 差分比較のため全履歴取得
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest pytest-cov pytest-asyncio pytest-mock ruff
+
+      # ========================================
+      # Ruff Quality Gates
+      # ========================================
+
+      - name: Ruff - Check code style
+        id: ruff-format
+        run: |
+          echo "::group::Ruff Format Check"
+          ruff format src tests --check --diff
+          echo "::endgroup::"
+        continue-on-error: false
+
+      - name: Ruff - Lint with all rules
+        id: ruff-lint
+        run: |
+          echo "::group::Ruff Linting"
+          ruff check src tests \
+            --output-format=github \
+            --statistics \
+            --show-fixes
+          echo "::endgroup::"
+        continue-on-error: false
+
+      - name: Ruff - Security rules (Bandit equivalent)
+        id: ruff-security
+        run: |
+          echo "::group::Security Rules Check"
+          ruff check src tests \
+            --select S \
+            --output-format=github
+          echo "::endgroup::"
+        continue-on-error: false
+
+      - name: Ruff - Check for specific violations
+        run: |
+          echo "::group::Critical Rule Checks"
+
+          # RUF006: asyncio-dangling-task (修正済み)
+          echo "Checking RUF006 (asyncio-dangling-task)..."
+          ruff check src --select RUF006 --output-format=text
+
+          # S104: hardcoded-bind-all-interfaces (修正済み)
+          echo "Checking S104 (hardcoded-bind-all-interfaces)..."
+          ruff check src --select S104 --output-format=text
+
+          echo "::endgroup::"
+
+      # ========================================
+      # Coverage Quality Gates
+      # ========================================
+
+      - name: Run tests with coverage
+        id: coverage
+        run: |
+          echo "::group::Running Tests"
+          pytest tests/ \
+            -v \
+            --cov=src \
+            --cov-report=xml \
+            --cov-report=term \
+            --cov-report=json \
+            --cov-report=html \
+            --tb=short \
+            --color=yes \
+            --maxfail=5 \
+            || echo "TEST_FAILED=true" >> $GITHUB_ENV
+          echo "::endgroup::"
+
+      - name: Coverage - Extract metrics
+        id: coverage-metrics
+        run: |
+          # JSONから現在のカバレッジを抽出
+          CURRENT_COV=$(python3 << 'EOF'
+          import json
+          with open('coverage.json', 'r') as f:
+              data = json.load(f)
+              print(int(data['totals']['percent_covered']))
+          EOF
+          )
+
+          echo "CURRENT_COVERAGE=$CURRENT_COV" >> $GITHUB_ENV
+          echo "Current coverage: ${CURRENT_COV}%"
+          echo "Minimum required: ${MIN_COVERAGE}%"
+          echo "Target: ${TARGET_COVERAGE}%"
+
+      - name: Coverage - Minimum threshold gate
+        run: |
+          echo "::group::Coverage Threshold Check"
+
+          if [ "$CURRENT_COVERAGE" -lt "$MIN_COVERAGE" ]; then
+            echo "::error::❌ Coverage ($CURRENT_COVERAGE%) is below minimum threshold ($MIN_COVERAGE%)"
+            echo "::error::Please add tests to increase coverage."
+            exit 1
+          else
+            echo "::notice::✅ Coverage ($CURRENT_COVERAGE%) meets minimum threshold ($MIN_COVERAGE%)"
+          fi
+
+          # 目標に対する進捗表示
+          PROGRESS=$(( (CURRENT_COVERAGE * 100) / TARGET_COVERAGE ))
+          echo "::notice::📊 Progress to target: $CURRENT_COVERAGE% / $TARGET_COVERAGE% ($PROGRESS%)"
+
+          echo "::endgroup::"
+
+      - name: Coverage - No regression check (PR only)
+        if: github.event_name == 'pull_request'
+        run: |
+          echo "::group::Coverage Regression Check"
+
+          # mainブランチのカバレッジと比較
+          git checkout origin/${{ github.base_ref }}
+
+          # ベースブランチでカバレッジ計測
+          pytest tests/ --cov=src --cov-report=json -q || true
+
+          BASE_COV=$(python3 << 'EOF'
+          import json
+          try:
+              with open('coverage.json', 'r') as f:
+                  data = json.load(f)
+                  print(int(data['totals']['percent_covered']))
+          except:
+              print(0)
+          EOF
+          )
+
+          git checkout -
+
+          echo "Base coverage: ${BASE_COV}%"
+          echo "Current coverage: ${CURRENT_COVERAGE}%"
+
+          if [ "$CURRENT_COVERAGE" -lt "$BASE_COV" ]; then
+            DIFF=$(( BASE_COV - CURRENT_COVERAGE ))
+            echo "::warning::⚠️ Coverage decreased by ${DIFF}%"
+            echo "::warning::Please add tests for new/modified code."
+            # 警告のみで失敗させない（初期段階）
+          else
+            DIFF=$(( CURRENT_COVERAGE - BASE_COV ))
+            echo "::notice::✅ Coverage improved by ${DIFF}%"
+          fi
+
+          echo "::endgroup::"
+
+      - name: Coverage - Generate badge
+        if: github.ref == 'refs/heads/main'
+        run: |
+          # カバレッジバッジ用のJSONを生成
+          mkdir -p badges
+          cat > badges/coverage.json << EOF
+          {
+            "schemaVersion": 1,
+            "label": "coverage",
+            "message": "${CURRENT_COVERAGE}%",
+            "color": "$( [ "$CURRENT_COVERAGE" -ge 50 ] && echo 'brightgreen' || [ "$CURRENT_COVERAGE" -ge 30 ] && echo 'yellow' || echo 'red' )"
+          }
+          EOF
+
+      - name: Upload coverage reports
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-reports
+          path: |
+            coverage.xml
+            coverage.json
+            htmlcov/
+            badges/
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v4
+        if: always()
+        with:
+          file: ./coverage.xml
+          flags: unittests
+          name: codecov-quality-gates
+          fail_ci_if_error: false
+          token: ${{ secrets.CODECOV_TOKEN }}
+
+      # ========================================
+      # Summary Report
+      # ========================================
+
+      - name: Quality Gates Summary
+        if: always()
+        run: |
+          echo "# Quality Gates Summary 📊" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+          # Ruff結果
+          echo "## 🔍 Code Quality (Ruff)" >> $GITHUB_STEP_SUMMARY
+          if [ "${{ steps.ruff-format.outcome }}" == "success" ] && \
+             [ "${{ steps.ruff-lint.outcome }}" == "success" ] && \
+             [ "${{ steps.ruff-security.outcome }}" == "success" ]; then
+            echo "✅ All Ruff checks passed" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "❌ Some Ruff checks failed" >> $GITHUB_STEP_SUMMARY
+          fi
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+          # カバレッジ結果
+          echo "## 📈 Test Coverage" >> $GITHUB_STEP_SUMMARY
+          echo "- Current: **${CURRENT_COVERAGE}%**" >> $GITHUB_STEP_SUMMARY
+          echo "- Minimum: ${MIN_COVERAGE}%" >> $GITHUB_STEP_SUMMARY
+          echo "- Target: ${TARGET_COVERAGE}%" >> $GITHUB_STEP_SUMMARY
+
+          if [ "$CURRENT_COVERAGE" -ge "$MIN_COVERAGE" ]; then
+            echo "- Status: ✅ **PASSED**" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "- Status: ❌ **FAILED**" >> $GITHUB_STEP_SUMMARY
+          fi
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+          # 進捗バー
+          FILLED=$(( CURRENT_COVERAGE / 2 ))
+          EMPTY=$(( 50 - FILLED ))
+          BAR=$(printf '█%.0s' $(seq 1 $FILLED))
+          BAR="$BAR$(printf '░%.0s' $(seq 1 $EMPTY))"
+          echo "Progress: $BAR ${CURRENT_COVERAGE}% / ${TARGET_COVERAGE}%" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+          # 次のステップ
+          if [ "$CURRENT_COVERAGE" -lt "$TARGET_COVERAGE" ]; then
+            NEEDED=$(( TARGET_COVERAGE - CURRENT_COVERAGE ))
+            echo "## 📝 Next Steps" >> $GITHUB_STEP_SUMMARY
+            echo "- Add tests to increase coverage by ${NEEDED}%" >> $GITHUB_STEP_SUMMARY
+            echo "- See \`claudedocs/TEST_COVERAGE_50_PERCENT_PLAN.md\` for detailed plan" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "## 🎉 Congratulations!" >> $GITHUB_STEP_SUMMARY
+            echo "Coverage target achieved! Consider increasing the target." >> $GITHUB_STEP_SUMMARY
+          fi
+
+      - name: Comment PR with coverage
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const coverage = process.env.CURRENT_COVERAGE;
+            const minCoverage = process.env.MIN_COVERAGE;
+            const targetCoverage = process.env.TARGET_COVERAGE;
+
+            const status = coverage >= minCoverage ? '✅ PASSED' : '❌ FAILED';
+            const emoji = coverage >= targetCoverage ? '🎉' : coverage >= minCoverage ? '✅' : '❌';
+
+            const body = `## ${emoji} Coverage Report
+
+            | Metric | Value |
+            |--------|-------|
+            | Current Coverage | **${coverage}%** |
+            | Minimum Required | ${minCoverage}% |
+            | Target | ${targetCoverage}% |
+            | Status | ${status} |
+
+            ${coverage < minCoverage ? '⚠️ Coverage is below minimum threshold. Please add tests.' : ''}
+            ${coverage >= minCoverage && coverage < targetCoverage ? '📝 See \`claudedocs/TEST_COVERAGE_50_PERCENT_PLAN.md\` for improvement plan.' : ''}
+            ${coverage >= targetCoverage ? '🎉 Coverage target achieved!' : ''}
+            `;
+
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: body
+            });

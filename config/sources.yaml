@@ -1,0 +1,164 @@
+# Tech Auto-Adopter Dashboard - 情報ソース設定
+# Phase 1: 公式ブログ + GitHub Trending
+
+sources:
+  # ========================================
+  # 公式ブログ（RSS）
+  # ========================================
+  official_blogs:
+    - name: "Anthropic Blog"
+      url: "https://www.anthropic.com/news/rss"
+      type: "rss"
+      category: "claude_ai"
+      update_interval: "weekly"
+      filters:
+        keywords:
+          - "Claude"
+          - "API"
+          - "Feature"
+          - "Announcement"
+        min_word_count: 200
+        max_age_days: 30
+
+    - name: "OpenAI Blog"
+      url: "https://openai.com/blog/rss.xml"
+      type: "rss"
+      category: "openai"
+      update_interval: "weekly"
+      filters:
+        keywords:
+          - "GPT"
+          - "ChatGPT"
+          - "API"
+          - "Model"
+        min_word_count: 200
+        max_age_days: 30
+
+    - name: "Swift.org Blog"
+      url: "https://www.swift.org/blog/rss.xml"
+      type: "rss"
+      category: "swift"
+      update_interval: "weekly"
+      filters:
+        keywords:
+          - "Swift"
+          - "6.0"
+          - "Evolution"
+          - "Release"
+        min_word_count: 300
+        max_age_days: 60
+
+  # ========================================
+  # Cursor（スクレイピング）
+  # ========================================
+  cursor_sources:
+    - name: "Cursor Changelog"
+      url: "https://changelog.cursor.com"
+      type: "scraping"
+      category: "cursor"
+      update_interval: "weekly"
+      selectors:
+        article: ".changelog-entry"
+        title: "h2"
+        content: ".content"
+        date: ".date"
+      filters:
+        keywords:
+          - "New"
+          - "Feature"
+          - "Improvement"
+        max_age_days: 30
+
+  # ========================================
+  # GitHub Trending
+  # ========================================
+  github_trending:
+    - name: "Python Trending"
+      language: "python"
+      category: "python"
+      update_interval: "daily"
+      filters:
+        min_stars: 50
+        topics:
+          - "ai"
+          - "machine-learning"
+          - "automation"
+          - "cli"
+        exclude_archived: true
+        max_age_days: 7
+
+    - name: "Swift Trending"
+      language: "swift"
+      category: "swift"
+      update_interval: "daily"
+      filters:
+        min_stars: 100
+        topics:
+          - "ios"
+          - "swiftui"
+          - "macos"
+        exclude_archived: true
+        max_age_days: 7
+
+    - name: "TypeScript Trending"
+      language: "typescript"
+      category: "dev_tool"
+      update_interval: "daily"
+      filters:
+        min_stars: 200
+        topics:
+          - "ai"
+          - "editor"
+          - "productivity"
+        exclude_archived: true
+        max_age_days: 7
+
+  # ========================================
+  # Awesome Lists
+  # ========================================
+  awesome_lists:
+    - name: "awesome-claude"
+      repo: "awesome-claude/awesome-claude"
+      category: "claude_ai"
+      update_interval: "weekly"
+      watch_for_changes: true
+
+    - name: "awesome-swift"
+      repo: "matteocrippa/awesome-swift"
+      category: "swift"
+      update_interval: "weekly"
+      watch_for_changes: true
+
+    - name: "awesome-python"
+      repo: "vinta/awesome-python"
+      category: "python"
+      update_interval: "weekly"
+      watch_for_changes: true
+
+# ========================================
+# グローバル設定
+# ========================================
+global_settings:
+  # レート制限
+  rate_limits:
+    github_api: 5000  # requests per hour
+    rss: 100          # requests per hour
+    scraping: 10      # requests per hour
+
+  # リトライ設定
+  retry:
+    max_attempts: 3
+    backoff_multiplier: 2
+    initial_wait_seconds: 1
+
+  # キャッシュ
+  cache:
+    enabled: true
+    ttl_seconds: 3600  # 1 hour
+    directory: ".tech_cache/sources"
+
+  # 通知
+  notifications:
+    slack_webhook: null  # 設定する場合はWebhook URL
+    email: null
+    log_level: "INFO"

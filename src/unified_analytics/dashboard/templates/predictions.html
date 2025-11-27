@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predictions - ML Dashboard</title>
+    <link rel="stylesheet" href="/static/css/dashboard.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <h1>🤖 ML Predictions Dashboard</h1>
+        </div>
+        <ul class="nav-links">
+            <li><a href="/">Home</a></li>
+            <li><a href="/predictions" class="active">Predictions</a></li>
+            <li><a href="/monitoring">Monitoring</a></li>
+            <li><a href="/alerts">Alerts</a></li>
+        </ul>
+    </nav>
+
+    <main class="container">
+        <section class="page-header">
+            <h2>📊 Predictions Dashboard</h2>
+            <p>すべての予測結果を可視化</p>
+        </section>
+
+        <!-- Failure Predictions -->
+        <section id="failures" class="prediction-section">
+            <div class="section-header">
+                <h3>💥 Failure Predictions</h3>
+                <div class="controls">
+                    <label>Steps: <input type="number" id="failures-steps" value="7" min="1" max="30"></label>
+                    <button onclick="updateFailures()" class="btn btn-sm">Update</button>
+                </div>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="failuresChart"></canvas>
+            </div>
+            <div class="prediction-stats" id="failures-stats"></div>
+        </section>
+
+        <!-- Cost Predictions -->
+        <section id="costs" class="prediction-section">
+            <div class="section-header">
+                <h3>💰 Cost Predictions</h3>
+                <div class="controls">
+                    <label>Steps: <input type="number" id="costs-steps" value="14" min="1" max="60"></label>
+                    <button onclick="updateCosts()" class="btn btn-sm">Update</button>
+                </div>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="costsChart"></canvas>
+            </div>
+            <div class="prediction-stats" id="costs-stats"></div>
+        </section>
+
+        <!-- Risk Assessment -->
+        <section id="risks" class="prediction-section">
+            <div class="section-header">
+                <h3>⚠️ Risk Assessment</h3>
+                <div class="controls">
+                    <label>Steps: <input type="number" id="risks-steps" value="5" min="1" max="20"></label>
+                    <button onclick="updateRisks()" class="btn btn-sm">Update</button>
+                </div>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="risksChart"></canvas>
+            </div>
+            <div class="risks-table" id="risks-table"></div>
+        </section>
+
+        <!-- Anomaly Detection -->
+        <section id="anomalies" class="prediction-section">
+            <div class="section-header">
+                <h3>🔍 Anomaly Detection</h3>
+                <div class="controls">
+                    <label>Method:
+                        <select id="anomalies-method">
+                            <option value="iqr">IQR</option>
+                            <option value="zscore">Z-Score</option>
+                            <option value="isolation_forest">Isolation Forest</option>
+                        </select>
+                    </label>
+                    <label>Top: <input type="number" id="anomalies-top" value="5" min="1" max="20"></label>
+                    <button onclick="updateAnomalies()" class="btn btn-sm">Update</button>
+                </div>
+            </div>
+            <div class="anomalies-list" id="anomalies-list"></div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2025 ML Predictions Dashboard v1.0.0</p>
+    </footer>
+
+    <script src="/static/js/dashboard.js"></script>
+    <script>
+        let failuresChart, costsChart, risksChart;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await updateFailures();
+            await updateCosts();
+            await updateRisks();
+            await updateAnomalies();
+        });
+
+        async function updateFailures() {
+            const steps = document.getElementById('failures-steps').value;
+            try {
+                const response = await fetch(`/api/predictions/failures?steps=${steps}`);
+                const data = await response.json();
+
+                // チャート更新
+                const ctx = document.getElementById('failuresChart').getContext('2d');
+                if (failuresChart) failuresChart.destroy();
+
+                failuresChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: Array.from({length: data.predictions.length}, (_, i) => `Day ${i + 1}`),
+                        datasets: [{
+                            label: 'Failure Probability',
+                            data: data.predictions,
+                            borderColor: 'rgb(255, 99, 132)',
+                            backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: true,
+                                position: 'top'
+                            },
+                            title: {
+                                display: true,
+                                text: 'Failure Probability Over Time'
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 1,
+                                ticks: {
+                                    callback: value => (value * 100).toFixed(0) + '%'
+                                }
+                            }
+                        }
+                    }
+                });
+
+                // 統計表示
+                const avg = data.predictions.reduce((a, b) => a + b, 0) / data.predictions.length;
+                const max = Math.max(...data.predictions);
+                const min = Math.min(...data.predictions);
+
+                document.getElementById('failures-stats').innerHTML = `
+                    <div class="stat-item"><strong>Average:</strong> ${(avg * 100).toFixed(2)}%</div>
+                    <div class="stat-item"><strong>Maximum:</strong> ${(max * 100).toFixed(2)}%</div>
+                    <div class="stat-item"><strong>Minimum:</strong> ${(min * 100).toFixed(2)}%</div>
+                    <div class="stat-item"><strong>Trend:</strong> ${max > avg ? '📈 Increasing' : '📉 Decreasing'}</div>
+                `;
+            } catch (error) {
+                console.error('Failed to update failures:', error);
+            }
+        }
+
+        async function updateCosts() {
+            const steps = document.getElementById('costs-steps').value;
+            try {
+                const response = await fetch(`/api/predictions/costs?steps=${steps}`);
+                const data = await response.json();
+
+                // チャート更新
+                const ctx = document.getElementById('costsChart').getContext('2d');
+                if (costsChart) costsChart.destroy();
+
+                costsChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: Array.from({length: data.predictions.length}, (_, i) => `Day ${i + 1}`),
+                        datasets: [{
+                            label: 'Estimated Cost',
+                            data: data.predictions,
+                            backgroundColor: 'rgba(75, 192, 192, 0.6)',
+                            borderColor: 'rgb(75, 192, 192)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: true,
+                                position: 'top'
+                            },
+                            title: {
+                                display: true,
+                                text: 'Cost Predictions Over Time'
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: value => '$' + value.toFixed(2)
+                                }
+                            }
+                        }
+                    }
+                });
+
+                // 統計表示
+                const total = data.predictions.reduce((a, b) => a + b, 0);
+                const avg = total / data.predictions.length;
+                const max = Math.max(...data.predictions);
+
+                document.getElementById('costs-stats').innerHTML = `
+                    <div class="stat-item"><strong>Total Cost:</strong> $${total.toFixed(2)}</div>
+                    <div class="stat-item"><strong>Average/Day:</strong> $${avg.toFixed(2)}</div>
+                    <div class="stat-item"><strong>Peak Cost:</strong> $${max.toFixed(2)}</div>
+                    <div class="stat-item"><strong>Budget Alert:</strong> ${total > 1000 ? '⚠️ Over Budget' : '✅ Within Budget'}</div>
+                `;
+            } catch (error) {
+                console.error('Failed to update costs:', error);
+            }
+        }
+
+        async function updateRisks() {
+            const steps = document.getElementById('risks-steps').value;
+            try {
+                const response = await fetch(`/api/predictions/risks?steps=${steps}`);
+                const data = await response.json();
+
+                // チャート更新（ヒートマップ風）
+                const ctx = document.getElementById('risksChart').getContext('2d');
+                if (risksChart) risksChart.destroy();
+
+                const riskScores = data.risks.map(r => r.overall_risk);
+                const riskLabels = data.risks.map((r, i) => `Risk ${i + 1}`);
+
+                risksChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: riskLabels,
+                        datasets: [{
+                            label: 'Risk Score',
+                            data: riskScores,
+                            backgroundColor: riskScores.map(score => {
+                                if (score > 0.7) return 'rgba(255, 99, 132, 0.6)';
+                                if (score > 0.4) return 'rgba(255, 206, 86, 0.6)';
+                                return 'rgba(75, 192, 192, 0.6)';
+                            }),
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        indexAxis: 'y',
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'Risk Assessment Heatmap'
+                            }
+                        },
+                        scales: {
+                            x: {
+                                beginAtZero: true,
+                                max: 1
+                            }
+                        }
+                    }
+                });
+
+                // テーブル表示
+                let tableHTML = '<table class="data-table"><thead><tr><th>Risk Area</th><th>Overall</th><th>Severity</th></tr></thead><tbody>';
+                data.risks.forEach((risk, i) => {
+                    const severity = risk.overall_risk > 0.7 ? '🔴 High' : risk.overall_risk > 0.4 ? '🟡 Medium' : '🟢 Low';
+                    tableHTML += `<tr>
+                        <td>Risk ${i + 1}</td>
+                        <td>${(risk.overall_risk * 100).toFixed(1)}%</td>
+                        <td>${severity}</td>
+                    </tr>`;
+                });
+                tableHTML += '</tbody></table>';
+                document.getElementById('risks-table').innerHTML = tableHTML;
+
+            } catch (error) {
+                console.error('Failed to update risks:', error);
+            }
+        }
+
+        async function updateAnomalies() {
+            const method = document.getElementById('anomalies-method').value;
+            const topN = document.getElementById('anomalies-top').value;
+
+            try {
+                const response = await fetch(`/api/predictions/anomalies?method=${method}&top_n=${topN}`);
+                const data = await response.json();
+
+                // リスト表示
+                let listHTML = '<div class="anomalies-grid">';
+                data.anomalies.forEach((anomaly, i) => {
+                    listHTML += `
+                        <div class="anomaly-card">
+                            <div class="anomaly-header">
+                                <span class="anomaly-rank">#${i + 1}</span>
+                                <span class="anomaly-score">${anomaly.score.toFixed(2)}</span>
+                            </div>
+                            <div class="anomaly-details">
+                                <strong>Feature:</strong> ${anomaly.feature || 'Unknown'}<br>
+                                <strong>Value:</strong> ${anomaly.value?.toFixed(2) || 'N/A'}<br>
+                                <strong>Expected:</strong> ${anomaly.expected?.toFixed(2) || 'N/A'}
+                            </div>
+                        </div>
+                    `;
+                });
+                listHTML += '</div>';
+                document.getElementById('anomalies-list').innerHTML = listHTML;
+
+            } catch (error) {
+                console.error('Failed to update anomalies:', error);
+            }
+        }
+    </script>
+</body>
+</html>

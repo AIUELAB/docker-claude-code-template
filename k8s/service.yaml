@@ -1,0 +1,56 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: consultation-api-service
+  namespace: consultation-system
+  labels:
+    app: consultation-api
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-type: "nlb"
+spec:
+  type: LoadBalancer
+  selector:
+    app: consultation-api
+  ports:
+  - port: 80
+    targetPort: 8001
+    protocol: TCP
+    name: api
+  - port: 8000
+    targetPort: 8000
+    protocol: TCP
+    name: dashboard
+  sessionAffinity: ClientIP
+  sessionAffinityConfig:
+    clientIP:
+      timeoutSeconds: 10800
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: consultation-metrics
+  namespace: consultation-system
+  labels:
+    app: consultation-api
+spec:
+  type: ClusterIP
+  selector:
+    app: consultation-api
+  ports:
+  - port: 9090
+    targetPort: 9090
+    name: metrics
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: codex-service
+  namespace: consultation-system
+spec:
+  type: ClusterIP
+  selector:
+    app: consultation-api
+  ports:
+  - port: 8002
+    targetPort: 8002
+    name: codex

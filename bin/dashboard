@@ -1,0 +1,129 @@
+#!/bin/bash
+# Unified Dashboard CLI Wrapper
+# 統合ダッシュボード - 全システム監視
+
+set -e
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+
+cd "$PROJECT_ROOT"
+
+case "${1:-}" in
+  start)
+    echo "🎯 統合ダッシュボード起動中..."
+    echo ""
+    echo "URL: http://localhost:8100"
+    echo ""
+    python3 src/dashboard/dashboard_server.py
+    ;;
+  stop)
+    echo "🛑 統合ダッシュボード停止中..."
+    PID_FILE=".mcp_pids/dashboard.pid"
+    if [ -f "$PID_FILE" ]; then
+      PID=$(cat "$PID_FILE")
+      if kill -0 "$PID" 2>/dev/null; then
+        kill "$PID"
+        rm "$PID_FILE"
+        echo "✅ ダッシュボード停止完了 (PID: $PID)"
+      else
+        echo "⚠️  プロセスが見つかりません"
+        rm "$PID_FILE"
+      fi
+    else
+      echo "⚠️  PIDファイルが見つかりません"
+      # pkillで検索
+      if pkill -f "dashboard_server.py"; then
+        echo "✅ ダッシュボードプロセスを停止しました"
+      else
+        echo "ℹ️  起動中のダッシュボードが見つかりません"
+      fi
+    fi
+    ;;
+  status)
+    echo "📊 統合ダッシュボードステータス"
+    echo ""
+    if pgrep -f "dashboard_server.py" > /dev/null; then
+      PID=$(pgrep -f "dashboard_server.py")
+      echo "✅ 起動中 (PID: $PID)"
+      echo "URL: http://localhost:8100"
+
+      # ポート確認
+      if lsof -i:8100 > /dev/null 2>&1; then
+        echo "✅ ポート8100でリッスン中"
+      else
+        echo "⚠️  ポート8100が開いていません"
+      fi
+    else
+      echo "❌ 停止中"
+    fi
+    ;;
+  open)
+    echo "🌐 ブラウザでダッシュボードを開きます..."
+    if command -v open > /dev/null; then
+      open http://localhost:8100
+    elif command -v xdg-open > /dev/null; then
+      xdg-open http://localhost:8100
+    else
+      echo "URL: http://localhost:8100"
+    fi
+    ;;
+  help|--help|-h|"")
+    cat << 'EOF'
+Unified Dashboard - 統合システム監視ダッシュボード
+
+使用方法:
+  dashboard <command>
+
+コマンド:
+  start       ダッシュボードサーバーを起動
+  stop        ダッシュボードサーバーを停止
+  status      ダッシュボードの状態を確認
+  open        ブラウザでダッシュボードを開く
+  help        このヘルプを表示
+
+機能:
+  • リアルタイムシステムメトリクス監視
+    - CPU/メモリ/ディスク使用率
+    - リアルタイムグラフ表示
+
+  • MCPサービス監視
+    - 全サービスのステータス表示
+    - サービス起動/停止状態
+
+  • Cursor Guardian統合
+    - リソース警告表示
+
+  • PRM統合
+    - プロジェクト起動条件判定
+
+  • Auto Optimizer統合
+    - 最適化ステータス表示
+    - ワンクリック最適化実行
+
+アクセス:
+  http://localhost:8100
+
+例:
+  dashboard start          # 起動
+  dashboard status         # 状態確認
+  dashboard open           # ブラウザで開く
+  dashboard stop           # 停止
+
+統合システム:
+  • UnifiedMCPManager
+  • Cursor Guardian
+  • Project Resource Manager
+  • Auto Optimizer
+  • セッション記録システム
+  • PDCAガーディアン
+EOF
+    ;;
+  *)
+    echo "エラー: 不明なコマンド '$1'"
+    echo ""
+    echo "使用方法: dashboard <start|stop|status|open|help>"
+    echo "詳細: dashboard help"
+    exit 1
+    ;;
+esac

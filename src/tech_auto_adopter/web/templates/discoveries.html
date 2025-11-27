@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>発見技術一覧 - Tech Auto-Adopter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px 30px;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h1 {
+            color: #333;
+            font-size: 1.75rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .back-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .back-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .controls {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 20px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .filter-group label {
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .filter-group select {
+            padding: 10px 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            background: white;
+        }
+
+        .view-toggle {
+            display: flex;
+            gap: 5px;
+        }
+
+        .view-toggle button {
+            padding: 10px 15px;
+            border: 2px solid #e5e7eb;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .view-toggle button.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+        }
+
+        .data-container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            flex: 1;
+            min-width: 150px;
+            padding: 15px;
+            background: #f9fafb;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .card-title {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: #333;
+            flex: 1;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge.discovered {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .badge.python {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .card-meta {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .card-description {
+            color: #374151;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .card-scores {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            padding-top: 15px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .score-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .score-label {
+            font-size: 0.75rem;
+            color: #6b7280;
+            font-weight: 600;
+        }
+
+        .score-bar {
+            height: 6px;
+            background: #e5e7eb;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .score-fill {
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        .score-fill.low {
+            background: linear-gradient(90deg, #ef4444 0%, #dc2626 100%);
+        }
+
+        .score-fill.medium {
+            background: linear-gradient(90deg, #f59e0b 0%, #d97706 100%);
+        }
+
+        .score-fill.high {
+            background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+        }
+
+        .card-links {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .card-link {
+            flex: 1;
+            text-align: center;
+            padding: 8px 12px;
+            background: #f3f4f6;
+            color: #667eea;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .card-link:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .table-view {
+            display: none;
+            overflow-x: auto;
+        }
+
+        .table-view.active {
+            display: block;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        th {
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        th:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        tbody tr {
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        tbody tr:hover {
+            background: #f9fafb;
+        }
+
+        td {
+            padding: 12px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px 20px;
+            font-size: 1.25rem;
+            color: #6b7280;
+        }
+
+        .loading::after {
+            content: '...';
+            animation: dots 1.5s infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        .pagination button {
+            padding: 10px 20px;
+            border: none;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .pagination button:hover:not(:disabled) {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            .search-box {
+                min-width: 100%;
+            }
+
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔍 発見技術一覧</h1>
+            <a href="/" class="back-button">← ホームに戻る</a>
+        </header>
+
+        <div class="controls">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="🔎 タイトル、説明、パッケージ名で検索...">
+            </div>
+
+            <div class="filter-group">
+                <label>カテゴリ:</label>
+                <select id="categoryFilter">
+                    <option value="all">すべて</option>
+                    <option value="python">Python</option>
+                    <option value="javascript">JavaScript</option>
+                    <option value="typescript">TypeScript</option>
+                    <option value="rust">Rust</option>
+                    <option value="go">Go</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>ステータス:</label>
+                <select id="statusFilter">
+                    <option value="all">すべて</option>
+                    <option value="discovered">発見済み</option>
+                    <option value="evaluating">評価中</option>
+                    <option value="candidate">候補</option>
+                </select>
+            </div>
+
+            <div class="view-toggle">
+                <button id="cardViewBtn" class="active">📇 カード</button>
+                <button id="tableViewBtn">📊 テーブル</button>
+            </div>
+        </div>
+
+        <div class="data-container">
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <div class="stat-label">総件数</div>
+                    <div class="stat-value" id="totalCount">-</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">平均スコア</div>
+                    <div class="stat-value" id="avgScore">-</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">高評価</div>
+                    <div class="stat-value" id="highScoreCount">-</div>
+                </div>
+            </div>
+
+            <div id="loading" class="loading">データを読み込み中</div>
+
+            <div id="cardView" class="card-grid" style="display:none;"></div>
+
+            <div id="tableView" class="table-view">
+                <table>
+                    <thead>
+                        <tr>
+                            <th onclick="sortTable('title')">タイトル</th>
+                            <th onclick="sortTable('category')">カテゴリ</th>
+                            <th onclick="sortTable('github_stars')">★ Stars</th>
+                            <th onclick="sortTable('total_score')">総合スコア</th>
+                            <th onclick="sortTable('status')">ステータス</th>
+                            <th>リンク</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+
+            <div class="pagination" id="pagination"></div>
+        </div>
+    </div>
+
+    <script>
+        let allData = [];
+        let filteredData = [];
+        let currentView = 'card';
+        let currentPage = 1;
+        const itemsPerPage = 20;
+
+        // データ読み込み
+        async function loadData() {
+            try {
+                const response = await fetch('/api/discoveries');
+                const data = await response.json();
+                // APIレスポンスから items プロパティを取得
+                allData = data.items || [];
+                filteredData = allData;
+                updateStats();
+                renderData();
+                document.getElementById('loading').style.display = 'none';
+            } catch (error) {
+                document.getElementById('loading').innerHTML = '❌ データの読み込みに失敗しました';
+                console.error('Error loading data:', error);
+            }
+        }
+
+        // 統計更新
+        function updateStats() {
+            document.getElementById('totalCount').textContent = filteredData.length;
+
+            const avgScore = filteredData.reduce((sum, item) => sum + (item.total_score || 0), 0) / filteredData.length;
+            document.getElementById('avgScore').textContent = avgScore.toFixed(1);
+
+            const highScore = filteredData.filter(item => (item.total_score || 0) >= 80).length;
+            document.getElementById('highScoreCount').textContent = highScore;
+        }
+
+        // データ表示
+        function renderData() {
+            const start = (currentPage - 1) * itemsPerPage;
+            const end = start + itemsPerPage;
+            const pageData = filteredData.slice(start, end);
+
+            if (currentView === 'card') {
+                renderCardView(pageData);
+            } else {
+                renderTableView(pageData);
+            }
+
+            renderPagination();
+        }
+
+        // カードビュー
+        function renderCardView(data) {
+            const container = document.getElementById('cardView');
+            container.innerHTML = data.map(item => `
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">${item.title}</div>
+                        <span class="badge ${item.status || 'discovered'}">${item.status || 'discovered'}</span>
+                    </div>
+                    <div class="card-meta">
+                        <span class="badge ${item.category}">${item.category}</span>
+                        <span>⭐ ${item.github_stars || 0} stars</span>
+                        <span>📅 ${new Date(item.discovered_at).toLocaleDateString('ja-JP')}</span>
+                    </div>
+                    <div class="card-description">${item.description || 'No description'}</div>
+                    <div class="card-scores">
+                        <div class="score-item">
+                            <div class="score-label">総合スコア</div>
+                            <div class="score-bar">
+                                <div class="score-fill ${getScoreClass(item.total_score)}" style="width: ${item.total_score || 0}%"></div>
+                            </div>
+                        </div>
+                        <div class="score-item">
+                            <div class="score-label">品質</div>
+                            <div class="score-bar">
+                                <div class="score-fill ${getScoreClass(item.quality_score)}" style="width: ${item.quality_score || 0}%"></div>
+                            </div>
+                        </div>
+                        <div class="score-item">
+                            <div class="score-label">セキュリティ</div>
+                            <div class="score-bar">
+                                <div class="score-fill ${getScoreClass(item.security_score)}" style="width: ${item.security_score || 0}%"></div>
+                            </div>
+                        </div>
+                        <div class="score-item">
+                            <div class="score-label">互換性</div>
+                            <div class="score-bar">
+                                <div class="score-fill ${getScoreClass(item.compatibility_score)}" style="width: ${item.compatibility_score || 0}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-links">
+                        ${item.github_url ? `<a href="${item.github_url}" target="_blank" class="card-link">GitHub</a>` : ''}
+                        ${item.documentation_url ? `<a href="${item.documentation_url}" target="_blank" class="card-link">Docs</a>` : ''}
+                    </div>
+                </div>
+            `).join('');
+            container.style.display = 'grid';
+        }
+
+        // テーブルビュー
+        function renderTableView(data) {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = data.map(item => `
+                <tr>
+                    <td><strong>${item.title}</strong></td>
+                    <td><span class="badge ${item.category}">${item.category}</span></td>
+                    <td>⭐ ${item.github_stars || 0}</td>
+                    <td>${(item.total_score || 0).toFixed(1)}</td>
+                    <td><span class="badge ${item.status || 'discovered'}">${item.status || 'discovered'}</span></td>
+                    <td>
+                        ${item.github_url ? `<a href="${item.github_url}" target="_blank">GitHub</a>` : ''}
+                        ${item.documentation_url ? ` | <a href="${item.documentation_url}" target="_blank">Docs</a>` : ''}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // ページネーション
+        function renderPagination() {
+            const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+            const pagination = document.getElementById('pagination');
+
+            if (totalPages <= 1) {
+                pagination.innerHTML = '';
+                return;
+            }
+
+            let html = `
+                <button ${currentPage === 1 ? 'disabled' : ''} onclick="changePage(${currentPage - 1})">← 前</button>
+                <span style="padding: 10px 20px; background: white; border-radius: 8px; font-weight: 600;">
+                    ${currentPage} / ${totalPages}
+                </span>
+                <button ${currentPage === totalPages ? 'disabled' : ''} onclick="changePage(${currentPage + 1})">次 →</button>
+            `;
+
+            pagination.innerHTML = html;
+        }
+
+        function changePage(page) {
+            currentPage = page;
+            renderData();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function getScoreClass(score) {
+            if (!score) return 'low';
+            if (score >= 75) return 'high';
+            if (score >= 50) return 'medium';
+            return 'low';
+        }
+
+        // フィルター
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            filteredData = allData.filter(item =>
+                item.title.toLowerCase().includes(query) ||
+                (item.description || '').toLowerCase().includes(query) ||
+                (item.package_name || '').toLowerCase().includes(query)
+            );
+            currentPage = 1;
+            updateStats();
+            renderData();
+        });
+
+        document.getElementById('categoryFilter').addEventListener('change', applyFilters);
+        document.getElementById('statusFilter').addEventListener('change', applyFilters);
+
+        function applyFilters() {
+            const category = document.getElementById('categoryFilter').value;
+            const status = document.getElementById('statusFilter').value;
+            const query = document.getElementById('searchInput').value.toLowerCase();
+
+            filteredData = allData.filter(item => {
+                const matchCategory = category === 'all' || item.category === category;
+                const matchStatus = status === 'all' || (item.status || 'discovered') === status;
+                const matchQuery = !query ||
+                    item.title.toLowerCase().includes(query) ||
+                    (item.description || '').toLowerCase().includes(query);
+
+                return matchCategory && matchStatus && matchQuery;
+            });
+
+            currentPage = 1;
+            updateStats();
+            renderData();
+        }
+
+        // ビュー切り替え
+        document.getElementById('cardViewBtn').addEventListener('click', () => {
+            currentView = 'card';
+            document.getElementById('cardViewBtn').classList.add('active');
+            document.getElementById('tableViewBtn').classList.remove('active');
+            document.getElementById('cardView').style.display = 'grid';
+            document.getElementById('tableView').classList.remove('active');
+            renderData();
+        });
+
+        document.getElementById('tableViewBtn').addEventListener('click', () => {
+            currentView = 'table';
+            document.getElementById('tableViewBtn').classList.add('active');
+            document.getElementById('cardViewBtn').classList.remove('active');
+            document.getElementById('cardView').style.display = 'none';
+            document.getElementById('tableView').classList.add('active');
+            renderData();
+        });
+
+        // テーブルソート
+        function sortTable(column) {
+            // ソート実装
+            console.log('Sort by:', column);
+        }
+
+        // 初期化
+        loadData();
+    </script>
+</body>
+</html>

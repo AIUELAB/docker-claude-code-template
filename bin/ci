@@ -1,0 +1,194 @@
+#!/usr/bin/env bash
+""":" # RCA-Kaizen Loop: CI統合スクリプト
+python3 - "$@" << 'END_PYTHON'
+"""
+
+import argparse
+import subprocess
+import sys
+from pathlib import Path
+from typing import List, Tuple
+
+
+def run_command(cmd: List[str], description: str) -> Tuple[bool, str]:
+    """コマンド実行"""
+    print(f"\n🔄 {description}...")
+    try:
+        result = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            check=True
+        )
+        print(f"✅ {description} - PASS")
+        return True, result.stdout
+    except subprocess.CalledProcessError as e:
+        print(f"❌ {description} - FAIL")
+        print(f"Error: {e.stderr}")
+        return False, e.stderr
+
+
+def run_linting() -> bool:
+    """リント実行"""
+    success, _ = run_command(
+        ["ruff", "check", "src", "tests", "--fix"],
+        "Ruff linting"
+    )
+    return success
+
+
+def run_formatting() -> bool:
+    """フォーマットチェック"""
+    success, _ = run_command(
+        ["ruff", "format", "src", "tests", "--check"],
+        "Ruff format check"
+    )
+    return success
+
+
+def run_type_checking() -> bool:
+    """型チェック"""
+    success, _ = run_command(
+        ["mypy", "src"],
+        "Type checking (mypy)"
+    )
+    return success
+
+
+def run_unit_tests() -> bool:
+    """ユニットテスト実行"""
+    success, _ = run_command(
+        ["pytest", "tests/", "-v", "--tb=short", "-x", "--ignore=tests/regressions"],
+        "Unit tests"
+    )
+    return success
+
+
+def run_regression_tests() -> bool:
+    """回帰テスト実行"""
+    regression_dir = Path("tests/regressions")
+
+    if not regression_dir.exists() or not list(regression_dir.glob("*_test.py")):
+        print("⚠️  回帰テストなし - スキップ")
+        return True
+
+    success, output = run_command(
+        ["pytest", "tests/regressions/", "-v", "--tb=short"],
+        "Regression tests"
+    )
+
+    # 回帰テスト失敗時はRCA-Kaizen Loopトリガー
+    if not success:
+        print("\n🚨 回帰テスト失敗 - RCA-Kaizen Loop起動を推奨")
+        print("   次のコマンドを実行してください:")
+        print("   bin/new-postmortem \"回帰テスト失敗 - <詳細>\"")
+
+    return success
+
+
+def run_integration_tests() -> bool:
+    """統合テスト実行"""
+    integration_dir = Path("tests/integration")
+
+    if not integration_dir.exists():
+        print("⚠️  統合テストなし - スキップ")
+        return True
+
+    success, _ = run_command(
+        ["pytest", "tests/integration/", "-v", "--tb=short"],
+        "Integration tests"
+    )
+    return success
+
+
+def run_coverage() -> bool:
+    """カバレッジ計測"""
+    success, output = run_command(
+        ["pytest", "tests/", "--cov=src", "--cov-report=term-missing", "--cov-report=html"],
+        "Test coverage"
+    )
+
+    if success:
+        print("\n📊 カバレッジレポート: htmlcov/index.html")
+
+    return success
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="RCA-Kaizen Loop: CI統合スクリプト",
+        epilog="""
+Examples:
+    bin/ci all              # すべてのチェックを実行
+    bin/ci lint             # リントのみ
+    bin/ci test             # テストのみ
+    bin/ci regression       # 回帰テストのみ
+    bin/ci quick            # リント + ユニットテスト
+        """
+    )
+
+    parser.add_argument(
+        "target",
+        choices=["all", "lint", "format", "type", "test", "regression", "integration", "coverage", "quick"],
+        help="実行対象"
+    )
+
+    args = parser.parse_args()
+
+    print("=" * 70)
+    print("RCA-Kaizen Loop - CI Pipeline")
+    print("=" * 70)
+
+    results = []
+
+    if args.target in ["all", "lint", "quick"]:
+        results.append(("Linting", run_linting()))
+
+    if args.target in ["all", "format"]:
+        results.append(("Format Check", run_formatting()))
+
+    if args.target in ["all", "type"]:
+        results.append(("Type Check", run_type_checking()))
+
+    if args.target in ["all", "test", "quick"]:
+        results.append(("Unit Tests", run_unit_tests()))
+
+    if args.target in ["all", "regression"]:
+        results.append(("Regression Tests", run_regression_tests()))
+
+    if args.target in ["all", "integration"]:
+        results.append(("Integration Tests", run_integration_tests()))
+
+    if args.target in ["all", "coverage"]:
+        results.append(("Coverage", run_coverage()))
+
+    # サマリー表示
+    print("\n" + "=" * 70)
+    print("📊 CI Summary")
+    print("=" * 70)
+
+    all_passed = True
+    for name, success in results:
+        status = "✅ PASS" if success else "❌ FAIL"
+        print(f"{status} - {name}")
+        if not success:
+            all_passed = False
+
+    print("=" * 70)
+
+    if all_passed:
+        print("✅ すべてのチェックが成功しました")
+        sys.exit(0)
+    else:
+        print("❌ 一部のチェックが失敗しました")
+        print("\n🔧 失敗したチェックを修正してください")
+        print("   重大な失敗の場合は RCA-Kaizen Loop を起動:")
+        print("   bin/new-postmortem \"<失敗の詳細>\"")
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()
+
+END_PYTHON
+"""

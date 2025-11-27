@@ -1,0 +1,291 @@
+#!/usr/bin/env python3
+"""
+Unified Analytics CLI
+
+統合分析システムのCLIツール
+
+使用方法:
+    ./bin/unified-analytics summary              # 統合サマリー表示
+    ./bin/unified-analytics metrics [system]     # メトリクス取得
+    ./bin/unified-analytics correlation          # 相関分析
+    ./bin/unified-analytics report [format]      # レポート生成
+    ./bin/unified-analytics health               # ヘルスチェック
+"""
+
+import argparse
+import json
+import sys
+from pathlib import Path
+from typing import Any, Dict
+
+# プロジェクトルートをsys.pathに追加
+project_root = Path(__file__).parent.parent
+sys.path.insert(0, str(project_root))
+
+from src.unified_analytics import UnifiedDashboardManager
+
+
+def format_output(data: Any, output_format: str = "text") -> str:
+    """出力フォーマット"""
+    if output_format == "json":
+        return json.dumps(data, indent=2, ensure_ascii=False)
+    elif output_format == "text":
+        return format_text_output(data)
+    else:
+        return str(data)
+
+
+def format_text_output(data: Any) -> str:
+    """テキスト形式の出力フォーマット"""
+    if isinstance(data, dict):
+        lines = []
+        for key, value in data.items():
+            if isinstance(value, dict):
+                lines.append(f"\n{key.upper()}:")
+                for k, v in value.items():
+                    lines.append(f"  {k}: {v}")
+            elif isinstance(value, list):
+                lines.append(f"\n{key.upper()}:")
+                for item in value:
+                    lines.append(f"  - {item}")
+            else:
+                lines.append(f"{key}: {value}")
+        return "\n".join(lines)
+    return str(data)
+
+
+def cmd_summary(args):
+    """統合サマリー表示"""
+    manager = UnifiedDashboardManager(args.project_root)
+    summary = manager.get_unified_summary()
+
+    if args.output == "json":
+        print(json.dumps(summary, indent=2, ensure_ascii=False))
+    else:
+        print("=" * 60)
+        print("🌐 UNIFIED ANALYTICS SUMMARY")
+        print("=" * 60)
+        print(f"\n📅 Timestamp: {summary['timestamp']}")
+        print(f"🏥 Overall Health: {summary['overall_health']}")
+
+        print("\n📊 SYSTEM HEALTH:")
+        for system, status in summary["health"].items():
+            emoji = "✅" if status == "healthy" else "❌"
+            print(f"  {emoji} {system}: {status}")
+
+        print("\n📈 TOTALS:")
+        totals = summary["totals"]
+        print(f"  Postmortems: {totals['postmortems']}")
+        print(f"  Regressions: {totals['regressions']}")
+        print(f"  KAIROS Sessions: {totals['kairos_sessions']}")
+        print(f"  KAIROS Tasks: {totals['kairos_tasks']}")
+        print(f"  Duplicates Prevented: {totals['duplicates_prevented']}")
+        print(f"  OpenAI Requests: {totals['openai_requests']}")
+        print(f"  OpenAI Cost (USD): ${totals['openai_cost_usd']:.2f}")
+
+
+def cmd_metrics(args):
+    """メトリクス取得"""
+    manager = UnifiedDashboardManager(args.project_root)
+
+    if args.system == "rca" or args.system == "all":
+        metrics = manager.get_rca_kaizen_metrics()
+        print("\n" + "=" * 60)
+        print("🔄 RCA-KAIZEN METRICS")
+        print("=" * 60)
+        print(format_output(metrics, args.output))
+
+    if args.system == "kairos" or args.system == "all":
+        metrics = manager.get_kairos_metrics()
+        print("\n" + "=" * 60)
+        print("🎯 KAIROS METRICS")
+        print("=" * 60)
+        print(format_output(metrics, args.output))
+
+    if args.system == "openai" or args.system == "all":
+        metrics = manager.get_openai_cost_metrics()
+        print("\n" + "=" * 60)
+        print("💰 OPENAI COST METRICS")
+        print("=" * 60)
+        print(format_output(metrics, args.output))
+
+
+def cmd_correlation(args):
+    """相関分析"""
+    manager = UnifiedDashboardManager(args.project_root)
+    correlation = manager.get_correlation_analysis()
+
+    if args.output == "json":
+        print(json.dumps(correlation, indent=2, ensure_ascii=False))
+    else:
+        print("=" * 60)
+        print("🔗 CROSS-SYSTEM CORRELATION ANALYSIS")
+        print("=" * 60)
+
+        if not correlation["insights"]:
+            print("\n⚠️  No insights available (insufficient data)")
+        else:
+            print(f"\n💡 Total Insights: {len(correlation['insights'])}")
+            for i, insight in enumerate(correlation["insights"], 1):
+                severity_emoji = {
+                    "warning": "⚠️",
+                    "info": "ℹ️",
+                    "error": "❌",
+                }.get(insight["severity"], "📌")
+                print(f"\n{severity_emoji} Insight {i}: {insight['type']}")
+                print(f"   Message: {insight['message']}")
+                print(f"   Recommendation: {insight['recommendation']}")
+
+
+def cmd_report(args):
+    """レポート生成"""
+    manager = UnifiedDashboardManager(args.project_root)
+    report = manager.generate_unified_report(format=args.format)
+
+    if args.output_file:
+        output_path = Path(args.output_file)
+        output_path.write_text(report, encoding="utf-8")
+        print(f"✅ Report generated: {output_path}")
+    else:
+        print(report)
+
+
+def cmd_health(args):
+    """ヘルスチェック"""
+    manager = UnifiedDashboardManager(args.project_root)
+    summary = manager.get_unified_summary()
+
+    if args.output == "json":
+        health_data = {
+            "overall_health": summary["overall_health"],
+            "systems": summary["health"],
+            "timestamp": summary["timestamp"],
+        }
+        print(json.dumps(health_data, indent=2, ensure_ascii=False))
+    else:
+        print("=" * 60)
+        print("🏥 SYSTEM HEALTH CHECK")
+        print("=" * 60)
+        print(f"\n📅 Timestamp: {summary['timestamp']}")
+        print(f"🎯 Overall: {summary['overall_health']}")
+        print("\n📊 Systems:")
+        for system, status in summary["health"].items():
+            emoji = "✅" if status == "healthy" else "❌"
+            print(f"  {emoji} {system}: {status}")
+
+        # ダッシュボードステータス
+        dashboards = manager.get_all_dashboards_status()
+        print("\n📊 Dashboards:")
+        for name, info in dashboards.items():
+            status_emoji = "✅" if info.get("status") == "active" else "⚠️"
+            port_warning = " ⚠️ Port Conflict" if info.get("port_conflict") else ""
+            print(f"  {status_emoji} {name}: {info['url']}{port_warning}")
+
+
+def main():
+    """メイン処理"""
+    parser = argparse.ArgumentParser(
+        description="Unified Analytics CLI",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""
+Examples:
+    # 統合サマリー表示
+    ./bin/unified-analytics summary
+
+    # 全システムのメトリクス取得
+    ./bin/unified-analytics metrics all
+
+    # RCA-Kaizenメトリクスのみ
+    ./bin/unified-analytics metrics rca
+
+    # 相関分析実行
+    ./bin/unified-analytics correlation
+
+    # Markdownレポート生成
+    ./bin/unified-analytics report --format markdown -o report.md
+
+    # HTMLレポート生成
+    ./bin/unified-analytics report --format html -o report.html
+
+    # ヘルスチェック（JSON形式）
+    ./bin/unified-analytics health --output json
+
+For more information, see docs/DASHBOARD_INTEGRATION_GUIDE.md
+        """,
+    )
+
+    parser.add_argument(
+        "--project-root",
+        type=str,
+        default=".",
+        help="Project root directory (default: current directory)",
+    )
+
+    parser.add_argument(
+        "--output",
+        choices=["text", "json"],
+        default="text",
+        help="Output format (default: text)",
+    )
+
+    subparsers = parser.add_subparsers(dest="command", help="Command to execute")
+
+    # summary コマンド
+    subparsers.add_parser("summary", help="Show unified summary")
+
+    # metrics コマンド
+    metrics_parser = subparsers.add_parser("metrics", help="Get system metrics")
+    metrics_parser.add_argument(
+        "system",
+        choices=["rca", "kairos", "openai", "all"],
+        default="all",
+        nargs="?",
+        help="System to get metrics from (default: all)",
+    )
+
+    # correlation コマンド
+    subparsers.add_parser("correlation", help="Run correlation analysis")
+
+    # report コマンド
+    report_parser = subparsers.add_parser("report", help="Generate unified report")
+    report_parser.add_argument(
+        "--format",
+        choices=["markdown", "html"],
+        default="markdown",
+        help="Report format (default: markdown)",
+    )
+    report_parser.add_argument(
+        "-o",
+        "--output-file",
+        type=str,
+        help="Output file path (default: stdout)",
+    )
+
+    # health コマンド
+    subparsers.add_parser("health", help="System health check")
+
+    args = parser.parse_args()
+
+    if not args.command:
+        parser.print_help()
+        sys.exit(1)
+
+    # コマンド実行
+    try:
+        if args.command == "summary":
+            cmd_summary(args)
+        elif args.command == "metrics":
+            cmd_metrics(args)
+        elif args.command == "correlation":
+            cmd_correlation(args)
+        elif args.command == "report":
+            cmd_report(args)
+        elif args.command == "health":
+            cmd_health(args)
+    except Exception as e:
+        print(f"❌ Error: {e}", file=sys.stderr)
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

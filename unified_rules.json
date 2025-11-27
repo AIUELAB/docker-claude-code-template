@@ -1,0 +1,369 @@
+{
+  "metadata": {
+    "version": "2.0.0",
+    "last_updated": "2025-10-31T05:53:12.346412",
+    "description": "Initial unified rules for PDCA Guardian (Rule class compatible)",
+    "total_rules": 15,
+    "generator": "init_pdca_rules_v2.py - Full Rule class schema compliance"
+  },
+  "categories": {
+    "code_quality": {
+      "name": "Code Quality",
+      "description": "コード品質とベストプラクティス",
+      "priority": "HIGH"
+    },
+    "security": {
+      "name": "Security",
+      "description": "セキュリティと機密情報保護",
+      "priority": "CRITICAL"
+    },
+    "performance": {
+      "name": "Performance",
+      "description": "パフォーマンスとリソース効率",
+      "priority": "MEDIUM"
+    },
+    "testing": {
+      "name": "Testing",
+      "description": "テストとQA",
+      "priority": "HIGH"
+    },
+    "documentation": {
+      "name": "Documentation",
+      "description": "ドキュメントとコメント",
+      "priority": "MEDIUM"
+    }
+  },
+  "rules": {
+    "RULE_001": {
+      "rule_id": "RULE_001",
+      "name": "ハードコードされた認証情報の検出",
+      "description": "APIキー、パスワード、トークンなどの認証情報がコード内にハードコードされている",
+      "category": "security",
+      "priority": "CRITICAL",
+      "severity": "CRITICAL",
+      "status": "active",
+      "version": "1.0.0",
+      "created_at": "2025-10-31T05:53:12.346429",
+      "updated_at": "2025-10-31T05:53:12.346429",
+      "source_file": "init_pdca_rules_v2.py",
+      "check_function": "check_rule_001",
+      "violation_type": "SECURITY_VIOLATION",
+      "validation_logic": "(api_key|password|token|secret)\\s*=\\s*['\\\"][^'\\\"]+['\\\"]",
+      "tags": ["security"],
+      "implementation": {
+        "pattern": "(api_key|password|token|secret)\\s*=\\s*['\\\"][^'\\\"]+['\\\"]",
+        "suggestion": "環境変数または.envファイルを使用してください",
+        "auto_fix": false
+      }
+    },
+    "RULE_002": {
+      "rule_id": "RULE_002",
+      "name": "TODO/FIXME/HACKコメントの残留",
+      "description": "未解決のTODO、FIXME、HACKコメントが残っている",
+      "category": "code_quality",
+      "priority": "HIGH",
+      "severity": "HIGH",
+      "status": "active",
+      "version": "1.0.0",
+      "created_at": "2025-10-31T05:53:12.346437",
+      "updated_at": "2025-10-31T05:53:12.346437",
+      "source_file": "init_pdca_rules_v2.py",
+      "check_function": "check_rule_002",
+      "violation_type": "CODE_QUALITY_VIOLATION",
+      "validation_logic": "(TODO|FIXME|HACK|XXX):",
+      "tags": ["code_quality"],
+      "implementation": {
+        "pattern": "(TODO|FIXME|HACK|XXX):",
+        "suggestion": "Issue/タスクとして追跡し、計画的に対応してください",
+        "auto_fix": false
+      }
+    },
+    "RULE_003": {
+      "rule_id": "RULE_003",
+      "name": "print/console.logデバッグコードの残留",
+      "description": "デバッグ用のprint/console.log文が残っている",
+      "category": "code_quality",
+      "priority": "MEDIUM",
+      "severity": "MEDIUM",
+      "status": "active",
+      "version": "1.0.0",
+      "created_at": "2025-10-31T05:53:12.346442",
+      "updated_at": "2025-10-31T05:53:12.346442",
+      "source_file": "init_pdca_rules_v2.py",
+      "check_function": "check_rule_003",
+      "violation_type": "CODE_QUALITY_VIOLATION",
+      "validation_logic": "(print\\(|console\\.log\\()",
+      "tags": ["code_quality"],
+      "implementation": {
+        "pattern": "(print\\(|console\\.log\\()",
+        "suggestion": "適切なロガーを使用するか、削除してください",
+        "auto_fix": false
+      }
+    },
+    "RULE_004": {
+      "rule_id": "RULE_004",
+      "name": "SQL文の直接構築",
+      "description": "SQLインジェクションの危険性がある文字列連結でのSQL構築",
+      "category": "security",
+      "priority": "HIGH",
+      "severity": "HIGH",
+      "status": "active",
+      "version": "1.0.0",
+      "created_at": "2025-10-31T05:53:12.346446",
+      "updated_at": "2025-10-31T05:53:12.346446",
+      "source_file": "init_pdca_rules_v2.py",
+      "check_function": "check_rule_004",
+      "violation_type": "SECURITY_VIOLATION",
+      "validation_logic": "(execute|query)\\s*\\(\\s*['\\\"].*?\\+",
+      "tags": ["security"],
+      "implementation": {
+        "pattern": "(execute|query)\\s*\\(\\s*['\\\"].*?\\+",
+        "suggestion": "パラメータ化クエリまたはORMを使用してください",
+        "auto_fix": false
+      }
+    },
+    "RULE_005": {
+      "rule_id": "RULE_005",
+      "name": "テストのスキップ",
+      "description": "テストがスキップまたはコメントアウトされている",
+      "category": "testing",
+      "priority": "HIGH",
+      "severity": "HIGH",
+      "status": "active",
+      "version": "1.0.0",
+      "created_at": "2025-10-31T05:53:12.346449",
+      "updated_at": "2025-10-31T05:53:12.346449",
+      "source_file": "init_pdca_rules_v2.py",
+      "check_function": "check_rule_005",
+      "violation_type": "TESTING_VIOLATION",
+      "validation_logic": "(@skip|@pytest\\.mark\\.skip|xit\\(|xdescribe\\()",
+      "tags": ["testing"],
+      "implementation": {
+        "pattern": "(@skip|@pytest\\.mark\\.skip|xit\\(|xdescribe\\()",
+        "suggestion": "失敗するテストは修正し、スキップを避けてください",
+        "auto_fix": false
+      }
+    },
+    "RULE_006": {
+      "rule_id": "RULE_006",
+      "name": "マジックナンバーの使用",
+      "description": "意味が不明な数値リテラルが使用されている",
+      "category": "code_quality",
+      "priority": "LOW",
+      "severity": "LOW",
+      "status": "active",
+      "version": "1.0.0",
+      "created_at": "2025-10-31T05:53:12.346455",
+      "updated_at": "2025-10-31T05:53:12.346455",
+      "source_file": "init_pdca_rules_v2.py",
+      "check_function": "check_rule_006",
+      "violation_type": "CODE_QUALITY_VIOLATION",
+      "validation_logic": "(?<![\\w.])[0-9]{3,}(?![\\w.])",
+      "tags": ["code_quality"],
+      "implementation": {
+        "pattern": "(?<![\\w.])[0-9]{3,}(?![\\w.])",
+        "suggestion": "定数として定義し、意味のある名前を付けてください",
+        "auto_fix": false
+      }
+    },
+    "RULE_007": {
+      "rule_id": "RULE_007",
+      "name": "同期的なI/O処理",
+      "description": "ブロッキングI/Oが非同期コンテキストで使用されている",
+      "category": "performance",
+      "priority": "MEDIUM",
+      "severity": "MEDIUM",
+      "status": "active",
+      "version": "1.0.0",
+      "created_at": "2025-10-31T05:53:12.346459",
+      "updated_at": "2025-10-31T05:53:12.346459",
+      "source_file": "init_pdca_rules_v2.py",
+      "check_function": "check_rule_007",
+      "violation_type": "PERFORMANCE_VIOLATION",
+      "validation_logic": "(?:requests\\.get|open\\(|read\\()",
+      "tags": ["performance"],
+      "implementation": {
+        "pattern": "(?:requests\\.get|open\\(|read\\()",
+        "suggestion": "async/awaitまたは非同期ライブラリを使用してください",
+        "auto_fix": false
+      }
+    },
+    "RULE_008": {
+      "rule_id": "RULE_008",
+      "name": "長すぎる関数",
+      "description": "関数が50行を超えている（複雑度が高い可能性）",
+      "category": "code_quality",
+      "priority": "MEDIUM",
+      "severity": "MEDIUM",
+      "status": "active",
+      "version": "1.0.0",
+      "created_at": "2025-10-31T05:53:12.346462",
+      "updated_at": "2025-10-31T05:53:12.346462",
+      "source_file": "init_pdca_rules_v2.py",
+      "check_function": "check_rule_008",
+      "violation_type": "CODE_QUALITY_VIOLATION",
+      "validation_logic": "AST解析が必要",
+      "tags": ["code_quality"],
+      "implementation": {
+        "pattern": null,
+        "suggestion": "小さな関数に分割してください",
+        "auto_fix": false
+      }
+    },
+    "RULE_009": {
+      "rule_id": "RULE_009",
+      "name": "Docstringの欠如",
+      "description": "公開関数/クラスにdocstringがない",
+      "category": "documentation",
+      "priority": "LOW",
+      "severity": "LOW",
+      "status": "active",
+      "version": "1.0.0",
+      "created_at": "2025-10-31T05:53:12.346466",
+      "updated_at": "2025-10-31T05:53:12.346466",
+      "source_file": "init_pdca_rules_v2.py",
+      "check_function": "check_rule_009",
+      "violation_type": "DOCUMENTATION_VIOLATION",
+      "validation_logic": "AST解析が必要",
+      "tags": ["documentation"],
+      "implementation": {
+        "pattern": null,
+        "suggestion": "関数/クラスの目的、引数、戻り値を文書化してください",
+        "auto_fix": false
+      }
+    },
+    "RULE_010": {
+      "rule_id": "RULE_010",
+      "name": "eval/exec使用の検出",
+      "description": "危険なeval/exec関数が使用されている",
+      "category": "security",
+      "priority": "HIGH",
+      "severity": "HIGH",
+      "status": "active",
+      "version": "1.0.0",
+      "created_at": "2025-10-31T05:53:12.346469",
+      "updated_at": "2025-10-31T05:53:12.346469",
+      "source_file": "init_pdca_rules_v2.py",
+      "check_function": "check_rule_010",
+      "violation_type": "SECURITY_VIOLATION",
+      "validation_logic": "(eval|exec)\\s*\\(",
+      "tags": ["security"],
+      "implementation": {
+        "pattern": "(eval|exec)\\s*\\(",
+        "suggestion": "より安全な代替手段を使用してください",
+        "auto_fix": false
+      }
+    },
+    "RULE_011": {
+      "rule_id": "RULE_011",
+      "name": "未使用のimport",
+      "description": "インポートされているが使用されていないモジュール",
+      "category": "code_quality",
+      "priority": "MEDIUM",
+      "severity": "MEDIUM",
+      "status": "active",
+      "version": "1.0.0",
+      "created_at": "2025-10-31T05:53:12.346472",
+      "updated_at": "2025-10-31T05:53:12.346472",
+      "source_file": "init_pdca_rules_v2.py",
+      "check_function": "check_rule_011",
+      "violation_type": "CODE_QUALITY_VIOLATION",
+      "validation_logic": "AST解析が必要",
+      "tags": ["code_quality"],
+      "implementation": {
+        "pattern": null,
+        "suggestion": "未使用のimportを削除してください",
+        "auto_fix": true
+      }
+    },
+    "RULE_012": {
+      "rule_id": "RULE_012",
+      "name": "N+1クエリ問題",
+      "description": "ループ内でのデータベースクエリ実行",
+      "category": "performance",
+      "priority": "LOW",
+      "severity": "LOW",
+      "status": "active",
+      "version": "1.0.0",
+      "created_at": "2025-10-31T05:53:12.346475",
+      "updated_at": "2025-10-31T05:53:12.346475",
+      "source_file": "init_pdca_rules_v2.py",
+      "check_function": "check_rule_012",
+      "violation_type": "PERFORMANCE_VIOLATION",
+      "validation_logic": "for\\s+.*?:\\s*(?:.*\\n\\s*)*.*?\\.(get|filter|query)\\(",
+      "tags": ["performance"],
+      "implementation": {
+        "pattern": "for\\s+.*?:\\s*(?:.*\\n\\s*)*.*?\\.(get|filter|query)\\(",
+        "suggestion": "バルククエリまたはプリフェッチを使用してください",
+        "auto_fix": false
+      }
+    },
+    "RULE_013": {
+      "rule_id": "RULE_013",
+      "name": "過度に広いexcept句",
+      "description": "すべての例外を無差別にキャッチしている",
+      "category": "code_quality",
+      "priority": "MEDIUM",
+      "severity": "MEDIUM",
+      "status": "active",
+      "version": "1.0.0",
+      "created_at": "2025-10-31T05:53:12.346480",
+      "updated_at": "2025-10-31T05:53:12.346480",
+      "source_file": "init_pdca_rules_v2.py",
+      "check_function": "check_rule_013",
+      "violation_type": "CODE_QUALITY_VIOLATION",
+      "validation_logic": "except\\s*:",
+      "tags": ["code_quality"],
+      "implementation": {
+        "pattern": "except\\s*:",
+        "suggestion": "特定の例外型をキャッチしてください",
+        "auto_fix": false
+      }
+    },
+    "RULE_014": {
+      "rule_id": "RULE_014",
+      "name": "機密情報のログ出力",
+      "description": "パスワードやトークンなどがログに出力される可能性",
+      "category": "security",
+      "priority": "MEDIUM",
+      "severity": "MEDIUM",
+      "status": "active",
+      "version": "1.0.0",
+      "created_at": "2025-10-31T05:53:12.346485",
+      "updated_at": "2025-10-31T05:53:12.346485",
+      "source_file": "init_pdca_rules_v2.py",
+      "check_function": "check_rule_014",
+      "violation_type": "SECURITY_VIOLATION",
+      "validation_logic": "(log|print).*?(password|token|secret|key)",
+      "tags": ["security"],
+      "implementation": {
+        "pattern": "(log|print).*?(password|token|secret|key)",
+        "suggestion": "機密情報をマスクまたは除外してください",
+        "auto_fix": false
+      }
+    },
+    "RULE_015": {
+      "rule_id": "RULE_015",
+      "name": "アサーションのないテスト",
+      "description": "テスト関数にアサーションが含まれていない",
+      "category": "testing",
+      "priority": "MEDIUM",
+      "severity": "MEDIUM",
+      "status": "active",
+      "version": "1.0.0",
+      "created_at": "2025-10-31T05:53:12.346490",
+      "updated_at": "2025-10-31T05:53:12.346490",
+      "source_file": "init_pdca_rules_v2.py",
+      "check_function": "check_rule_015",
+      "violation_type": "TESTING_VIOLATION",
+      "validation_logic": "def\\s+test_.*?\\(.*?\\):\\s*(?:.*\\n\\s*)*?(?!.*assert)",
+      "tags": ["testing"],
+      "implementation": {
+        "pattern": "def\\s+test_.*?\\(.*?\\):\\s*(?:.*\\n\\s*)*?(?!.*assert)",
+        "suggestion": "適切なアサーションを追加してください",
+        "auto_fix": false
+      }
+    }
+  },
+  "deprecated_rules": {}
+}

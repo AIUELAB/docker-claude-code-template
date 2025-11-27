@@ -1,0 +1,70 @@
+# 本番環境用Dockerfile - マルチステージビルド
+FROM python:3.11-slim as builder
+
+# ビルド依存関係
+RUN apt-get update && apt-get install -y \
+    gcc \
+    g++ \
+    make \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /build
+
+# 依存関係のインストール（レイヤーキャッシュ活用）
+COPY requirements.txt .
+RUN pip install --no-cache-dir --user -r requirements.txt
+
+# アプリケーションコード
+COPY src/ ./src/
+COPY scripts/ ./scripts/
+
+# プリコンパイル
+RUN python -m compileall ./src/
+
+# 実行ステージ
+FROM python:3.11-slim
+
+# セキュリティ: 非rootユーザー作成
+RUN useradd -m -u 1000 consultation && \
+    apt-get update && \
+    apt-get install -y \
+        curl \
+        netcat-traditional \
+        && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Pythonパッケージをコピー
+COPY --from=builder --chown=consultation:consultation /root/.local /home/consultation/.local
+COPY --from=builder --chown=consultation:consultation /build/src ./src
+COPY --from=builder --chown=consultation:consultation /build/scripts ./scripts
+
+# 環境変数
+ENV PATH=/home/consultation/.local/bin:$PATH \
+    PYTHONPATH=/app \
+    PYTHONUNBUFFERED=1 \
+    PYTHONUTF8=1 \
+    API_PORT=8001
+
+# ログとキャッシュディレクトリ
+RUN mkdir -p /app/logs /app/cache && \
+    chown -R consultation:consultation /app/logs /app/cache
+
+# ヘルスチェックスクリプト
+COPY --chown=consultation:consultation healthcheck.sh /app/
+RUN chmod +x /app/healthcheck.sh
+
+# ユーザー切り替え
+USER consultation
+
+# ポート公開
+EXPOSE 8001
+
+# ヘルスチェック
+HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
+    CMD /app/healthcheck.sh
+
+# エントリーポイント
+ENTRYPOINT ["python", "-m"]
+CMD ["src.consultation_api_server"]

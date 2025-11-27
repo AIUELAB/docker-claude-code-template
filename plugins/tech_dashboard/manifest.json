@@ -1,0 +1,23 @@
+{
+  "name": "tech_dashboard",
+  "version": "2.0.0",
+  "type": "dashboard",
+  "description": "Tech Auto-Adopter Dashboard - 技術発見システムの可視化",
+  "port_range": [8100, 8199],
+  "requires_port": true,
+  "command": ["python3", "-m", "uvicorn", "src.tech_auto_adopter.web.app:app", "--host", "0.0.0.0", "--port", "8100", "--log-level", "info"],
+  "env_required": [],
+  "env_optional": {
+    "DASHBOARD_ENV": "production",
+    "CORS_ORIGINS": "http://localhost:8100,http://127.0.0.1:8100",
+    "DASHBOARD_PORT": "8100",
+    "LOG_LEVEL": "INFO"
+  },
+  "dependencies": [],
+  "auto_start": true,
+  "health_check": {
+    "url": "http://localhost:8100/health",
+    "interval": 30,
+    "timeout": 5
+  }
+}

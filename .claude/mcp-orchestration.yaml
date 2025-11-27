@@ -1,0 +1,248 @@
+# MCP Server Orchestration Configuration
+# MCPサーバーの段階的起動と管理設定
+
+startup_sequence:
+  # Phase 1: Essential servers (0-2 seconds)
+  # 必須サーバー - 即座に必要
+  phase_1:
+    - name: serena
+      priority: 1
+      required: true
+      timeout: 5s
+      retry: 3
+      config:
+        auto_index: true
+        semantic_search: true
+        project_path: "${CLAUDE_PROJECT_ROOT}"
+  
+  # Phase 2: Important servers (2-5 seconds)
+  # 重要サーバー - 基本機能に必要
+  phase_2:
+    - name: github
+      priority: 2
+      required: false
+      timeout: 3s
+      retry: 2
+      config:
+        auto_sync: false
+        branch_protection: true
+    
+    - name: memory
+      priority: 2
+      required: false
+      timeout: 3s
+      retry: 2
+  
+  # Phase 3: Optional servers (background loading)
+  # オプションサーバー - バックグラウンドで読み込み
+  phase_3:
+    - name: context7
+      priority: 3
+      required: false
+      timeout: 5s
+      retry: 1
+      lazy_load: true
+    
+    - name: brave-search
+      priority: 3
+      required: false
+      timeout: 5s
+      retry: 1
+      lazy_load: true
+    
+    - name: playwright
+      priority: 4
+      required: false
+      timeout: 10s
+      retry: 1
+      lazy_load: true
+    
+    - name: firecrawl
+      priority: 4
+      required: false
+      timeout: 5s
+      retry: 1
+      lazy_load: true
+
+# Health check configuration
+health_checks:
+  enabled: true
+  interval: 30s
+  timeout: 5s
+  retry_count: 3
+  failure_threshold: 2
+  recovery_action: restart
+  
+  checks:
+    - server: serena
+      endpoint: /health
+      expected_status: 200
+    
+    - server: github
+      endpoint: /status
+      expected_status: 200
+
+# Performance profiles
+performance_profiles:
+  ultra:
+    # 大規模プロジェクト用（1000+ files）
+    cache_size: 500
+    connection_pool: 20
+    parallel_operations: 15
+    batch_size: 20
+    async_workers: 10
+    preload_servers:
+      - serena
+      - github
+      - memory
+    lazy_load_servers:
+      - context7
+      - brave-search
+      - playwright
+  
+  fast:
+    # 中規模プロジェクト用（100-1000 files）
+    cache_size: 200
+    connection_pool: 10
+    parallel_operations: 10
+    batch_size: 10
+    async_workers: 5
+    preload_servers:
+      - serena
+      - github
+    lazy_load_servers:
+      - memory
+      - context7
+  
+  standard:
+    # 小規模プロジェクト用（<100 files）
+    cache_size: 100
+    connection_pool: 5
+    parallel_operations: 5
+    batch_size: 5
+    async_workers: 3
+    preload_servers:
+      - serena
+    lazy_load_servers:
+      - github
+      - memory
+
+# Project type specific configurations
+project_types:
+  python:
+    priority_servers:
+      - serena
+      - github
+      - context7
+    disabled_servers:
+      - playwright  # Unless testing
+    performance_mode: fast
+    cache_patterns:
+      - "*.py"
+      - "requirements.txt"
+      - "pyproject.toml"
+  
+  node:
+    priority_servers:
+      - serena
+      - github
+      - playwright
+    disabled_servers: []
+    performance_mode: fast
+    cache_patterns:
+      - "*.js"
+      - "*.ts"
+      - "package.json"
+  
+  rust:
+    priority_servers:
+      - serena
+      - github
+    disabled_servers:
+      - playwright
+    performance_mode: ultra  # Rust projects tend to be large
+    cache_patterns:
+      - "*.rs"
+      - "Cargo.toml"
+  
+  generic:
+    priority_servers:
+      - serena
+    disabled_servers: []
+    performance_mode: standard
+    cache_patterns:
+      - "*"
+
+# Auto-recovery rules
+recovery_rules:
+  - condition: memory_usage > 80%
+    action: clear_cache
+    priority: high
+  
+  - condition: response_time > 5s
+    action: reduce_parallel_operations
+    priority: medium
+  
+  - condition: server_failure_rate > 50%
+    action: fallback_to_minimal_profile
+    priority: high
+  
+  - condition: token_usage > 90%
+    action: enable_ultra_compression
+    priority: high
+
+# Startup optimization
+startup_optimization:
+  parallel_init: true
+  defer_non_essential: true
+  cache_warmup: true
+  connection_pool_prealloc: true
+  
+  warmup_patterns:
+    - "project_config"
+    - "recent_files"
+    - "common_queries"
+  
+  preload_cache:
+    - key: "project_type"
+      ttl: 86400  # 24 hours
+    - key: "project_structure"
+      ttl: 3600   # 1 hour
+    - key: "mcp_server_status"
+      ttl: 300    # 5 minutes
+
+# Monitoring and metrics
+monitoring:
+  enabled: true
+  metrics_interval: 60s
+  
+  track_metrics:
+    - startup_time
+    - server_response_time
+    - cache_hit_rate
+    - memory_usage
+    - token_usage
+    - error_rate
+  
+  alert_thresholds:
+    startup_time: 10s
+    server_response_time: 3s
+    cache_hit_rate: 50%  # Alert if below
+    memory_usage: 512MB
+    token_usage: 90000
+    error_rate: 10%
+
+# Fallback configuration
+fallback:
+  enabled: true
+  trigger: server_unavailable
+  
+  fallback_chain:
+    serena:
+      - filesystem  # If Serena fails, use filesystem
+    github:
+      - local_git   # Use local git if GitHub unavailable
+    brave-search:
+      - web_search  # Use alternative search
+    context7:
+      - local_docs  # Use local documentation

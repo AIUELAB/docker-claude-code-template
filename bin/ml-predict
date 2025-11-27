@@ -1,0 +1,497 @@
+#!/usr/bin/env python3
+"""
+ML Predictions CLI Tool
+
+Usage:
+    ./bin/ml-predict failures --days 7
+    ./bin/ml-predict costs --days 14 --output json
+    ./bin/ml-predict risk --file-count 10 --dir-count 3
+    ./bin/ml-predict anomalies --method iqr --top 5
+    ./bin/ml-predict all --output dashboard
+"""
+
+import argparse
+import json
+import sys
+from datetime import datetime
+from pathlib import Path
+from typing import Any, Dict, Optional
+
+# プロジェクトルートをパスに追加
+project_root = Path(__file__).parent.parent
+sys.path.insert(0, str(project_root))
+
+from src.unified_analytics.ml import (
+    AnomalyDetector,
+    CostPredictor,
+    FailurePredictor,
+    RiskPredictor,
+)
+
+
+def format_output(data: Dict[str, Any], output_format: str) -> str:
+    """出力フォーマット変換"""
+    if output_format == "json":
+        return json.dumps(data, indent=2, default=str)
+    elif output_format == "text":
+        return format_text_output(data)
+    elif output_format == "dashboard":
+        return format_dashboard_output(data)
+    else:
+        return str(data)
+
+
+def format_text_output(data: Dict[str, Any]) -> str:
+    """テキスト形式の出力"""
+    lines = []
+    for key, value in data.items():
+        if isinstance(value, list):
+            lines.append(f"{key}:")
+            for i, item in enumerate(value, 1):
+                lines.append(f"  {i}. {item}")
+        elif isinstance(value, dict):
+            lines.append(f"{key}:")
+            for sub_key, sub_value in value.items():
+                lines.append(f"  {sub_key}: {sub_value}")
+        else:
+            lines.append(f"{key}: {value}")
+    return "\n".join(lines)
+
+
+def format_dashboard_output(data: Dict[str, Any]) -> str:
+    """ダッシュボード形式の出力（視覚的）"""
+    lines = ["=" * 60]
+    lines.append("ML Predictions Dashboard")
+    lines.append("=" * 60)
+    lines.append(f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+    lines.append("")
+
+    for section, content in data.items():
+        lines.append(f"## {section}")
+        lines.append("-" * 60)
+        if isinstance(content, dict):
+            for key, value in content.items():
+                lines.append(f"  {key}: {value}")
+        elif isinstance(content, list):
+            for item in content[:5]:  # 最初の5件のみ
+                lines.append(f"  • {item}")
+        else:
+            lines.append(f"  {content}")
+        lines.append("")
+
+    lines.append("=" * 60)
+    return "\n".join(lines)
+
+
+def cmd_failures(args: argparse.Namespace) -> int:
+    """失敗予測コマンド"""
+    print(f"🔮 Predicting failures for next {args.days} days...")
+
+    try:
+        predictor = FailurePredictor(project_root=args.project_root)
+
+        # 学習
+        if not predictor.is_trained or args.retrain:
+            print("📚 Training model...")
+            metrics = predictor.train()
+            print(f"✓ Model trained (MAE: {metrics.get('mae', 'N/A'):.2f})")
+
+        # 予測
+        result = predictor.predict(steps=args.days)
+
+        # 結果構築
+        total_failures = sum(result.predictions)
+        avg_daily = total_failures / args.days
+
+        output_data = {
+            "prediction_type": "failures",
+            "model": result.model_name,
+            "period_days": args.days,
+            "total_predicted_failures": round(total_failures, 1),
+            "average_daily_failures": round(avg_daily, 2),
+            "predictions": [round(p, 2) for p in result.predictions],
+            "timestamps": [ts.isoformat() for ts in result.timestamps],
+        }
+
+        if result.confidence_lower and result.confidence_upper:
+            output_data["confidence_range"] = {
+                "lower": round(sum(result.confidence_lower), 1),
+                "upper": round(sum(result.confidence_upper), 1),
+            }
+
+        print(format_output(output_data, args.output))
+        return 0
+
+    except Exception as e:
+        print(f"❌ Error: {e}", file=sys.stderr)
+        return 1
+
+
+def cmd_costs(args: argparse.Namespace) -> int:
+    """コスト予測コマンド"""
+    print(f"💰 Predicting costs for next {args.days} days...")
+
+    try:
+        predictor = CostPredictor(project_root=args.project_root)
+
+        # 学習
+        if not predictor.is_trained or args.retrain:
+            print("📚 Training model...")
+            metrics = predictor.train()
+            print(f"✓ Model trained (type: {predictor.model_type})")
+
+        # 予測
+        result = predictor.predict(steps=args.days)
+        total_cost_info = predictor.predict_total_cost(steps=args.days)
+
+        # 結果構築
+        output_data = {
+            "prediction_type": "costs",
+            "model": result.model_name,
+            "period_days": args.days,
+            "total_predicted_cost_usd": round(total_cost_info["total_predicted_cost_usd"], 2),
+            "average_daily_cost_usd": round(total_cost_info["total_predicted_cost_usd"] / args.days, 2),
+            "predictions": [round(p, 2) for p in result.predictions],
+            "timestamps": [ts.isoformat() for ts in result.timestamps],
+            "confidence_range_usd": {
+                "lower": round(total_cost_info["confidence_lower_usd"], 2),
+                "upper": round(total_cost_info["confidence_upper_usd"], 2),
+            }
+        }
+
+        print(format_output(output_data, args.output))
+        return 0
+
+    except Exception as e:
+        print(f"❌ Error: {e}", file=sys.stderr)
+        return 1
+
+
+def cmd_risk(args: argparse.Namespace) -> int:
+    """リスク評価コマンド"""
+    print("⚠️  Evaluating task risk...")
+
+    try:
+        predictor = RiskPredictor(project_root=args.project_root)
+
+        # 学習
+        if not predictor.is_trained or args.retrain:
+            print("📚 Training model...")
+            metrics = predictor.train()
+            print(f"✓ Model trained (accuracy: {metrics.get('accuracy', 0):.2%})")
+
+        # リスク評価
+        if args.file_count is not None and args.dir_count is not None:
+            # 個別タスクリスク評価
+            risk_result = predictor.predict_task_risk(
+                file_count=args.file_count,
+                dir_count=args.dir_count,
+                is_duplicate=args.is_duplicate
+            )
+
+            output_data = {
+                "prediction_type": "task_risk",
+                "model": predictor.model_name,
+                "risk_level": risk_result["risk_level"],
+                "risk_index": risk_result["risk_index"],
+                "risk_levels": predictor.risk_levels,
+                "features": risk_result["features"],
+            }
+
+            if "probabilities" in risk_result:
+                output_data["probabilities"] = risk_result["probabilities"]
+        else:
+            # リスク分布予測
+            result = predictor.predict(steps=5)
+            output_data = {
+                "prediction_type": "risk_distribution",
+                "model": result.model_name,
+                "risk_distribution": result.predictions,
+                "risk_levels": predictor.risk_levels,
+            }
+
+        print(format_output(output_data, args.output))
+        return 0
+
+    except Exception as e:
+        print(f"❌ Error: {e}", file=sys.stderr)
+        return 1
+
+
+def cmd_anomalies(args: argparse.Namespace) -> int:
+    """異常検知コマンド"""
+    print(f"🚨 Detecting anomalies using {args.method} method...")
+
+    try:
+        # コストデータを読み込み
+        cost_predictor = CostPredictor(project_root=args.project_root)
+        data = cost_predictor.load_cost_data(days=args.days)
+
+        # 異常検知
+        detector = AnomalyDetector(
+            project_root=args.project_root,
+            method=args.method,
+            threshold=args.threshold
+        )
+
+        print("📚 Training anomaly detector...")
+        detector.train(data)
+
+        print("🔍 Detecting anomalies...")
+        anomaly_scores = detector.detect_anomalies(data)
+
+        # Top N異常取得
+        alerts = detector.get_anomaly_alerts(data, top_n=args.top)
+
+        # 時系列分析
+        ts_analysis = detector.analyze_time_series_anomalies(
+            data, value_col="cost_usd", timestamp_col="timestamp"
+        )
+
+        # 結果構築
+        output_data = {
+            "detection_type": "anomalies",
+            "method": args.method,
+            "threshold": args.threshold,
+            "total_samples": len(data),
+            "anomaly_count": int(sum(anomaly_scores > 0.5)),
+            "anomaly_rate": ts_analysis["anomaly_rate"],
+            "max_anomaly_score": ts_analysis["max_anomaly_score"],
+            "top_anomalies": [
+                {
+                    "index": alert["index"],
+                    "score": round(alert["score"], 3),
+                    "severity": alert["severity"],
+                    "timestamp": str(alert["data"].get("timestamp", "N/A")),
+                    "value": round(alert["data"].get("cost_usd", 0), 2)
+                }
+                for alert in alerts
+            ]
+        }
+
+        print(format_output(output_data, args.output))
+        return 0
+
+    except Exception as e:
+        print(f"❌ Error: {e}", file=sys.stderr)
+        return 1
+
+
+def cmd_all(args: argparse.Namespace) -> int:
+    """全予測を一括実行"""
+    print("🚀 Running all predictions...")
+    print("=" * 60)
+
+    results = {}
+
+    # 1. 失敗予測
+    print("\n1️⃣  Failure Prediction")
+    print("-" * 60)
+    try:
+        predictor = FailurePredictor(project_root=args.project_root)
+        predictor.train()
+        result = predictor.predict(steps=7)
+        results["failures"] = {
+            "total_7days": round(sum(result.predictions), 1),
+            "average_daily": round(sum(result.predictions) / 7, 2),
+            "status": "✓ Success"
+        }
+        print(f"✓ 7-day failures: {results['failures']['total_7days']}")
+    except Exception as e:
+        results["failures"] = {"status": f"✗ Error: {e}"}
+        print(f"✗ Error: {e}")
+
+    # 2. コスト予測
+    print("\n2️⃣  Cost Prediction")
+    print("-" * 60)
+    try:
+        predictor = CostPredictor(project_root=args.project_root)
+        predictor.train()
+        total_cost = predictor.predict_total_cost(steps=14)
+        results["costs"] = {
+            "total_14days_usd": round(total_cost["total_predicted_cost_usd"], 2),
+            "average_daily_usd": round(total_cost["total_predicted_cost_usd"] / 14, 2),
+            "status": "✓ Success"
+        }
+        print(f"✓ 14-day cost: ${results['costs']['total_14days_usd']}")
+    except Exception as e:
+        results["costs"] = {"status": f"✗ Error: {e}"}
+        print(f"✗ Error: {e}")
+
+    # 3. リスク評価
+    print("\n3️⃣  Risk Assessment")
+    print("-" * 60)
+    try:
+        predictor = RiskPredictor(project_root=args.project_root)
+        predictor.train()
+        result = predictor.predict(steps=5)
+        results["risks"] = {
+            "risk_distribution": result.predictions,
+            "risk_levels": ["SAFE", "LOW", "MEDIUM", "HIGH", "CRITICAL"],
+            "status": "✓ Success"
+        }
+        print(f"✓ Risk distribution calculated")
+    except Exception as e:
+        results["risks"] = {"status": f"✗ Error: {e}"}
+        print(f"✗ Error: {e}")
+
+    # 4. 異常検知
+    print("\n4️⃣  Anomaly Detection")
+    print("-" * 60)
+    try:
+        cost_predictor = CostPredictor(project_root=args.project_root)
+        data = cost_predictor.load_cost_data(days=30)
+        detector = AnomalyDetector(project_root=args.project_root, method="iqr")
+        detector.train(data)
+        anomaly_scores = detector.detect_anomalies(data)
+        anomaly_count = int(sum(anomaly_scores > 0.5))
+        results["anomalies"] = {
+            "total_anomalies": anomaly_count,
+            "anomaly_rate": round(anomaly_count / len(data), 3),
+            "status": "✓ Success"
+        }
+        print(f"✓ Detected {anomaly_count} anomalies")
+    except Exception as e:
+        results["anomalies"] = {"status": f"✗ Error: {e}"}
+        print(f"✗ Error: {e}")
+
+    # 結果出力
+    print("\n" + "=" * 60)
+    print("All Predictions Summary")
+    print("=" * 60)
+    print(format_output(results, args.output))
+
+    return 0
+
+
+def main() -> int:
+    """メインエントリーポイント"""
+    parser = argparse.ArgumentParser(
+        description="ML Predictions CLI Tool",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""
+Examples:
+  # Predict failures for next 7 days
+  %(prog)s failures --days 7
+
+  # Predict costs with JSON output
+  %(prog)s costs --days 14 --output json
+
+  # Evaluate task risk
+  %(prog)s risk --file-count 10 --dir-count 3
+
+  # Detect anomalies
+  %(prog)s anomalies --method iqr --top 5
+
+  # Run all predictions
+  %(prog)s all --output dashboard
+"""
+    )
+
+    # グローバルオプション
+    parser.add_argument(
+        "--project-root",
+        type=str,
+        default=".",
+        help="Project root directory (default: current directory)"
+    )
+    parser.add_argument(
+        "--output",
+        choices=["text", "json", "dashboard"],
+        default="text",
+        help="Output format (default: text)"
+    )
+    parser.add_argument(
+        "--retrain",
+        action="store_true",
+        help="Force model retraining"
+    )
+
+    subparsers = parser.add_subparsers(dest="command", help="Available commands")
+
+    # failures コマンド
+    parser_failures = subparsers.add_parser("failures", help="Predict failures")
+    parser_failures.add_argument(
+        "--days",
+        type=int,
+        default=7,
+        help="Number of days to predict (default: 7)"
+    )
+
+    # costs コマンド
+    parser_costs = subparsers.add_parser("costs", help="Predict costs")
+    parser_costs.add_argument(
+        "--days",
+        type=int,
+        default=14,
+        help="Number of days to predict (default: 14)"
+    )
+
+    # risk コマンド
+    parser_risk = subparsers.add_parser("risk", help="Evaluate risk")
+    parser_risk.add_argument(
+        "--file-count",
+        type=int,
+        help="Number of files in task"
+    )
+    parser_risk.add_argument(
+        "--dir-count",
+        type=int,
+        help="Number of directories in task"
+    )
+    parser_risk.add_argument(
+        "--is-duplicate",
+        action="store_true",
+        help="Mark as duplicate work"
+    )
+
+    # anomalies コマンド
+    parser_anomalies = subparsers.add_parser("anomalies", help="Detect anomalies")
+    parser_anomalies.add_argument(
+        "--method",
+        choices=["iqr", "zscore", "isolation_forest"],
+        default="iqr",
+        help="Detection method (default: iqr)"
+    )
+    parser_anomalies.add_argument(
+        "--threshold",
+        type=float,
+        default=3.0,
+        help="Threshold for zscore method (default: 3.0)"
+    )
+    parser_anomalies.add_argument(
+        "--top",
+        type=int,
+        default=5,
+        help="Number of top anomalies to show (default: 5)"
+    )
+    parser_anomalies.add_argument(
+        "--days",
+        type=int,
+        default=30,
+        help="Days of data to analyze (default: 30)"
+    )
+
+    # all コマンド
+    parser_all = subparsers.add_parser("all", help="Run all predictions")
+
+    args = parser.parse_args()
+
+    if not args.command:
+        parser.print_help()
+        return 1
+
+    # コマンド実行
+    command_map = {
+        "failures": cmd_failures,
+        "costs": cmd_costs,
+        "risk": cmd_risk,
+        "anomalies": cmd_anomalies,
+        "all": cmd_all,
+    }
+
+    return command_map[args.command](args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

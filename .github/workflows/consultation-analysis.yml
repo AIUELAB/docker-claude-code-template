@@ -1,0 +1,259 @@
+name: Code Consultation Analysis
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+    inputs:
+      analysis_mode:
+        description: 'Analysis mode'
+        required: true
+        type: choice
+        options:
+          - simple
+          - detailed
+          - multi_aspect
+          - step_by_step
+
+jobs:
+  complexity-analysis:
+    name: Analyze Code Complexity
+    runs-on: ubuntu-latest
+    outputs:
+      should_consult: ${{ steps.analyze.outputs.should_consult }}
+      complexity_level: ${{ steps.analyze.outputs.complexity_level }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Cache Dependencies
+        uses: actions/cache@v3
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('requirements.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-
+
+      - name: Install Dependencies
+        run: |
+          pip install -r requirements.txt
+
+      - name: Analyze Code Changes
+        id: analyze
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python -c "
+          import sys
+          import json
+          import subprocess
+          sys.path.insert(0, 'src')
+          from claude_code_auto_consultation import ComplexityAnalyzer, AutoConsultationTrigger
+
+          # Get changed files
+          if '${{ github.event_name }}' == 'pull_request':
+              base = '${{ github.event.pull_request.base.sha }}'
+              head = '${{ github.event.pull_request.head.sha }}'
+          else:
+              base = '${{ github.event.before }}'
+              head = '${{ github.sha }}'
+
+          result = subprocess.run(
+              ['git', 'diff', '--name-only', f'{base}..{head}'],
+              capture_output=True, text=True
+          )
+          changed_files = result.stdout.strip().split('\n') if result.stdout else []
+
+          # Calculate complexity
+          analyzer = ComplexityAnalyzer()
+          trigger = AutoConsultationTrigger(analyzer)
+
+          task_description = f'Code changes in {len(changed_files)} files'
+          context = {
+              'files_count': len(changed_files),
+              'lines_of_code': sum(1 for f in changed_files if f.endswith(('.py', '.js', '.ts'))) * 100
+          }
+
+          decision = trigger.should_consult(task_description, context)
+
+          print(f'::set-output name=should_consult::{str(decision.should_consult).lower()}')
+          print(f'::set-output name=complexity_level::{decision.complexity_level.name}')
+
+          # Create comment data
+          comment = {
+              'should_consult': decision.should_consult,
+              'complexity_level': decision.complexity_level.name,
+              'confidence': decision.confidence,
+              'reasons': decision.reasons
+          }
+
+          with open('complexity_analysis.json', 'w') as f:
+              json.dump(comment, f)
+          "
+
+      - name: Upload Analysis Results
+        uses: actions/upload-artifact@v3
+        with:
+          name: complexity-analysis
+          path: complexity_analysis.json
+
+  consultation:
+    name: Execute Consultation
+    needs: complexity-analysis
+    if: needs.complexity-analysis.outputs.should_consult == 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install Dependencies
+        run: |
+          pip install -r requirements.txt
+          npm install -g @openai/codex
+
+      - name: Download Analysis
+        uses: actions/download-artifact@v3
+        with:
+          name: complexity-analysis
+
+      - name: Run Consultation
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          python -c "
+          import asyncio
+          import json
+          import sys
+          sys.path.insert(0, 'src')
+
+          from claude_codex_live_integration import LiveConsultationSystem, LiveTask, TaskType
+
+          async def run_consultation():
+              with open('complexity_analysis.json', 'r') as f:
+                  analysis = json.load(f)
+
+              system = LiveConsultationSystem()
+              task = LiveTask(
+                  id='gh-action-${{ github.run_id }}',
+                  type=TaskType.CODE_REVIEW,
+                  description='Review PR changes for: ${{ github.event.pull_request.title or github.event.head_commit.message }}'
+              )
+
+              result = await system.process_live_task(task)
+
+              # Save result
+              consultation_result = {
+                  'consensus': result.consensus,
+                  'confidence': result.confidence,
+                  'execution_time': result.execution_time,
+                  'claude_insights': result.claude_insights,
+                  'codex_analysis': result.codex_analysis
+              }
+
+              with open('consultation_result.json', 'w') as f:
+                  json.dump(consultation_result, f)
+
+              return result
+
+          asyncio.run(run_consultation())
+          "
+
+      - name: Upload Consultation Results
+        uses: actions/upload-artifact@v3
+        with:
+          name: consultation-results
+          path: consultation_result.json
+
+      - name: Comment on PR
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v6
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const fs = require('fs');
+            const analysis = JSON.parse(fs.readFileSync('complexity_analysis.json', 'utf8'));
+            const consultation = JSON.parse(fs.readFileSync('consultation_result.json', 'utf8'));
+
+            const body = `## 🤝 Claude Code + Codex MCP Consultation Results
+
+            ### 📊 Complexity Analysis
+            - **Level**: ${analysis.complexity_level}
+            - **Confidence**: ${(analysis.confidence * 100).toFixed(1)}%
+            - **Reasons**: ${analysis.reasons.join(', ')}
+
+            ### 🎯 Consultation Summary
+            - **Consensus Confidence**: ${(consultation.confidence * 100).toFixed(1)}%
+            - **Execution Time**: ${consultation.execution_time.toFixed(2)}s
+
+            ### 💡 Insights
+            ${consultation.consensus}
+
+            <details>
+            <summary>📝 Detailed Analysis</summary>
+
+            **Claude Code Analysis**:
+            ${consultation.claude_insights || 'No specific insights'}
+
+            **Codex MCP Analysis**:
+            ${consultation.codex_analysis || 'No specific analysis'}
+            </details>
+
+            ---
+            *Automated consultation by Claude Code + Codex MCP System*
+            `;
+
+            github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: body
+            });
+
+  quality-gates:
+    name: Quality Gates
+    needs: [complexity-analysis, consultation]
+    if: always()
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download All Artifacts
+        uses: actions/download-artifact@v3
+
+      - name: Check Quality Gates
+        run: |
+          python -c "
+          import json
+          import sys
+          import os
+
+          # Load results if they exist
+          if os.path.exists('complexity-analysis/complexity_analysis.json'):
+              with open('complexity-analysis/complexity_analysis.json', 'r') as f:
+                  analysis = json.load(f)
+
+              if analysis['complexity_level'] == 'CRITICAL':
+                  print('::warning::Critical complexity detected - manual review required')
+
+          if os.path.exists('consultation-results/consultation_result.json'):
+              with open('consultation-results/consultation_result.json', 'r') as f:
+                  consultation = json.load(f)
+
+              if consultation['confidence'] < 0.6:
+                  print('::error::Low confidence in consultation results')
+                  sys.exit(1)
+          "

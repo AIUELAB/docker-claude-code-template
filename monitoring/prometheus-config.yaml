@@ -1,0 +1,130 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-config
+  namespace: consultation-system
+data:
+  prometheus.yml: |
+    global:
+      scrape_interval: 15s
+      evaluation_interval: 15s
+      external_labels:
+        cluster: 'consultation-prod'
+        environment: 'production'
+
+    alerting:
+      alertmanagers:
+      - static_configs:
+        - targets:
+          - alertmanager:9093
+
+    rule_files:
+      - /etc/prometheus/rules/*.yml
+
+    scrape_configs:
+      - job_name: 'consultation-api'
+        kubernetes_sd_configs:
+        - role: pod
+          namespaces:
+            names:
+            - consultation-system
+        relabel_configs:
+        - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+          action: keep
+          regex: true
+        - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
+          action: replace
+          target_label: __metrics_path__
+          regex: (.+)
+        - source_labels: [__address__, __meta_kubernetes_pod_annotation_prometheus_io_port]
+          action: replace
+          regex: ([^:]+)(?::\d+)?;(\d+)
+          replacement: $1:$2
+          target_label: __address__
+        - action: labelmap
+          regex: __meta_kubernetes_pod_label_(.+)
+
+      - job_name: 'kubernetes-nodes'
+        kubernetes_sd_configs:
+        - role: node
+        relabel_configs:
+        - action: labelmap
+          regex: __meta_kubernetes_node_label_(.+)
+
+      - job_name: 'kubernetes-pods'
+        kubernetes_sd_configs:
+        - role: pod
+        relabel_configs:
+        - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+          action: keep
+          regex: true
+
+      - job_name: 'redis-exporter'
+        static_configs:
+        - targets: ['redis-exporter:9121']
+
+      - job_name: 'postgres-exporter'
+        static_configs:
+        - targets: ['postgres-exporter:9187']
+
+  alerts.yml: |
+    groups:
+    - name: consultation_alerts
+      interval: 30s
+      rules:
+      - alert: HighErrorRate
+        expr: rate(consultation_errors_total[5m]) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+          service: consultation-api
+        annotations:
+          summary: "High error rate detected"
+          description: "Error rate is {{ $value }} errors per second"
+
+      - alert: HighLatency
+        expr: histogram_quantile(0.95, rate(consultation_duration_seconds_bucket[5m])) > 2
+        for: 10m
+        labels:
+          severity: warning
+          service: consultation-api
+        annotations:
+          summary: "High latency detected"
+          description: "95th percentile latency is {{ $value }} seconds"
+
+      - alert: LowConfidence
+        expr: avg(consultation_confidence) < 0.6
+        for: 15m
+        labels:
+          severity: warning
+          service: consultation-api
+        annotations:
+          summary: "Low consultation confidence"
+          description: "Average confidence is {{ $value }}"
+
+      - alert: PodMemoryUsage
+        expr: container_memory_usage_bytes{pod=~"consultation-.*"} / container_spec_memory_limit_bytes > 0.9
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High memory usage in pod {{ $labels.pod }}"
+          description: "Memory usage is above 90%"
+
+      - alert: PodCPUUsage
+        expr: rate(container_cpu_usage_seconds_total{pod=~"consultation-.*"}[5m]) > 0.9
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU usage in pod {{ $labels.pod }}"
+          description: "CPU usage is above 90%"
+
+      - alert: ConsultationQueueBacklog
+        expr: redis_queue_length{queue="consultation_tasks"} > 100
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High consultation queue backlog"
+          description: "Queue has {{ $value }} pending tasks"

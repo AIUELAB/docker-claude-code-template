@@ -1,0 +1,141 @@
+# 統合MCP管理システム設定ファイル
+# Unified MCP Management System Configuration
+
+project_name: "claude-code-template-mcp"
+project_root: "/Users/admin/Documents/AIUELAB/000-claude-code-template-mcp"
+
+# グローバル環境変数（全サービスに適用）
+global_env:
+  PYTHONUNBUFFERED: "1"
+  LOG_LEVEL: "INFO"
+
+# MCPサーバー設定
+mcp_servers:
+  # ===========================================
+  # コンサルテーションシステム
+  # ===========================================
+
+  consultation_api:
+    name: "consultation_api"
+    type: "api_server"
+    enabled: true
+    port: 8001
+    command:
+      - "python3"
+      - "src/consultation_api_server.py"
+    auto_start: true
+    env:
+      API_HOST: "0.0.0.0"
+      API_PORT: "8001"
+
+  consultation_monitor:
+    name: "consultation_monitor"
+    type: "consultation"
+    enabled: true
+    command:
+      - "python3"
+      - "src/consultation_monitor.py"
+    auto_start: true
+    depends_on:
+      - "consultation_api"
+
+  auto_consultation:
+    name: "auto_consultation"
+    type: "consultation"
+    enabled: true
+    command:
+      - "python3"
+      - "src/claude_code_auto_consultation.py"
+    auto_start: true
+    depends_on:
+      - "consultation_api"
+
+  # ===========================================
+  # ダッシュボード（オプション）
+  # ===========================================
+
+  consultation_dashboard:
+    name: "consultation_dashboard"
+    type: "dashboard"
+    enabled: false  # デフォルトでは無効（必要時のみ有効化）
+    port: 8200  # Serenaとの競合を避けるため8200番台を使用
+    command:
+      - "python3"
+      - "src/consultation_dashboard.py"
+    auto_start: false
+    env:
+      DASHBOARD_PORT: "8200"
+
+  # ===========================================
+  # Codex MCPサーバー
+  # ===========================================
+
+  codex_mcp:
+    name: "codex_mcp"
+    type: "codex"
+    enabled: true
+    command:
+      - "python3"
+      - "src/codex_mcp_server.py"
+    auto_start: true
+    env:
+      OPENAI_API_KEY: "${OPENAI_API_KEY}"
+      CODEX_MODE: "default"
+
+  # ===========================================
+  # Serena MCPサーバー（このプロジェクト専用）
+  # ===========================================
+
+  serena:
+    name: "serena"
+    type: "serena"
+    enabled: true
+    port: 8100  # 他プロジェクトと競合しないポート
+    command:
+      - "npx"
+      - "@serena/mcp-server"
+      - "--port"
+      - "8100"
+    auto_start: true
+    env:
+      SERENA_PROJECT_ROOT: "${PROJECT_ROOT}"
+      SERENA_PORT: "8100"
+
+  # ===========================================
+  # PDCA Guardian System（オプション）
+  # ===========================================
+
+  pdca_guardian:
+    name: "pdca_guardian"
+    type: "guardian"
+    enabled: false  # デフォルトでは無効
+    command:
+      - "python3"
+      - "src/pdca_guardian.py"
+    auto_start: false
+
+  pdca_dashboard:
+    name: "pdca_dashboard"
+    type: "dashboard"
+    enabled: false
+    port: 5000
+    command:
+      - "python3"
+      - "src/pdca_dashboard.py"
+    auto_start: false
+    depends_on:
+      - "pdca_guardian"
+    env:
+      FLASK_APP: "src/pdca_dashboard.py"
+      FLASK_PORT: "5000"
+
+# ===========================================
+# ポート割り当て設定（参考）
+# ===========================================
+# 各サービスタイプのデフォルトポート範囲:
+#   api_server:   8000-8099
+#   dashboard:    8200-8299 (8000-8099と競合しないように)
+#   serena:       8100-8199
+#   consultation: ポート不要（バックグラウンドプロセス）
+#   codex:        ポート不要（バックグラウンドプロセス）
+#   guardian:     ポート不要（バックグラウンドプロセス）

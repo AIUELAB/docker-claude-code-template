@@ -1,0 +1,17 @@
+# Ollama Integration Requirements
+# ローカルLLM統合のためのオプション依存関係
+# インストール: pip install -r requirements-ollama.txt
+
+# Ollama パッケージ
+ollama==0.5.1
+langchain-ollama==0.3.0
+
+# テキスト埋め込み（オプション）
+sentence-transformers==3.0.1
+chromadb==0.5.5
+
+# Note: これはオプション機能です
+# 使用方法:
+# 1. pip install -r requirements-ollama.txt
+# 2. ollama pull llama2  # または他のモデル
+# 3. from src.optional.ollama import OllamaManager

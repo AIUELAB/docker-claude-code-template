@@ -1,0 +1,265 @@
+#!/usr/bin/env python3
+"""
+OpenAI Cost Tracking Webhook Manager CLI
+
+Webhook管理のコマンドラインツール
+"""
+
+import sys
+import os
+from pathlib import Path
+import argparse
+import json
+
+# プロジェクトルートをパスに追加
+project_root = Path(__file__).parent.parent
+sys.path.insert(0, str(project_root))
+
+from src.openai_webhook_manager import (
+    WebhookManager,
+    WebhookEvent,
+    get_webhook_manager
+)
+
+
+def cmd_list(args):
+    """Webhook一覧表示"""
+    manager = get_webhook_manager()
+    webhooks = manager.list_webhooks(active_only=not args.all)
+
+    if not webhooks:
+        print("📭 登録されているWebhookはありません")
+        return
+
+    print(f"📋 Webhook一覧 ({len(webhooks)}件)")
+    print("=" * 80)
+
+    for webhook in webhooks:
+        status = "🟢 Active" if webhook.is_active else "🔴 Inactive"
+        print(f"\nID: {webhook.id} {status}")
+        print(f"URL: {webhook.url}")
+        print(f"Events: {', '.join(e.value for e in webhook.events)}")
+        print(f"Description: {webhook.description or '(なし)'}")
+        print(f"Created: {webhook.created_at}")
+        print(f"Retry: {webhook.retry_count}回, Timeout: {webhook.timeout}秒")
+
+
+def cmd_create(args):
+    """Webhook作成"""
+    manager = get_webhook_manager()
+
+    # イベントをパース
+    events = [WebhookEvent(e) for e in args.events.split(",")]
+
+    # ヘッダーをパース
+    headers = {}
+    if args.headers:
+        for header in args.headers:
+            key, value = header.split(":", 1)
+            headers[key.strip()] = value.strip()
+
+    webhook = manager.create_webhook(
+        url=args.url,
+        events=events,
+        secret=args.secret,
+        description=args.description,
+        headers=headers,
+        retry_count=args.retry,
+        timeout=args.timeout
+    )
+
+    print(f"✅ Webhook作成完了: ID={webhook.id}")
+    print(f"URL: {webhook.url}")
+    print(f"Events: {', '.join(e.value for e in webhook.events)}")
+
+
+def cmd_update(args):
+    """Webhook更新"""
+    manager = get_webhook_manager()
+
+    events = None
+    if args.events:
+        events = [WebhookEvent(e) for e in args.events.split(",")]
+
+    is_active = None
+    if args.activate:
+        is_active = True
+    elif args.deactivate:
+        is_active = False
+
+    success = manager.update_webhook(
+        webhook_id=args.id,
+        url=args.url,
+        events=events,
+        is_active=is_active,
+        description=args.description
+    )
+
+    if success:
+        print(f"✅ Webhook更新完了: ID={args.id}")
+    else:
+        print(f"❌ Webhook更新失敗: ID={args.id}")
+        sys.exit(1)
+
+
+def cmd_delete(args):
+    """Webhook削除"""
+    manager = get_webhook_manager()
+
+    if not args.force:
+        confirm = input(f"Webhook ID={args.id} を削除しますか？ (y/N): ")
+        if confirm.lower() != "y":
+            print("キャンセルしました")
+            return
+
+    success = manager.delete_webhook(args.id)
+
+    if success:
+        print(f"✅ Webhook削除完了: ID={args.id}")
+    else:
+        print(f"❌ Webhook削除失敗: ID={args.id}")
+        sys.exit(1)
+
+
+def cmd_test(args):
+    """Webhookテスト配信"""
+    manager = get_webhook_manager()
+
+    # テストペイロード
+    test_payload = {
+        "test": True,
+        "message": "This is a test webhook delivery",
+        "timestamp": "2025-10-08T12:00:00"
+    }
+
+    print(f"🧪 Webhookテスト配信: ID={args.id}")
+    print(f"Event: {args.event}")
+
+    webhook = manager.get_webhook(args.id)
+    if not webhook:
+        print(f"❌ Webhook ID={args.id} が見つかりません")
+        sys.exit(1)
+
+    delivery = manager._deliver_webhook(
+        webhook=webhook,
+        event_type=WebhookEvent(args.event),
+        payload=test_payload
+    )
+
+    print(f"\n📤 配信結果:")
+    print(f"Status Code: {delivery.status_code}")
+    print(f"Response: {delivery.response_body}")
+    if delivery.error_message:
+        print(f"❌ Error: {delivery.error_message}")
+    else:
+        print(f"✅ 配信成功")
+
+
+def cmd_history(args):
+    """配信履歴表示"""
+    manager = get_webhook_manager()
+    deliveries = manager.get_delivery_history(
+        webhook_id=args.id,
+        limit=args.limit
+    )
+
+    if not deliveries:
+        print("📭 配信履歴がありません")
+        return
+
+    print(f"📜 配信履歴 ({len(deliveries)}件)")
+    print("=" * 80)
+
+    for delivery in deliveries:
+        status = "✅" if delivery.status_code and delivery.status_code < 400 else "❌"
+        print(f"\n{status} Delivery ID: {delivery.id}")
+        print(f"Webhook ID: {delivery.webhook_id}")
+        print(f"Event: {delivery.event_type.value}")
+        print(f"Delivered: {delivery.delivered_at}")
+        print(f"Status Code: {delivery.status_code}")
+        print(f"Retry Attempt: {delivery.retry_attempt}")
+        if delivery.error_message:
+            print(f"Error: {delivery.error_message}")
+
+
+def cmd_events(args):
+    """利用可能なイベント一覧"""
+    print("📋 利用可能なWebhookイベント:")
+    print("=" * 60)
+
+    for event in WebhookEvent:
+        print(f"  • {event.value}")
+
+
+def main():
+    """メイン処理"""
+    parser = argparse.ArgumentParser(
+        description="OpenAI Cost Tracking Webhook Manager"
+    )
+
+    subparsers = parser.add_subparsers(dest="command", help="コマンド")
+
+    # list コマンド
+    parser_list = subparsers.add_parser("list", help="Webhook一覧表示")
+    parser_list.add_argument("--all", action="store_true", help="非アクティブも含める")
+
+    # create コマンド
+    parser_create = subparsers.add_parser("create", help="Webhook作成")
+    parser_create.add_argument("url", help="Webhook URL")
+    parser_create.add_argument("--events", required=True, help="イベント（カンマ区切り）")
+    parser_create.add_argument("--secret", help="署名検証用シークレット")
+    parser_create.add_argument("--description", default="", help="説明")
+    parser_create.add_argument("--headers", nargs="*", help="カスタムヘッダー（Key:Value形式）")
+    parser_create.add_argument("--retry", type=int, default=3, help="リトライ回数")
+    parser_create.add_argument("--timeout", type=int, default=10, help="タイムアウト秒数")
+
+    # update コマンド
+    parser_update = subparsers.add_parser("update", help="Webhook更新")
+    parser_update.add_argument("id", type=int, help="Webhook ID")
+    parser_update.add_argument("--url", help="新しいURL")
+    parser_update.add_argument("--events", help="新しいイベント（カンマ区切り）")
+    parser_update.add_argument("--description", help="新しい説明")
+    parser_update.add_argument("--activate", action="store_true", help="アクティブ化")
+    parser_update.add_argument("--deactivate", action="store_true", help="非アクティブ化")
+
+    # delete コマンド
+    parser_delete = subparsers.add_parser("delete", help="Webhook削除")
+    parser_delete.add_argument("id", type=int, help="Webhook ID")
+    parser_delete.add_argument("--force", action="store_true", help="確認なしで削除")
+
+    # test コマンド
+    parser_test = subparsers.add_parser("test", help="Webhookテスト配信")
+    parser_test.add_argument("id", type=int, help="Webhook ID")
+    parser_test.add_argument("--event", default="usage.created", help="テストイベントタイプ")
+
+    # history コマンド
+    parser_history = subparsers.add_parser("history", help="配信履歴表示")
+    parser_history.add_argument("--id", type=int, help="Webhook ID")
+    parser_history.add_argument("--limit", type=int, default=20, help="取得件数")
+
+    # events コマンド
+    parser_events = subparsers.add_parser("events", help="利用可能なイベント一覧")
+
+    args = parser.parse_args()
+
+    if not args.command:
+        parser.print_help()
+        return 1
+
+    # コマンド実行
+    commands = {
+        "list": cmd_list,
+        "create": cmd_create,
+        "update": cmd_update,
+        "delete": cmd_delete,
+        "test": cmd_test,
+        "history": cmd_history,
+        "events": cmd_events
+    }
+
+    commands[args.command](args)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

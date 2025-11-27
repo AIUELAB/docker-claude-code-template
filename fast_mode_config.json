@@ -1,0 +1,210 @@
+{
+  "description": "Fast Mode Security Configuration",
+  "version": "1.0.0",
+  "last_updated": "2025-09-09",
+  
+  "general_settings": {
+    "auto_enable": true,
+    "enable_alerts": true,
+    "enable_audit_logging": true,
+    "enable_syslog": false,
+    "timeout_minutes": 30,
+    "production_override": false,
+    "require_confirmation_risk": 7,
+    "emergency_stop_risk": 10,
+    "max_risk_level": 5
+  },
+  
+  "environment_settings": {
+    "allowed_environments": [
+      "development",
+      "local",
+      "testing"
+    ],
+    "restricted_environments": [
+      "staging",
+      "qa",
+      "uat"
+    ],
+    "blocked_environments": [
+      "production",
+      "prod",
+      "live"
+    ]
+  },
+  
+  "blocked_patterns": [
+    {
+      "pattern": "rm\\s+-rf\\s+/(?!tmp|var/tmp)",
+      "risk": "CRITICAL",
+      "category": "filesystem",
+      "description": "Recursive deletion of system directories"
+    },
+    {
+      "pattern": "DROP\\s+(DATABASE|SCHEMA)\\s+(?!test_|temp_)",
+      "risk": "CRITICAL",
+      "category": "database",
+      "description": "Drop production database/schema"
+    },
+    {
+      "pattern": "git\\s+push\\s+.*--force.*(?:main|master|production)",
+      "risk": "HIGH",
+      "category": "git",
+      "description": "Force push to protected branches"
+    },
+    {
+      "pattern": "curl\\s+[^|]+\\|\\s*(?:sh|bash)",
+      "risk": "CRITICAL",
+      "category": "security",
+      "description": "Pipe remote script to shell"
+    },
+    {
+      "pattern": "chmod\\s+777\\s+(?!/tmp|/var/tmp)",
+      "risk": "HIGH",
+      "category": "security",
+      "description": "Make files world-writable"
+    },
+    {
+      "pattern": "(?:password|token|secret|key)\\s*=\\s*[\"'][^\"']+[\"']",
+      "risk": "HIGH",
+      "category": "security",
+      "description": "Hardcoded credentials"
+    }
+  ],
+  
+  "whitelist_patterns": [
+    "rm\\s+-rf\\s+node_modules/?$",
+    "rm\\s+-rf\\s+\\.cache/?$",
+    "rm\\s+-rf\\s+build/?$",
+    "rm\\s+-rf\\s+dist/?$",
+    "rm\\s+-rf\\s+tmp/",
+    "DROP\\s+TABLE\\s+IF\\s+EXISTS\\s+temp_",
+    "DROP\\s+TABLE\\s+IF\\s+EXISTS\\s+test_",
+    "git\\s+clean\\s+-fd$"
+  ],
+  
+  "audit_settings": {
+    "log_directory": "logs/audit",
+    "database_path": "logs/audit.db",
+    "max_log_size_mb": 100,
+    "backup_count": 10,
+    "compression_enabled": true,
+    "compression_after_days": 1
+  },
+  
+  "alert_thresholds": {
+    "max_blocked_operations_per_hour": 10,
+    "max_high_risk_operations_per_hour": 5,
+    "max_failed_operations_per_hour": 20
+  },
+  
+  "environment_detection": {
+    "production_indicators": {
+      "env_vars": [
+        "PRODUCTION=true",
+        "NODE_ENV=production",
+        "DEPLOY_ENV=prod",
+        "APP_ENV=production"
+      ],
+      "hostnames": [
+        "prod",
+        "production",
+        "live",
+        "www"
+      ],
+      "paths": [
+        "/var/www",
+        "/opt/app",
+        "/srv",
+        "/home/deploy"
+      ],
+      "files": [
+        ".production",
+        "production.lock",
+        ".prod_marker"
+      ]
+    },
+    "development_indicators": {
+      "env_vars": [
+        "DEBUG=true",
+        "NODE_ENV=development",
+        "LOCAL_DEV=true",
+        "APP_ENV=development"
+      ],
+      "hostnames": [
+        "localhost",
+        "local",
+        "dev",
+        "*.local",
+        "*.test"
+      ],
+      "paths": [
+        "/Users",
+        "/home",
+        "Documents",
+        "Desktop",
+        "workspace"
+      ],
+      "files": [
+        ".git",
+        "venv",
+        ".venv",
+        "node_modules",
+        ".env.local",
+        "package.json"
+      ]
+    }
+  },
+  
+  "operation_categories": {
+    "filesystem": {
+      "risk_multiplier": 1.5,
+      "alert_on_block": true
+    },
+    "database": {
+      "risk_multiplier": 2.0,
+      "alert_on_block": true
+    },
+    "git": {
+      "risk_multiplier": 1.2,
+      "alert_on_block": false
+    },
+    "security": {
+      "risk_multiplier": 2.5,
+      "alert_on_block": true
+    },
+    "system": {
+      "risk_multiplier": 2.0,
+      "alert_on_block": true
+    }
+  },
+  
+  "quick_overrides": {
+    "force_disable_file": "~/.claude/fast_mode_override",
+    "emergency_stop_file": "~/.claude/emergency_stop",
+    "bypass_file": "~/.claude/fast_mode_bypass"
+  },
+  
+  "reporting": {
+    "generate_daily_report": true,
+    "report_output_path": "logs/daily_security_report.json",
+    "email_alerts": false,
+    "slack_webhook": null,
+    "discord_webhook": null
+  },
+  
+  "advanced_features": {
+    "enable_machine_learning": false,
+    "enable_predictive_blocking": false,
+    "enable_behavioral_analysis": false,
+    "enable_anomaly_detection": false
+  },
+  
+  "notes": [
+    "This configuration file controls the fast mode security system",
+    "Modify with caution - incorrect settings may expose your system to risk",
+    "Always test changes in a safe environment first",
+    "For production systems, keep 'production_override' set to false",
+    "Regular review of audit logs is recommended"
+  ]
+}

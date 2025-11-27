@@ -1,0 +1,69 @@
+{
+  "server_types": {
+    "api_server": {
+      "port_range": [8000, 8099],
+      "requires_port": true,
+      "default_enabled": true,
+      "icon": "🌐",
+      "description": "REST APIサーバー",
+      "external_managed": false
+    },
+    "consultation": {
+      "port_range": [8100, 8199],
+      "requires_port": false,
+      "default_enabled": true,
+      "icon": "🤝",
+      "description": "協議システムサーバー",
+      "external_managed": false
+    },
+    "dashboard": {
+      "port_range": [8200, 8299],
+      "requires_port": true,
+      "default_enabled": false,
+      "icon": "📊",
+      "description": "ダッシュボード",
+      "external_managed": false
+    },
+    "serena": {
+      "port_range": [8300, 8399],
+      "requires_port": true,
+      "default_enabled": false,
+      "icon": "🌟",
+      "description": "高度なコード操作サーバー",
+      "external_managed": true
+    },
+    "codex": {
+      "port_range": [8400, 8499],
+      "requires_port": false,
+      "default_enabled": false,
+      "icon": "🤖",
+      "description": "Codex MCPサーバー",
+      "external_managed": false
+    },
+    "guardian": {
+      "port_range": [8500, 8599],
+      "requires_port": false,
+      "default_enabled": false,
+      "icon": "🛡️",
+      "description": "PDCAガーディアンシステム",
+      "external_managed": false
+    },
+    "monitoring": {
+      "port_range": [8600, 8699],
+      "requires_port": false,
+      "default_enabled": false,
+      "icon": "📈",
+      "description": "モニタリングシステム",
+      "external_managed": false
+    },
+    "custom": {
+      "port_range": [9000, 9999],
+      "requires_port": true,
+      "default_enabled": false,
+      "icon": "🔧",
+      "description": "カスタムサーバー",
+      "external_managed": false
+    }
+  },
+  "installed_plugins": {}
+}

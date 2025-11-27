@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- LaunchAgent識別子 -->
+    <key>Label</key>
+    <string>com.aiuelab.youtube-monitor</string>
+
+    <!-- 実行プログラム -->
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>/Users/admin/Documents/AIUELAB/004-aiuelab-project-grow-up/scripts/youtube-auto-monitor.sh</string>
+    </array>
+
+    <!-- 作業ディレクトリ -->
+    <key>WorkingDirectory</key>
+    <string>/Users/admin/Documents/AIUELAB/004-aiuelab-project-grow-up</string>
+
+    <!-- 環境変数 -->
+    <key>EnvironmentVariables</key>
+    <dict>
+        <!-- PATH設定 -->
+        <key>PATH</key>
+        <string>/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+
+        <!-- Python環境（必要に応じて調整） -->
+        <key>PYTHONPATH</key>
+        <string>/Users/admin/Documents/AIUELAB/004-aiuelab-project-grow-up</string>
+
+        <!-- YouTube API Key（.envから読み込む場合はコメントアウト） -->
+        <!-- <key>YOUTUBE_API_KEY</key> -->
+        <!-- <string>YOUR_API_KEY_HERE</string> -->
+    </dict>
+
+    <!-- スケジュール設定: 毎日9時に実行 -->
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key>
+        <integer>9</integer>
+        <key>Minute</key>
+        <integer>0</integer>
+    </dict>
+
+    <!-- 標準出力ログ -->
+    <key>StandardOutPath</key>
+    <string>/Users/admin/Documents/AIUELAB/004-aiuelab-project-grow-up/logs/launchagent-stdout.log</string>
+
+    <!-- 標準エラーログ -->
+    <key>StandardErrorPath</key>
+    <string>/Users/admin/Documents/AIUELAB/004-aiuelab-project-grow-up/logs/launchagent-stderr.log</string>
+
+    <!-- システム起動時に自動実行しない（手動実行またはスケジュール実行のみ） -->
+    <key>RunAtLoad</key>
+    <false/>
+
+    <!-- 失敗時の自動再起動を無効化 -->
+    <key>KeepAlive</key>
+    <false/>
+
+    <!-- Nice値（プロセス優先度、低優先度で実行） -->
+    <key>Nice</key>
+    <integer>10</integer>
+
+    <!-- タイムアウト設定（30分） -->
+    <key>ExitTimeOut</key>
+    <integer>1800</integer>
+</dict>
+</plist>

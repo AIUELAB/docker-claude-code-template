@@ -1,0 +1,17 @@
+{
+  "name": "example_api",
+  "version": "1.0.0",
+  "type": "api_server",
+  "description": "Example REST API server using FastAPI",
+  "port_range": [8000, 8099],
+  "requires_port": true,
+  "command": ["python3", "plugins/example_api/example_api.py"],
+  "env_required": [],
+  "dependencies": null,
+  "auto_start": false,
+  "health_check": {
+    "url": "http://localhost:{port}/health",
+    "interval": 30,
+    "timeout": 5
+  }
+}

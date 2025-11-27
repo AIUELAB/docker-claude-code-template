@@ -1,0 +1,78 @@
+{
+  "mode": "dry-run",
+  "concurrency": 3,
+  "timeout": 120000,
+  "retryAttempts": 3,
+  "targetGlobs": [
+    "src/**/*.ts",
+    "!src/**/*.test.ts",
+    "!src/**/__tests__/**"
+  ],
+  "logDir": "./logs/code-conductor",
+  "guards": {
+    "allowDirs": ["src/**", "lib/**"],
+    "denyPaths": [
+      "node_modules/**",
+      ".git/**",
+      "dist/**",
+      "build/**",
+      "coverage/**"
+    ],
+    "maxChangedFiles": 10,
+    "maxChangedLines": 500,
+    "rejectIf": {
+      "addedMatches": [
+        "eval\\(",
+        "dangerouslySetInnerHTML",
+        "innerHTML\\s*=",
+        "__dirname",
+        "process\\.env\\.[A-Z_]+\\s*="
+      ],
+      "filePathMatches": [
+        "\\.min\\.js$",
+        "\\.bundle\\.js$",
+        "\\.map$"
+      ]
+    }
+  },
+  "arbiter": {
+    "model": "claude-sonnet-4-5",
+    "temperature": 0.3,
+    "maxTokens": 4000,
+    "confidenceThreshold": 0.7,
+    "consensusThresholds": {
+      "full": 0.9,
+      "partial": 0.6
+    }
+  },
+  "reviewers": {
+    "alpha": {
+      "model": "claude-sonnet-4-5",
+      "temperature": 0.3,
+      "maxTokens": 4000,
+      "timeout": 120000
+    },
+    "beta": {
+      "model": "gpt-4o-mini",
+      "temperature": 0.3,
+      "maxTokens": 4000,
+      "timeout": 120000
+    },
+    "gamma": {
+      "_comment": "オプション: Geminiレビューワーを有効化する場合はコメント解除",
+      "_model": "gemini-1.5-pro",
+      "_temperature": 0.3,
+      "_maxTokens": 4000,
+      "_timeout": 120000,
+      "_apiKey": "GOOGLE_API_KEY環境変数から取得"
+    }
+  },
+  "integrations": {
+    "kairos": true,
+    "pdca": true,
+    "sessionRecording": true
+  },
+  "_comments": {
+    "integrations": "デフォルトで有効。無効化する場合はfalseに変更、またはCLIで--disable-*フラグを使用"
+  }
+}

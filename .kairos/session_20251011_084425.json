@@ -1,0 +1,80 @@
+{
+  "session_id": "20251011_084425",
+  "duration_seconds": 0.024612,
+  "metrics": {
+    "session_duration_seconds": 0.025313,
+    "total_tasks_analyzed": 7,
+    "total_delegations": 1,
+    "total_duplicates_detected": 1,
+    "complexity_distribution": {
+      "TRIVIAL": 2,
+      "MODERATE": 1,
+      "SIMPLE": 4
+    },
+    "delegation_rate": 0.14285714285714285,
+    "delegation_success_rate": 1.0,
+    "duplicate_prevention_count": 1,
+    "average_duplicate_similarity": 1.0
+  },
+  "context_stats": {
+    "optimizations": 5,
+    "compressions": 0,
+    "isolations": 0,
+    "scratchpad_writes": 5,
+    "scratchpad_reads": 0,
+    "scratchpad_entries": 6,
+    "cached_contexts": 0
+  },
+  "duplicate_detector_stats": {
+    "total_checks": 5,
+    "duplicates_detected": 1,
+    "duplicates_prevented": 0,
+    "history_size": 4,
+    "duplicate_rate": 0.2
+  },
+  "memory_manager_stats": {
+    "memory_writes": 5,
+    "memory_reads": 0,
+    "serena_calls": 5,
+    "total_memories": 1,
+    "categories": 1,
+    "serena_enabled": true
+  },
+  "learning_engine_stats": {
+    "patterns_learned": 4,
+    "warnings_issued": 2,
+    "failures_prevented": 0,
+    "total_patterns": 2,
+    "rca_enabled": true
+  },
+  "failure_statistics": {
+    "total_patterns": 2,
+    "total_occurrences": 4,
+    "by_error_type": {
+      "deployment_error": 1,
+      "migration_error": 3
+    },
+    "by_severity": {
+      "low": 1,
+      "high": 1
+    },
+    "most_common": [
+      [
+        "migration_error",
+        3
+      ],
+      [
+        "deployment_error",
+        1
+      ]
+    ]
+  },
+  "prevention_engine_stats": {
+    "assessments_performed": 5,
+    "warnings_issued": 3,
+    "executions_prevented": 0,
+    "safe_executions": 3,
+    "prevention_rate": 0.0,
+    "safe_rate": 0.6
+  }
+}

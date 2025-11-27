@@ -1,0 +1,120 @@
+#!/bin/bash
+# Code Conductor CLI Wrapper
+# AIによる並列コードレビューシステム
+
+set -e
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+
+cd "$PROJECT_ROOT"
+
+case "${1:-}" in
+  run|review)
+    echo "🎨 Code Conductor - AIコードレビュー実行"
+    echo ""
+    npx tsx src/tools/code-conductor/bootstrap.ts
+    ;;
+  test)
+    echo "🧪 Code Conductor - テストモード"
+    echo "サンプルファイルでレビューを実行します"
+    echo ""
+
+    # テスト用の一時ファイルを作成
+    TEST_FILE="/tmp/code_conductor_test.ts"
+    cat > "$TEST_FILE" << 'EOF'
+// Code Conductor Test File
+function calculateSum(a: number, b: number): number {
+  return a + b;
+}
+
+// TODO: エラーハンドリングを追加
+function divideNumbers(x: number, y: number): number {
+  return x / y; // ゼロ除算チェックなし
+}
+
+export { calculateSum, divideNumbers };
+EOF
+
+    echo "✅ テストファイル作成: $TEST_FILE"
+    echo ""
+
+    # dry-runモードで実行
+    echo "実行中..."
+    npx tsx src/tools/code-conductor/bootstrap.ts
+
+    echo ""
+    echo "テスト完了！ログは src/tools/code-conductor/logs/ を確認してください"
+    ;;
+  logs)
+    echo "📋 Code Conductor - ログ表示"
+    echo ""
+
+    LOG_DIR="src/tools/code-conductor/logs"
+    if [ -d "$LOG_DIR" ]; then
+      echo "=== 最新のログファイル ==="
+      ls -lt "$LOG_DIR" | head -10
+      echo ""
+
+      LATEST_LOG=$(ls -t "$LOG_DIR"/*.log 2>/dev/null | head -1)
+      if [ -n "$LATEST_LOG" ]; then
+        echo "=== 最新ログの内容 (最後の50行) ==="
+        tail -50 "$LATEST_LOG"
+      else
+        echo "ログファイルが見つかりません"
+      fi
+    else
+      echo "ログディレクトリが存在しません: $LOG_DIR"
+    fi
+    ;;
+  clean)
+    echo "🧹 Code Conductor - ログクリーンアップ"
+    LOG_DIR="src/tools/code-conductor/logs"
+
+    if [ -d "$LOG_DIR" ]; then
+      rm -rf "$LOG_DIR"/*
+      echo "✅ ログをクリーンアップしました"
+    else
+      echo "ログディレクトリが存在しません"
+    fi
+    ;;
+  help|--help|-h|"")
+    cat << 'EOF'
+Code Conductor - AIによる並列コードレビューシステム
+
+使用方法:
+  code-conductor <command>
+
+コマンド:
+  run, review     コードレビューを実行
+  test            テストモードで実行
+  logs            ログを表示
+  clean           ログをクリーンアップ
+  help            このヘルプを表示
+
+機能:
+  • Alpha/Betaによる並列レビュー
+  • Arbiterによる最終判定
+  • Guardrail安全検証システム
+  • dry-runデフォルト（安全第一）
+
+例:
+  code-conductor run
+  code-conductor test
+  code-conductor logs
+
+ログディレクトリ:
+  src/tools/code-conductor/logs/
+
+設定:
+  src/tools/code-conductor/config.ts
+EOF
+    ;;
+  *)
+    echo "エラー: 不明なコマンド '$1'"
+    echo ""
+    echo "使用方法: code-conductor <run|test|logs|clean|help>"
+    echo "詳細: code-conductor help"
+    exit 1
+    ;;
+esac

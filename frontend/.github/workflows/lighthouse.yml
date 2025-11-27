@@ -1,0 +1,120 @@
+name: Lighthouse CI - Optimized
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+    branches:
+      - main
+      - master
+
+env:
+  NODE_VERSION: '18'
+
+jobs:
+  lighthouse:
+    name: Lighthouse Performance Audit
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Cache node_modules
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            node-modules-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Cache Vite build
+        uses: actions/cache@v4
+        with:
+          path: |
+            node_modules/.vite
+            .vite
+          key: vite-build-${{ runner.os }}-${{ hashFiles('src/**/*', 'vite.config.ts') }}
+          restore-keys: |
+            vite-build-${{ runner.os }}-
+
+      - name: Cache TypeScript build info
+        uses: actions/cache@v4
+        with:
+          path: |
+            .tsbuildinfo
+            tsconfig.tsbuildinfo
+          key: typescript-${{ runner.os }}-${{ hashFiles('src/**/*.ts', 'src/**/*.tsx') }}
+          restore-keys: |
+            typescript-${{ runner.os }}-
+
+      - name: Build application
+        run: npm run build
+
+      - name: Start preview server
+        run: |
+          npm run preview -- --port 3000 &
+          echo "PREVIEW_PID=$!" >> $GITHUB_ENV
+
+          # Wait for server to be ready (max 60 seconds)
+          echo "Waiting for server to start..."
+          for i in {1..60}; do
+            if curl -s http://localhost:3000 > /dev/null; then
+              echo "Server is ready!"
+              break
+            fi
+            if [ $i -eq 60 ]; then
+              echo "Timeout: Server failed to start within 60 seconds"
+              exit 1
+            fi
+            sleep 1
+          done
+
+      - name: Run Lighthouse CI
+        run: npx @lhci/cli@0.15.x autorun
+
+      - name: Upload Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci/
+          retention-days: 30
+
+      - name: Generate Lighthouse summary
+        if: always()
+        run: |
+          echo "## 🔦 Lighthouse Performance Audit" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+          if [ -f ".lighthouseci/manifest.json" ]; then
+            echo "✅ Lighthouse audit completed successfully!" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "### Key Metrics:" >> $GITHUB_STEP_SUMMARY
+            echo "- **Performance**: Target ≥ 80" >> $GITHUB_STEP_SUMMARY
+            echo "- **Accessibility**: Target ≥ 90 (Required)" >> $GITHUB_STEP_SUMMARY
+            echo "- **Best Practices**: Target ≥ 80" >> $GITHUB_STEP_SUMMARY
+            echo "- **SEO**: Target ≥ 80" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "📊 View detailed reports in the artifacts section." >> $GITHUB_STEP_SUMMARY
+          else
+            echo "❌ Lighthouse audit failed or incomplete." >> $GITHUB_STEP_SUMMARY
+          fi
+
+      - name: Stop preview server
+        if: always()
+        run: |
+          if [ ! -z "$PREVIEW_PID" ]; then
+            kill $PREVIEW_PID || true
+          fi
