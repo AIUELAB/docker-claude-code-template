@@ -561,7 +561,7 @@
         "mcp"
       ],
       "env": {
-        "OPENAI_API_KEY": "***REMOVED***"
+        "OPENAI_API_KEY": "${OPENAI_API_KEY}"
       }
     },
     "mcp-toolkit": {

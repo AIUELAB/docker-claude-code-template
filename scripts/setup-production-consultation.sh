@@ -188,7 +188,7 @@ echo -e "\n${BLUE}🔑 環境変数を確認中...${NC}"
 
 ENV_CHECK=true
 
-***REMOVED***
+# OpenAI API Key
 if [ -n "$OPENAI_API_KEY" ] || grep -q "OPENAI_API_KEY" .env 2>/dev/null || grep -q "OPENAI_API_KEY" .env.mcp 2>/dev/null; then
     echo -e "${GREEN}✓ OPENAI_API_KEY 設定済み${NC}"
 else
@@ -196,7 +196,7 @@ else
     ENV_CHECK=false
 fi
 
-***REMOVED*** (オプション)
+# Anthropic API Key (オプション)
 if [ -n "$ANTHROPIC_API_KEY" ] || grep -q "ANTHROPIC_API_KEY" .env 2>/dev/null; then
     echo -e "${GREEN}✓ ANTHROPIC_API_KEY 設定済み${NC}"
 else

@@ -75,7 +75,7 @@ if ! command -v python3 &> /dev/null; then
 fi
 log_success "Python3: $(python3 --version)"
 
-***REMOVED***確認
+# YouTube API Key確認
 if [ -z "${YOUTUBE_API_KEY:-}" ] && [ -z "${GOOGLE_API_KEY:-}" ]; then
     log_warning "YouTube API Keyが設定されていません（人気度スコア取得不可）"
 else

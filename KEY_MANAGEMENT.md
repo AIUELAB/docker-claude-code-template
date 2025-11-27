@@ -54,8 +54,8 @@ python scripts/load_keys.py
 /Users/admin/Documents/key/
 ├── GITHUB_PAT_key.txt         # GitHub Personal Access Token
 ├── Brave Search API .txt      # Brave Search API Key
-├── anthropic_api_key.txt      ***REMOVED***
-├── openai_API .txt            ***REMOVED***
+├── anthropic_api_key.txt      # Anthropic API Key
+├── openai_API .txt            # OpenAI API Key
 └── ...
 ```
 
