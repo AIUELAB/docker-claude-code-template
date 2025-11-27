@@ -1,0 +1,50 @@
+# Pre-commit hooks for iOS project
+# Install: pip install pre-commit && pre-commit install
+
+repos:
+  # General checks
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+      - id: check-added-large-files
+        args: ['--maxkb=1000']
+      - id: check-merge-conflict
+      - id: detect-private-key
+      - id: no-commit-to-branch
+        args: ['--branch', 'main']
+
+  # Secret detection
+  - repo: https://github.com/Yelp/detect-secrets
+    rev: v1.5.0
+    hooks:
+      - id: detect-secrets
+        args: ['--baseline', '.secrets.baseline']
+        exclude: 'Package.resolved'
+
+  # Swift
+  - repo: local
+    hooks:
+      - id: swiftlint
+        name: SwiftLint
+        entry: swiftlint lint --fix --config App/.swiftlint.yml
+        language: system
+        types: [swift]
+        pass_filenames: false
+
+      - id: swiftformat
+        name: SwiftFormat
+        entry: swiftformat App/Sources --config App/.swiftformat
+        language: system
+        types: [swift]
+        pass_filenames: false
+
+  # Commit message
+  - repo: https://github.com/commitizen-tools/commitizen
+    rev: v3.29.1
+    hooks:
+      - id: commitizen
+        stages: [commit-msg]
