@@ -1,6 +1,43 @@
-# 🚀 Tech Auto-Adopter
+# 🚀 AIUELAB Claude Code テンプレート & Tech Auto-Adopter
 
-**最新技術を自動発見・評価・採用する完全自動化システム**
+## 📦 Claude Code プロジェクトテンプレート
+
+AI支援開発に最適化されたプロジェクトテンプレート集です。
+
+| テンプレート | 用途 | 主要技術 | GitHub |
+|-------------|------|---------|--------|
+| [ios-template](./ios-template/) | iOSアプリ開発 | Swift 6, SwiftUI, MVVM | [AIUELAB/ios-claude-code-template](https://github.com/AIUELAB/ios-claude-code-template) |
+| [laravel-template](./laravel-template/) | Webバックエンド | PHP 8.3, Laravel 11, Docker | [AIUELAB/laravel-claude-code-template](https://github.com/AIUELAB/laravel-claude-code-template) |
+| [nextjs-template](./nextjs-template/) | Webフルスタック | Next.js 15, TypeScript, React 19 | [AIUELAB/nextjs-claude-code-template](https://github.com/AIUELAB/nextjs-claude-code-template) |
+
+### クイックスタート
+
+```bash
+# 1. テンプレートをコピー
+cp -r nextjs-template ~/Projects/my-new-app
+cd ~/Projects/my-new-app
+
+# 2. 対話式セットアップ
+make init
+
+# 3. 開発開始
+make run
+```
+
+### テンプレートの特徴
+
+- ✅ **安全な環境変数管理** - `CHANGE_ME`プレースホルダー + 検証スクリプト
+- ✅ **統一コマンド** - すべてのテンプレートで`make init/run/test/lint`
+- ✅ **MCP連携対応** - Serena, GitHub, Context7等の設定済み
+- ✅ **スラッシュコマンド** - `/test`, `/lint`, テンプレート固有コマンド
+
+📖 **詳細ガイド**: [docs/TEMPLATE_GUIDE.md](./docs/TEMPLATE_GUIDE.md)
+
+---
+
+## 🔧 Tech Auto-Adopter
+
+### 最新技術を自動発見・評価・採用する完全自動化システム
 
 ## 📋 概要
 
@@ -9,24 +46,28 @@ Tech Auto-Adopterは、GitHub、PyPI、NPMなどから最新技術を自動発�
 ## ✅ 実装状況（Week 3完了）
 
 ### Week 1-2: バックエンド基盤
+
 - ✅ FastAPI + SQLAlchemy 2.0（非同期）
 - ✅ WebSocket リアルタイム通知
 - ✅ Alembic データベースマイグレーション
 - ✅ 21個のRESTful API エンドポイント
 
 ### Week 3-A: データベース統合
+
 - ✅ 3テーブル（discoveries, candidates, pull_requests）
 - ✅ 12インデックスによるクエリ最適化
 - ✅ 外部キー制約（CASCADE削除）
 - ✅ Eager Loading（N+1問題解決）
 
 ### Week 3-B: フロントエンド実装
+
 - ✅ React 18.3.1 + TypeScript 5.2.2
 - ✅ Vite 5.3.1（高速HMR）
 - ✅ Tailwind CSS 3.4.4
 - ✅ WebSocket統合リアルタイムダッシュボード
 
 ### Week 3-C: 定期実行システム
+
 - ✅ cronジョブ（毎日9:00 AM実行）
 - ✅ APScheduler統合スケジューラー
 - ✅ ログローテーション（30日保持）
@@ -35,24 +76,28 @@ Tech Auto-Adopterは、GitHub、PyPI、NPMなどから最新技術を自動発�
 ## 🎯 主要機能
 
 ### 1. 自動技術発見
+
 - GitHub Trending監視
 - PyPI最新パッケージ取得
 - NPMトレンド追跡
 - Reddit技術コミュニティ監視
 
 ### 2. 評価システム
+
 - **人気度スコア** (30%) - GitHubスター数、ダウンロード数
 - **品質スコア** (30%) - テスト、ドキュメント、CI有無
 - **セキュリティスコア** (20%) - 脆弱性カウント
 - **互換性スコア** (20%) - Pythonバージョン対応
 
 ### 3. 自動テスト
+
 - 依存関係チェック
 - ユニットテスト実行
 - 統合テスト実行
 - 信頼度スコア算出
 
 ### 4. 自動PR作成
+
 - 変更内容自動生成
 - テスト結果添付
 - レビュー依頼
@@ -60,6 +105,7 @@ Tech Auto-Adopterは、GitHub、PyPI、NPMなどから最新技術を自動発�
 ## 🚀 クイックスタート
 
 ### 必要環境
+
 - Python 3.11+
 - Node.js 18+
 - SQLite 3
@@ -79,6 +125,18 @@ cd frontend
 npm install
 cd ..
 ```
+
+### Claude Code テンプレート用 venv について
+
+- このリポジトリでは、ルート直下に `venv/` ディレクトリを作成し、上記コマンドと同じ手順でセットアップ済みです。
+- 端末を開いたあと、次のコマンドでClaude Code用のPython環境を有効化できます:
+
+```bash
+cd /Users/admin/Documents/AIUELAB/000-docker-claude-code-template
+source venv/bin/activate
+```
+
+> メモ: `mcp_use` ライブラリは内部で `websockets` に依存しており、Pythonのバージョンやライブラリ側の変更によっては追加調整が必要になる場合があります。その場合は、エラー内容を共有してもらえれば一緒に対処方法を検討できます。
 
 ### 2. データベースセットアップ
 
@@ -100,9 +158,9 @@ npm run dev
 
 ### 4. アクセス
 
-- **フロントエンド**: http://localhost:3000
-- **バックエンドAPI**: http://localhost:8002
-- **API ドキュメント**: http://localhost:8002/docs
+- **フロントエンド**: <http://localhost:3000>
+- **バックエンドAPI**: <http://localhost:8002>
+- **API ドキュメント**: <http://localhost:8002/docs>
 
 ### 5. 環境変数設定
 
@@ -119,11 +177,11 @@ npm run dev
 
 ### 6. 開発ユーティリティ
 
-- Storybook: `cd frontend && npm run storybook`  
+- Storybook: `cd frontend && npm run storybook`
   モックデータで UI コンポーネントを検証できます。終了時は `Ctrl + C`。
-- Storybookビルド: `npm run storybook:build`  
+- Storybookビルド: `npm run storybook:build`
   静的ドキュメントを `frontend/storybook-static/` に出力します。
-- UIスモークテスト (Playwright): `PLAYWRIGHT_BASE_URL=http://localhost:3000 npm run test:ui`  
+- UIスモークテスト (Playwright): `PLAYWRIGHT_BASE_URL=http://localhost:3000 npm run test:ui`
   事前に `npm run dev` 等でアプリを起動しておいてください。
 
 ## ⏰ 定期実行設定
@@ -157,9 +215,11 @@ crontab -l | grep tech-discover
 ## 📊 API エンドポイント
 
 ### 統計情報
+
 - `GET /api/stats` - 全体統計
 
 ### 技術発見
+
 - `GET /api/discoveries` - 発見一覧
 - `GET /api/discoveries/{id}` - 詳細取得
 - `POST /api/discoveries` - 手動追加
@@ -167,21 +227,24 @@ crontab -l | grep tech-discover
 - `DELETE /api/discoveries/{id}` - 削除
 
 ### 候補技術
+
 - `GET /api/candidates` - 候補一覧
 - `POST /api/candidates` - 候補追加
 - `POST /api/candidates/{id}/test` - テスト実行
 
 ### Pull Request
+
 - `GET /api/pull-requests` - PR一覧
 - `POST /api/pull-requests` - PR作成
 - `POST /api/pull-requests/{id}/merge` - PRマージ
 
 ### WebSocket
+
 - `ws://localhost:8002/ws/realtime` - リアルタイム通知
 
 ## 📁 プロジェクト構造
 
-```
+```text
 tech-auto-adopter/
 ├── src/tech_auto_adopter/
 │   ├── web/                      # FastAPI アプリケーション
@@ -233,15 +296,18 @@ tail -f logs/scheduler.log
 ## 📝 ログ管理
 
 ### ログファイル
+
 - `logs/tech-discover-YYYYMMDD.log` - 日次発見ログ
 - `logs/scheduler.log` - スケジューラーログ
 
 ### ログローテーション
+
 - 30日以上前のログは自動削除
 
 ## 🔧 トラブルシューティング
 
 ### バックエンドが起動しない
+
 ```bash
 # ポート確認
 lsof -i :8002
@@ -252,6 +318,7 @@ alembic current
 ```
 
 ### フロントエンドが起動しない
+
 ```bash
 # node_modules再インストール
 cd frontend
@@ -260,6 +327,7 @@ npm install
 ```
 
 ### スケジューラーが動作しない
+
 ```bash
 # 状態確認
 ./scripts/check-scheduler.sh
@@ -272,6 +340,7 @@ npm install
 ## 🎓 技術スタック
 
 ### バックエンド
+
 - **FastAPI** 0.115.0 - 高速WebAPIフレームワーク
 - **SQLAlchemy** 2.0 - 非同期ORM
 - **Alembic** 1.14.0 - データベースマイグレーション
@@ -279,6 +348,7 @@ npm install
 - **APScheduler** 3.11.0 - タスクスケジューリング
 
 ### フロントエンド
+
 - **React** 18.3.1 - UIライブラリ
 - **TypeScript** 5.2.2 - 型安全性
 - **Vite** 5.3.1 - ビルドツール
@@ -288,12 +358,14 @@ npm install
 ## 📈 今後の予定（Week 4-5）
 
 ### Week 4: テスト自動化
+
 - [ ] ユニットテスト実装
 - [ ] 統合テスト実装
 - [ ] E2Eテスト（Playwright）
 - [ ] カバレッジ90%達成
 
 ### Week 5: デプロイ・運用
+
 - [ ] Docker化
 - [ ] CI/CD（GitHub Actions）
 - [ ] プロダクション環境構築
@@ -301,7 +373,7 @@ npm install
 
 ## 📊 Crash Resilience System
 
-**AIUELAB全体の安定性を守るクラッシュ対策システム（常時稼働）**
+### AIUELAB全体の安定性を守るクラッシュ対策システム（常時稼働）
 
 ### システム概要
 
@@ -310,6 +382,7 @@ npm install
 ### リアルタイムダッシュボード
 
 **アクセス方法**:
+
 ```bash
 # ダッシュボード起動（バックグラウンド、ブラウザ自動起動）
 bash /Users/admin/Documents/AIUELAB/.sre/scripts/start-dashboard.sh
@@ -332,6 +405,7 @@ fi
 ```
 
 **URL**:
+
 - WebSocket: `ws://localhost:8765`
 - HTML Dashboard: `file:///Users/admin/Documents/AIUELAB/.sre/dashboard/index.html`
 
@@ -346,12 +420,14 @@ fi
 ### ダッシュボードの見方
 
 **システムステータス**（4つの緑ライト）:
+
 - ✅ テレメトリ: 60秒間隔でメトリクス収集中
 - ✅ 自動スナップショット: 60秒間隔で作業状態を自動保存
 - ✅ Git Hooks: 8リポジトリにpost-commit/pre-push hook設置
 - ✅ 週次自動化: 毎週月曜9:00に週次レポート生成
 
 **リアルタイムメトリクス**:
+
 - CPU/メモリ使用率 - プログレスバーと数値で表示
 - プロセス数 - Cursor/Code関連プロセスの数
 - 最近のメトリクス - 直近10サンプルの履歴テーブル
@@ -367,6 +443,7 @@ bash /Users/admin/Documents/AIUELAB/scripts/recover.sh \
 ### トラブルシューティング
 
 **ダッシュボードが起動しない**:
+
 ```bash
 # ポート8765の競合確認
 lsof -i :8765
@@ -379,6 +456,7 @@ bash /Users/admin/Documents/AIUELAB/.sre/scripts/start-dashboard.sh
 ```
 
 **メトリクスが表示されない**:
+
 ```bash
 # テレメトリコレクター稼働確認
 pgrep -f "telemetry/collector.py"
@@ -390,6 +468,7 @@ ls -lh /Users/admin/Documents/AIUELAB/.sre/telemetry/metrics/metrics-$(date +%Y%
 ### 詳細ドキュメント
 
 完全な使い方とトラブルシューティングは以下を参照:
+
 - **ユーザーガイド**: `/Users/admin/Documents/AIUELAB/SRE/Crash-Resilience/USER_GUIDE.md`
 - **技術レポート**: `/Users/admin/Documents/AIUELAB/SRE/Crash-Resilience/REPORT.md`
 

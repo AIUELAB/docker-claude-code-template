@@ -116,11 +116,14 @@ coverage/
 .pdca/quality_metrics.json
 .pdca/violations.json
 
-# Session runtime files
-.session/STATUS.md
-.session/recovery/last_stable.json
-.session/serena_memory.json
-.session/snapshots/*.md
+# Session runtime files (entire directory is runtime)
+.session/
+
+# Project memory files
+project_memory.json
+
+# Spell check config (personal)
+.cspell.json
 
 # System status files
 codex_startup_status.json

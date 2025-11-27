@@ -79,7 +79,7 @@
     "enable_dashboard": true,
     "dashboard_url": "http://127.0.0.1:24282/dashboard/index.html",
     "api_url": "http://localhost:8000",
-    "project_path": "/Users/admin/Documents/AIUELAB/004-aiuelab-project-grow-up",
+    "project_path": "/Users/admin/Documents/AIUELAB/000-docker-claude-code-template",
     "transport": "sse",
     "log_level": "INFO",
     "auto_restart_on_failure": true,
