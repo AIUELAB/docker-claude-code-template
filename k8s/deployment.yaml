@@ -1,0 +1,161 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: consultation-api
+  namespace: consultation-system
+  labels:
+    app: consultation-api
+    version: v1
+spec:
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: consultation-api
+  template:
+    metadata:
+      labels:
+        app: consultation-api
+        version: v1
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9090"
+        prometheus.io/path: "/metrics"
+    spec:
+      serviceAccountName: consultation-sa
+      containers:
+      - name: consultation-api
+        image: consultation-system:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8001
+          name: api
+        - containerPort: 9090
+          name: metrics
+        env:
+        - name: ENVIRONMENT
+          value: "production"
+        - name: LOG_LEVEL
+          value: "info"
+        - name: OPENAI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: consultation-secrets
+              key: openai-api-key
+        - name: ANTHROPIC_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: consultation-secrets
+              key: anthropic-api-key
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: consultation-secrets
+              key: database-url
+        - name: REDIS_URL
+          valueFrom:
+            configMapKeyRef:
+              name: consultation-config
+              key: redis-url
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "2Gi"
+            cpu: "1"
+        livenessProbe:
+          httpGet:
+            path: /api/health
+            port: 8001
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /api/health
+            port: 8001
+          initialDelaySeconds: 10
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+        volumeMounts:
+        - name: cache-volume
+          mountPath: /app/cache
+        - name: logs-volume
+          mountPath: /app/logs
+      - name: consultation-dashboard
+        image: consultation-dashboard:latest
+        ports:
+        - containerPort: 8000
+          name: dashboard
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+      - name: codex-sidecar
+        image: openai/codex-mcp:latest
+        ports:
+        - containerPort: 8002
+          name: codex
+        env:
+        - name: OPENAI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: consultation-secrets
+              key: openai-api-key
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+      volumes:
+      - name: cache-volume
+        persistentVolumeClaim:
+          claimName: consultation-cache-pvc
+      - name: logs-volume
+        persistentVolumeClaim:
+          claimName: consultation-logs-pvc
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: consultation-worker
+  namespace: consultation-system
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: consultation-worker
+  template:
+    metadata:
+      labels:
+        app: consultation-worker
+    spec:
+      containers:
+      - name: worker
+        image: consultation-system:latest
+        command: ["python", "-m", "celery", "worker", "-A", "consultation_tasks", "--loglevel=info"]
+        env:
+        - name: REDIS_URL
+          valueFrom:
+            configMapKeyRef:
+              name: consultation-config
+              key: redis-url
+        resources:
+          requests:
+            memory: "1Gi"
+            cpu: "500m"
+          limits:
+            memory: "4Gi"
+            cpu: "2"

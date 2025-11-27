@@ -1,0 +1,174 @@
+#!/usr/bin/env python3
+"""
+OpenAI APIコストSlack通知CLI
+
+日次/週次サマリーや予算アラートをSlackに送信
+"""
+
+import sys
+import argparse
+from pathlib import Path
+from datetime import datetime, timedelta
+
+# プロジェクトルートをPYTHONPATHに追加
+project_root = Path(__file__).parent.parent
+sys.path.insert(0, str(project_root))
+
+from src.openai_slack_notifier import OpenAISlackNotifier
+from src.openai_cost_tracker import BudgetAlertLevel
+
+
+def main():
+    """メイン処理"""
+    parser = argparse.ArgumentParser(
+        description="OpenAI APIコストSlack通知",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""
+使用例:
+  # 日次サマリー送信
+  %(prog)s daily
+
+  # 週次サマリー送信
+  %(prog)s weekly
+
+  # 予算アラート送信（テスト）
+  %(prog)s alert --percentage 85
+
+  # 特定日のサマリー
+  %(prog)s daily --date 2025-01-15
+
+  # Webhook URL指定
+  %(prog)s daily --webhook https://hooks.slack.com/services/YOUR/WEBHOOK/URL
+        """
+    )
+
+    parser.add_argument(
+        "command",
+        type=str,
+        choices=["daily", "weekly", "alert"],
+        help="コマンド: daily（日次）, weekly（週次）, alert（アラート）"
+    )
+
+    parser.add_argument(
+        "--date",
+        type=str,
+        help="日次サマリーの対象日（YYYY-MM-DD形式、デフォルト: 昨日）"
+    )
+
+    parser.add_argument(
+        "--webhook",
+        type=str,
+        help="Slack Webhook URL（環境変数SLACK_WEBHOOK_URLより優先）"
+    )
+
+    parser.add_argument(
+        "--percentage",
+        type=float,
+        help="アラート通知の使用率（テスト用、0-100）"
+    )
+
+    parser.add_argument(
+        "--budget",
+        type=float,
+        default=100.0,
+        help="予算上限（USD、デフォルト: 100）"
+    )
+
+    args = parser.parse_args()
+
+    # Notifier初期化
+    try:
+        notifier = OpenAISlackNotifier(webhook_url=args.webhook)
+    except ValueError as e:
+        print(f"❌ エラー: {e}", file=sys.stderr)
+        print("\n以下の手順でWebhook URLを取得して設定してください:")
+        print("1. https://api.slack.com/apps にアクセス")
+        print("2. アプリを作成または既存のアプリを選択")
+        print("3. 'Incoming Webhooks' を有効化")
+        print("4. 'Add New Webhook to Workspace' をクリック")
+        print("5. 通知先チャンネルを選択")
+        print("6. 取得したWebhook URLを環境変数に設定:")
+        print("   export SLACK_WEBHOOK_URL='https://hooks.slack.com/services/YOUR/WEBHOOK/URL'")
+        print("\nまたは --webhook オプションで指定:")
+        print("   %(prog)s daily --webhook 'https://hooks.slack.com/services/YOUR/WEBHOOK/URL'")
+        return 1
+
+    # コマンド実行
+    try:
+        if args.command == "daily":
+            # 日次サマリー
+            date = None
+            if args.date:
+                try:
+                    date = datetime.fromisoformat(args.date)
+                except ValueError:
+                    print(f"❌ 無効な日付形式: {args.date}", file=sys.stderr)
+                    print("   正しい形式: YYYY-MM-DD（例: 2025-01-15）", file=sys.stderr)
+                    return 1
+
+            print(f"📊 日次サマリーをSlackに送信中...")
+            success = notifier.send_daily_summary(date)
+
+            if success:
+                print("✅ 送信成功")
+                return 0
+            else:
+                print("❌ 送信失敗", file=sys.stderr)
+                return 1
+
+        elif args.command == "weekly":
+            # 週次サマリー
+            print(f"📈 週次サマリーをSlackに送信中...")
+            success = notifier.send_weekly_summary()
+
+            if success:
+                print("✅ 送信成功")
+                return 0
+            else:
+                print("❌ 送信失敗", file=sys.stderr)
+                return 1
+
+        elif args.command == "alert":
+            # 予算アラート（テスト用）
+            if args.percentage is None:
+                print("❌ --percentage オプションが必要です", file=sys.stderr)
+                return 1
+
+            if not (0 <= args.percentage <= 100):
+                print("❌ 使用率は0-100の範囲で指定してください", file=sys.stderr)
+                return 1
+
+            # アラートレベル判定
+            if args.percentage >= 100:
+                level = BudgetAlertLevel.CRITICAL
+            elif args.percentage >= 90:
+                level = BudgetAlertLevel.DANGER
+            else:
+                level = BudgetAlertLevel.WARNING
+
+            current_cost = (args.percentage / 100) * args.budget
+
+            print(f"🚨 予算アラート（{level.value}）をSlackに送信中...")
+            success = notifier.send_budget_alert(
+                level=level,
+                current_cost=current_cost,
+                budget_limit=args.budget,
+                percentage=args.percentage
+            )
+
+            if success:
+                print("✅ 送信成功")
+                return 0
+            else:
+                print("❌ 送信失敗", file=sys.stderr)
+                return 1
+
+    except Exception as e:
+        print(f"❌ エラーが発生しました: {e}", file=sys.stderr)
+        import traceback
+        traceback.print_exc()
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

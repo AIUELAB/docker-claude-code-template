@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""
+Unified Analytics Dashboard Launcher
+
+統合分析ダッシュボードを起動するCLIツール
+
+使用方法:
+    ./bin/unified-dashboard
+    ./bin/unified-dashboard --port 8500
+    ./bin/unified-dashboard --project-root /path/to/project
+"""
+
+import argparse
+import subprocess
+import sys
+from pathlib import Path
+
+
+def main():
+    """ダッシュボード起動メイン処理"""
+    parser = argparse.ArgumentParser(
+        description="Launch Unified Analytics Dashboard",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""
+Examples:
+    # デフォルトポート(8500)で起動
+    ./bin/unified-dashboard
+
+    # カスタムポート指定
+    ./bin/unified-dashboard --port 8501
+
+    # プロジェクトルート指定
+    ./bin/unified-dashboard --project-root /path/to/project
+
+    # ブラウザを自動的に開かない
+    ./bin/unified-dashboard --no-browser
+
+For more information, visit:
+    http://localhost:8500 (after launch)
+        """,
+    )
+
+    parser.add_argument(
+        "--port",
+        type=int,
+        default=8500,
+        help="Port number (default: 8500)",
+    )
+
+    parser.add_argument(
+        "--project-root",
+        type=str,
+        default=".",
+        help="Project root directory (default: current directory)",
+    )
+
+    parser.add_argument(
+        "--no-browser",
+        action="store_true",
+        help="Do not open browser automatically",
+    )
+
+    args = parser.parse_args()
+
+    # プロジェクトルート確認
+    project_root = Path(args.project_root).resolve()
+    if not project_root.exists():
+        print(f"❌ Error: Project root does not exist: {project_root}", file=sys.stderr)
+        sys.exit(1)
+
+    # ダッシュボードファイルパス
+    dashboard_file = project_root / "src" / "unified_analytics" / "dashboard.py"
+    if not dashboard_file.exists():
+        print(
+            f"❌ Error: Dashboard file not found: {dashboard_file}", file=sys.stderr
+        )
+        print(
+            "\nMake sure you are in the correct project directory.", file=sys.stderr
+        )
+        sys.exit(1)
+
+    # Streamlitコマンド構築
+    streamlit_cmd = [
+        "streamlit",
+        "run",
+        str(dashboard_file),
+        "--server.port",
+        str(args.port),
+        "--server.headless",
+        "true",
+    ]
+
+    if args.no_browser:
+        streamlit_cmd.extend(["--server.runOnSave", "false"])
+
+    # 起動メッセージ
+    print("🌐 Unified Analytics Dashboard")
+    print("=" * 50)
+    print(f"📂 Project Root: {project_root}")
+    print(f"🌐 Port: {args.port}")
+    print(f"🔗 URL: http://localhost:{args.port}")
+    print("=" * 50)
+    print("\n🚀 Starting dashboard...\n")
+
+    # Streamlit起動
+    try:
+        subprocess.run(streamlit_cmd, cwd=str(project_root), check=True)
+    except subprocess.CalledProcessError as e:
+        print(f"\n❌ Error: Dashboard failed to start: {e}", file=sys.stderr)
+        sys.exit(1)
+    except KeyboardInterrupt:
+        print("\n\n✅ Dashboard stopped by user")
+        sys.exit(0)
+    except FileNotFoundError:
+        print(
+            "\n❌ Error: streamlit command not found. Install with: pip install streamlit",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

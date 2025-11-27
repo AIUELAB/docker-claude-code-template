@@ -1,0 +1,179 @@
+# ========================================
+# AIUELAB統一 .gitignore テンプレート
+# ========================================
+# Purpose: LSP/インデクサの過負荷を防ぐための除外規則
+# Version: 1.0.0
+# Last Updated: 2025-10-19
+# ========================================
+
+# ========================================
+# Node.js / npm
+# ========================================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# ========================================
+# Python
+# ========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+venv/
+ENV/
+env/
+.venv
+
+# ========================================
+# IDEs / Editors
+# ========================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+*.sublime-project
+*.sublime-workspace
+
+# ========================================
+# Build Outputs
+# ========================================
+dist/
+build/
+out/
+*.log
+*.pid
+*.seed
+*.pid.lock
+
+# ========================================
+# Testing
+# ========================================
+.coverage
+.pytest_cache/
+htmlcov/
+.tox/
+.nox/
+coverage/
+*.cover
+.hypothesis/
+
+# ========================================
+# Environment Variables
+# ========================================
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env.mcp
+
+# ========================================
+# Temporary Files
+# ========================================
+*.tmp
+*.temp
+*.bak
+
+# ========================================
+# Runtime Files (System State)
+# ========================================
+# KAIROS runtime data
+.kairos/kairos_metrics.json
+.kairos/project_memory.json
+.kairos/scratchpad.json
+.kairos/task_history.json
+
+# MCP PID files
+.mcp_pids/*.json
+.mcp_pids/*.pid
+
+# PDCA runtime metrics
+.pdca/quality_metrics.json
+.pdca/violations.json
+
+# Session runtime files
+.session/STATUS.md
+.session/recovery/last_stable.json
+.session/serena_memory.json
+.session/snapshots/*.md
+
+# System status files
+codex_startup_status.json
+consultation_stats.json
+
+# Code Conductor logs
+src/tools/code-conductor/logs/*.json
+*.backup
+tmp/
+temp/
+
+# ========================================
+# Database Files
+# ========================================
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+
+# ========================================
+# MacOS
+# ========================================
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# ========================================
+# Crash Resilience System (Project-Specific)
+# ========================================
+.sre/telemetry/metrics/
+.sre/telemetry/logs/
+.aiuelab/snapshots/
+.aiuelab/state/
+
+# ========================================
+# MCP Servers
+# ========================================
+*.mcp.log
+
+# ========================================
+# Documentation (Generated)
+# ========================================
+site/
+docs/_build/
+
+# ========================================
+# Large Binary Files
+# ========================================
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.zip
+*.tar.gz
+*.rar

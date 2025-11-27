@@ -1,0 +1,1989 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech Auto-Adopter Dashboard v2</title>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <style>
+        /* ========================================
+           リセット & 基本設定
+        ======================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* ライトモード */
+            --bg-primary: #f3f4f6;
+            --bg-secondary: #ffffff;
+            --bg-gradient-start: #667eea;
+            --bg-gradient-end: #764ba2;
+            --text-primary: #111827;
+            --text-secondary: #6b7280;
+            --text-muted: #9ca3af;
+            --border-color: #e5e7eb;
+            --border-hover: #d1d5db;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.1);
+            --accent-primary: #667eea;
+            --accent-secondary: #764ba2;
+            --accent-hover: #5568d3;
+
+            /* ステータスカラー */
+            --status-success: #10b981;
+            --status-warning: #f59e0b;
+            --status-error: #ef4444;
+            --status-info: #3b82f6;
+
+            /* スコアカラー */
+            --score-low: #ef4444;
+            --score-medium: #f59e0b;
+            --score-high: #10b981;
+        }
+
+        body.dark-mode {
+            /* ダークモード */
+            --bg-primary: #111827;
+            --bg-secondary: #1f2937;
+            --text-primary: #f9fafb;
+            --text-secondary: #d1d5db;
+            --text-muted: #9ca3af;
+            --border-color: #374151;
+            --border-hover: #4b5563;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Hiragino Sans', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+        }
+
+        /* ========================================
+           ヘッダー
+        ======================================== */
+        header {
+            background: var(--bg-secondary);
+            padding: 20px 30px;
+            border-radius: 16px;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.3s ease;
+        }
+
+        h1 {
+            font-size: 1.75rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h1 .icon {
+            font-size: 2rem;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .theme-toggle {
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.25rem;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--accent-primary);
+            transform: scale(1.05);
+        }
+
+        .refresh-button {
+            background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .refresh-button:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        /* ========================================
+           メインタブナビゲーション
+        ======================================== */
+        .main-tabs {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 10px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+        }
+
+        .main-tab {
+            flex: 1;
+            min-width: 200px;
+            padding: 15px 25px;
+            background: transparent;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .main-tab:hover {
+            background: var(--bg-primary);
+            border-color: var(--border-hover);
+        }
+
+        .main-tab.active {
+            background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+            color: white;
+            border-color: transparent;
+        }
+
+        .main-tab .badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.3);
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            margin-left: 8px;
+        }
+
+        /* ========================================
+           コンテンツエリア
+        ======================================== */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* ========================================
+           サブタブ（ソース別）
+        ======================================== */
+        .sub-tabs {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .sub-tab {
+            padding: 10px 20px;
+            background: var(--bg-primary);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sub-tab:hover {
+            border-color: var(--accent-primary);
+            background: var(--bg-secondary);
+        }
+
+        .sub-tab.active {
+            background: var(--accent-primary);
+            color: white;
+            border-color: var(--accent-primary);
+        }
+
+        .sub-tab .icon {
+            font-size: 1.1rem;
+        }
+
+        .sub-tab .count {
+            background: rgba(255, 255, 255, 0.3);
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.75rem;
+        }
+
+        /* ========================================
+           コントロールパネル
+        ======================================== */
+        .controls {
+            background: var(--bg-secondary);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .controls-row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .controls-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 20px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .filter-group label {
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .filter-group select {
+            padding: 10px 15px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            min-width: 150px;
+        }
+
+        .export-button {
+            padding: 10px 20px;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .export-button:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        /* ========================================
+           データグリッド
+        ======================================== */
+        .data-container {
+            background: var(--bg-secondary);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+            color: white;
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+
+        th.sortable {
+            cursor: pointer;
+            user-select: none;
+        }
+
+        th.sortable:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        th.sortable::after {
+            content: ' ⇅';
+            opacity: 0.5;
+        }
+
+        th.sorted-asc::after {
+            content: ' ▲';
+            opacity: 1;
+        }
+
+        th.sorted-desc::after {
+            content: ' ▼';
+            opacity: 1;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid var(--border-color);
+            transition: all 0.2s ease;
+        }
+
+        tbody tr:hover {
+            background: var(--bg-primary);
+        }
+
+        td {
+            padding: 15px;
+        }
+
+        /* ========================================
+           バッジ & ステータス
+        ======================================== */
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .badge.source-blog {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .badge.source-official {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge.source-youtube {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .badge.source-github {
+            background: #f3f4f6;
+            color: #1f2937;
+        }
+
+        .badge.discovered {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .badge.evaluating {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge.candidate {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge.adopted {
+            background: #ddd6fe;
+            color: #5b21b6;
+        }
+
+        .badge.rejected {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* ========================================
+           スコア表示
+        ======================================== */
+        .score {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .score-value {
+            font-weight: 700;
+            min-width: 40px;
+        }
+
+        .score-bar {
+            width: 100px;
+            height: 8px;
+            background: var(--border-color);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .score-fill {
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        .score-fill.low {
+            background: linear-gradient(90deg, var(--score-low) 0%, #dc2626 100%);
+        }
+
+        .score-fill.medium {
+            background: linear-gradient(90deg, var(--score-medium) 0%, #d97706 100%);
+        }
+
+        .score-fill.high {
+            background: linear-gradient(90deg, var(--score-high) 0%, #059669 100%);
+        }
+
+        /* ========================================
+           リンク
+        ======================================== */
+        .link-cell a {
+            color: var(--accent-primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .link-cell a:hover {
+            text-decoration: underline;
+        }
+
+        /* ========================================
+           ページネーション
+        ======================================== */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        .pagination button {
+            padding: 10px 20px;
+            border: 2px solid var(--border-color);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .pagination button:hover:not(:disabled) {
+            background: var(--accent-primary);
+            color: white;
+            border-color: var(--accent-primary);
+        }
+
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .pagination .current-page {
+            padding: 10px 20px;
+            background: var(--accent-primary);
+            color: white;
+            border-radius: 8px;
+        }
+
+        /* ========================================
+           統計カード
+        ======================================== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: var(--bg-secondary);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .stat-card-title {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .stat-card-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent-primary);
+        }
+
+        .stat-card-change {
+            font-size: 0.875rem;
+            color: var(--status-success);
+            margin-top: 8px;
+        }
+
+        /* ========================================
+           ローディング & エラー
+        ======================================== */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+        }
+
+        /* ローディングスピナー */
+        .loading-spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--border-color);
+            border-top-color: var(--accent-primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            backdrop-filter: blur(4px);
+        }
+
+        .loading-overlay.hidden {
+            display: none;
+        }
+
+        .loading-content {
+            background: var(--bg-secondary);
+            padding: 30px 40px;
+            border-radius: 16px;
+            box-shadow: var(--shadow-lg);
+            text-align: center;
+        }
+
+        .loading-content .loading-spinner {
+            margin-bottom: 15px;
+        }
+
+        .error {
+            background: var(--status-error);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state .icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        /* ========================================
+           レスポンシブ
+        ======================================== */
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .header-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .main-tabs {
+                flex-direction: column;
+            }
+
+            .main-tab {
+                min-width: 100%;
+            }
+
+            .controls-row {
+                flex-direction: column;
+            }
+
+            .search-box {
+                min-width: 100%;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                font-size: 0.875rem;
+            }
+
+            th, td {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ローディングオーバーレイ -->
+    <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <p>データを読み込み中...</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- ヘッダー -->
+        <header>
+            <h1>
+                <span class="icon">🚀</span>
+                Tech Auto-Adopter Dashboard
+            </h1>
+            <div class="header-actions">
+                <button class="theme-toggle" id="themeToggle" title="テーマ切り替え">
+                    🌙
+                </button>
+                <button class="refresh-button" id="refreshButton">
+                    <span>🔄</span>
+                    <span>更新</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- メインタブナビゲーション -->
+        <div class="main-tabs">
+            <button class="main-tab" data-tab="adopted">
+                📦 導入済み一覧
+                <span class="badge" id="adoptedCount">0</span>
+            </button>
+            <button class="main-tab active" data-tab="discoveries">
+                🔍 発見技術一覧
+                <span class="badge" id="discoveriesCount">0</span>
+            </button>
+            <button class="main-tab" data-tab="candidates">
+                ⭐ 導入候補一覧
+                <span class="badge" id="candidatesCount">0</span>
+            </button>
+        </div>
+
+        <!-- 導入済み一覧タブ -->
+        <div class="tab-content" id="adopted-content">
+            <!-- 統計カード -->
+            <div class="stats-grid" id="adoptedStats">
+                <!-- JavaScriptで動的生成 -->
+            </div>
+
+            <!-- サブタブ（ソース別） -->
+            <div class="sub-tabs">
+                <button class="sub-tab active" data-source="all">
+                    <span class="icon">📚</span>
+                    <span>すべて</span>
+                    <span class="count">0</span>
+                </button>
+                <button class="sub-tab" data-source="blog">
+                    <span class="icon">📝</span>
+                    <span>ブログ</span>
+                    <span class="count">0</span>
+                </button>
+                <button class="sub-tab" data-source="official">
+                    <span class="icon">🏢</span>
+                    <span>公式ページ</span>
+                    <span class="count">0</span>
+                </button>
+                <button class="sub-tab" data-source="youtube">
+                    <span class="icon">▶️</span>
+                    <span>YouTube</span>
+                    <span class="count">0</span>
+                </button>
+                <button class="sub-tab" data-source="github">
+                    <span class="icon">🔧</span>
+                    <span>GitHub</span>
+                    <span class="count">0</span>
+                </button>
+            </div>
+
+            <!-- コントロールパネル -->
+            <div class="controls">
+                <div class="controls-row">
+                    <div class="search-box">
+                        <input type="text" id="adoptedSearch" placeholder="🔍 検索（タイトル、パッケージ名、説明）">
+                    </div>
+                    <div class="filter-group">
+                        <label>カテゴリ:</label>
+                        <select id="adoptedCategory">
+                            <option value="">すべて</option>
+                            <!-- JavaScriptで動的生成 -->
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>スコア:</label>
+                        <select id="adoptedMinScore">
+                            <option value="">すべて</option>
+                            <option value="90">90点以上</option>
+                            <option value="80">80点以上</option>
+                            <option value="70">70点以上</option>
+                            <option value="60">60点以上</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="controls-row">
+                    <div class="filter-group">
+                        <label>並び替え:</label>
+                        <select id="adoptedSortBy">
+                            <option value="merged_at">マージ日時</option>
+                            <option value="total_score">総合スコア</option>
+                            <option value="github_stars">GitHubスター数</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>順序:</label>
+                        <select id="adoptedOrder">
+                            <option value="desc">降順</option>
+                            <option value="asc">昇順</option>
+                        </select>
+                    </div>
+                    <button class="export-button" onclick="exportData('adopted', 'csv')">
+                        <span>📥</span>
+                        <span>CSV</span>
+                    </button>
+                    <button class="export-button" onclick="exportData('adopted', 'json')">
+                        <span>📥</span>
+                        <span>JSON</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- データテーブル -->
+            <div class="data-container">
+                <div class="table-wrapper">
+                    <table id="adoptedTable">
+                        <thead>
+                            <tr>
+                                <th class="sortable">タイトル</th>
+                                <th class="sortable">ソース</th>
+                                <th class="sortable">カテゴリ</th>
+                                <th class="sortable">総合スコア</th>
+                                <th class="sortable">PR番号</th>
+                                <th class="sortable">マージ日時</th>
+                                <th class="sortable">経過日数</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- JavaScriptで動的生成 -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pagination" id="adoptedPagination">
+                    <!-- JavaScriptで動的生成 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 発見技術一覧タブ -->
+        <div class="tab-content active" id="discoveries-content">
+            <!-- サブタブ（ソース別） -->
+            <div class="sub-tabs">
+                <button class="sub-tab active" data-source="all">
+                    <span class="icon">📚</span>
+                    <span>すべて</span>
+                    <span class="count">0</span>
+                </button>
+                <button class="sub-tab" data-source="blog">
+                    <span class="icon">📝</span>
+                    <span>ブログ</span>
+                    <span class="count">0</span>
+                </button>
+                <button class="sub-tab" data-source="official">
+                    <span class="icon">🏢</span>
+                    <span>公式ページ</span>
+                    <span class="count">0</span>
+                </button>
+                <button class="sub-tab" data-source="youtube">
+                    <span class="icon">▶️</span>
+                    <span>YouTube</span>
+                    <span class="count">0</span>
+                </button>
+                <button class="sub-tab" data-source="github">
+                    <span class="icon">🔧</span>
+                    <span>GitHub</span>
+                    <span class="count">0</span>
+                </button>
+            </div>
+
+            <!-- コントロールパネル -->
+            <div class="controls">
+                <div class="controls-row">
+                    <div class="search-box">
+                        <input type="text" id="discoveriesSearch" placeholder="🔍 検索（タイトル、パッケージ名、説明）">
+                    </div>
+                    <div class="filter-group">
+                        <label>カテゴリ:</label>
+                        <select id="discoveriesCategory">
+                            <option value="">すべて</option>
+                            <!-- JavaScriptで動的生成 -->
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>スコア:</label>
+                        <select id="discoveriesMinScore">
+                            <option value="">すべて</option>
+                            <option value="90">90点以上</option>
+                            <option value="80">80点以上</option>
+                            <option value="70">70点以上</option>
+                            <option value="60">60点以上</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="controls-row">
+                    <div class="filter-group">
+                        <label>並び替え:</label>
+                        <select id="discoveriesSortBy">
+                            <option value="discovered_at">発見日時</option>
+                            <option value="total_score">総合スコア</option>
+                            <option value="github_stars">GitHubスター数</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>順序:</label>
+                        <select id="discoveriesOrder">
+                            <option value="desc">降順</option>
+                            <option value="asc">昇順</option>
+                        </select>
+                    </div>
+                    <button class="export-button" onclick="exportData('discoveries', 'csv')">
+                        <span>📥</span>
+                        <span>CSV</span>
+                    </button>
+                    <button class="export-button" onclick="exportData('discoveries', 'json')">
+                        <span>📥</span>
+                        <span>JSON</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- データテーブル -->
+            <div class="data-container">
+                <div class="table-wrapper">
+                    <table id="discoveriesTable">
+                        <thead>
+                            <tr>
+                                <th class="sortable">タイトル</th>
+                                <th class="sortable">ソース</th>
+                                <th class="sortable">カテゴリ</th>
+                                <th class="sortable">総合スコア</th>
+                                <th class="sortable">GitHubスター</th>
+                                <th class="sortable">ステータス</th>
+                                <th class="sortable">発見日時</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- JavaScriptで動的生成 -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pagination" id="discoveriesPagination">
+                    <!-- JavaScriptで動的生成 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 導入候補一覧タブ -->
+        <div class="tab-content" id="candidates-content">
+            <!-- サブタブ（ソース別） -->
+            <div class="sub-tabs">
+                <button class="sub-tab active" data-source="all">
+                    <span class="icon">📚</span>
+                    <span>すべて</span>
+                    <span class="count">0</span>
+                </button>
+                <button class="sub-tab" data-source="blog">
+                    <span class="icon">📝</span>
+                    <span>ブログ</span>
+                    <span class="count">0</span>
+                </button>
+                <button class="sub-tab" data-source="official">
+                    <span class="icon">🏢</span>
+                    <span>公式ページ</span>
+                    <span class="count">0</span>
+                </button>
+                <button class="sub-tab" data-source="youtube">
+                    <span class="icon">▶️</span>
+                    <span>YouTube</span>
+                    <span class="count">0</span>
+                </button>
+                <button class="sub-tab" data-source="github">
+                    <span class="icon">🔧</span>
+                    <span>GitHub</span>
+                    <span class="count">0</span>
+                </button>
+            </div>
+
+            <!-- コントロールパネル -->
+            <div class="controls">
+                <div class="controls-row">
+                    <div class="search-box">
+                        <input type="text" id="candidatesSearch" placeholder="🔍 検索（タイトル、パッケージ名、説明）">
+                    </div>
+                    <div class="filter-group">
+                        <label>カテゴリ:</label>
+                        <select id="candidatesCategory">
+                            <option value="">すべて</option>
+                            <!-- JavaScriptで動的生成 -->
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>信頼度:</label>
+                        <select id="candidatesMinConfidence">
+                            <option value="">すべて</option>
+                            <option value="90">90%以上</option>
+                            <option value="80">80%以上</option>
+                            <option value="70">70%以上</option>
+                            <option value="60">60%以上</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="controls-row">
+                    <div class="filter-group">
+                        <label>並び替え:</label>
+                        <select id="candidatesSortBy">
+                            <option value="confidence_score">信頼度スコア</option>
+                            <option value="total_score">総合スコア</option>
+                            <option value="tested_at">テスト日時</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>順序:</label>
+                        <select id="candidatesOrder">
+                            <option value="desc">降順</option>
+                            <option value="asc">昇順</option>
+                        </select>
+                    </div>
+                    <button class="export-button" onclick="exportData('candidates', 'csv')">
+                        <span>📥</span>
+                        <span>CSV</span>
+                    </button>
+                    <button class="export-button" onclick="exportData('candidates', 'json')">
+                        <span>📥</span>
+                        <span>JSON</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- データテーブル -->
+            <div class="data-container">
+                <div class="table-wrapper">
+                    <table id="candidatesTable">
+                        <thead>
+                            <tr>
+                                <th class="sortable">タイトル</th>
+                                <th class="sortable">ソース</th>
+                                <th class="sortable">カテゴリ</th>
+                                <th class="sortable">総合スコア</th>
+                                <th class="sortable">信頼度</th>
+                                <th class="sortable">テスト合格</th>
+                                <th class="sortable">推奨</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- JavaScriptで動的生成 -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pagination" id="candidatesPagination">
+                    <!-- JavaScriptで動的生成 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_ORIGIN = (window.__TA_API_BASE_URL__ || window.location.origin).replace(/\/$/, '');
+        const API_BASE_PATH = `${API_BASE_ORIGIN}/api`;
+        const WS_BASE_ORIGIN = (() => {
+            const override = window.__TA_WS_BASE_URL__ ? String(window.__TA_WS_BASE_URL__).replace(/\/$/, '') : null;
+            const base = override || API_BASE_ORIGIN;
+            try {
+                const url = new URL(base);
+                if (url.protocol === 'https:') {
+                    url.protocol = 'wss:';
+                } else if (url.protocol === 'http:') {
+                    url.protocol = 'ws:';
+                }
+                return url.origin.replace(/\/$/, '');
+            } catch (error) {
+                console.warn('Failed to parse WS base URL, falling back:', error);
+                return base.replace(/^http/i, 'ws').replace(/\/$/, '');
+            }
+        })();
+        const buildApiUrl = (path) => `${API_BASE_PATH}${path}`;
+        const buildWsUrl = (path) => `${WS_BASE_ORIGIN}${path}`;
+
+        // グローバル状態管理
+        const state = {
+            currentMainTab: 'adopted',
+            currentSubTab: {
+                adopted: 'all',
+                discoveries: 'all',
+                candidates: 'all'
+            },
+            currentPage: {
+                adopted: 1,
+                discoveries: 1,
+                candidates: 1
+            },
+            theme: localStorage.getItem('theme') || 'light',
+            data: {
+                adopted: [],
+                discoveries: [],
+                candidates: []
+            }
+        };
+
+        // 初期化
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeTheme();
+            initializeEventListeners();
+            loadAllData();
+        });
+
+        // テーマ初期化
+        function initializeTheme() {
+            if (state.theme === 'dark') {
+                document.body.classList.add('dark-mode');
+                document.getElementById('themeToggle').textContent = '☀️';
+            }
+        }
+
+        // イベントリスナー初期化
+        function initializeEventListeners() {
+            // テーマ切り替え
+            document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+
+            // 更新ボタン
+            document.getElementById('refreshButton').addEventListener('click', loadAllData);
+
+            // メインタブ
+            document.querySelectorAll('.main-tab').forEach(tab => {
+                tab.addEventListener('click', () => switchMainTab(tab.dataset.tab));
+            });
+
+            // サブタブ（各タブコンテンツ内のサブタブ）
+            document.querySelectorAll('.sub-tab').forEach(tab => {
+                tab.addEventListener('click', (e) => {
+                    const parent = e.target.closest('.tab-content');
+                    if (!parent) return;
+
+                    const parentId = parent.id.replace('-content', '');
+                    switchSubTab(parentId, tab.dataset.source);
+                });
+            });
+
+            // 導入済み - 検索・フィルタ・ソート
+            document.getElementById('adoptedSearch').addEventListener('input', debounce(() => { renderAdoptedTable().catch(console.error); }, 300));
+            document.getElementById('adoptedCategory').addEventListener('change', () => { renderAdoptedTable().catch(console.error); });
+            document.getElementById('adoptedMinScore').addEventListener('change', () => { renderAdoptedTable().catch(console.error); });
+            document.getElementById('adoptedSortBy').addEventListener('change', () => { renderAdoptedTable().catch(console.error); });
+            document.getElementById('adoptedOrder').addEventListener('change', () => { renderAdoptedTable().catch(console.error); });
+
+            // 発見技術 - 検索・フィルタ・ソート
+            document.getElementById('discoveriesSearch').addEventListener('input', debounce(() => { renderDiscoveriesTable().catch(console.error); }, 300));
+            document.getElementById('discoveriesCategory').addEventListener('change', () => { renderDiscoveriesTable().catch(console.error); });
+            document.getElementById('discoveriesMinScore').addEventListener('change', () => { renderDiscoveriesTable().catch(console.error); });
+            document.getElementById('discoveriesSortBy').addEventListener('change', () => { renderDiscoveriesTable().catch(console.error); });
+            document.getElementById('discoveriesOrder').addEventListener('change', () => { renderDiscoveriesTable().catch(console.error); });
+
+            // 導入候補 - 検索・フィルタ・ソート
+            document.getElementById('candidatesSearch').addEventListener('input', debounce(() => { renderCandidatesTable().catch(console.error); }, 300));
+            document.getElementById('candidatesCategory').addEventListener('change', () => { renderCandidatesTable().catch(console.error); });
+            document.getElementById('candidatesMinConfidence').addEventListener('change', () => { renderCandidatesTable().catch(console.error); });
+            document.getElementById('candidatesSortBy').addEventListener('change', () => { renderCandidatesTable().catch(console.error); });
+            document.getElementById('candidatesOrder').addEventListener('change', () => { renderCandidatesTable().catch(console.error); });
+        }
+
+        // デバウンス関数
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        // ローディング表示制御
+        function showLoading() {
+            document.getElementById('loadingOverlay').classList.remove('hidden');
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingOverlay').classList.add('hidden');
+        }
+
+        // サブタブ切り替え
+        async function switchSubTab(mainTab, source) {
+            state.currentSubTab[mainTab] = source;
+
+            // サブタブボタンのactive切り替え
+            const tabContent = document.getElementById(`${mainTab}-content`);
+            tabContent.querySelectorAll('.sub-tab').forEach(tab => {
+                tab.classList.toggle('active', tab.dataset.source === source);
+            });
+
+            // テーブル再描画（非同期）
+            try {
+                if (mainTab === 'adopted') await renderAdoptedTable();
+                else if (mainTab === 'discoveries') await renderDiscoveriesTable();
+                else if (mainTab === 'candidates') await renderCandidatesTable();
+            } catch (error) {
+                console.error('テーブル描画エラー:', error);
+            }
+        }
+
+        // テーマ切り替え
+        function toggleTheme() {
+            state.theme = state.theme === 'light' ? 'dark' : 'light';
+            document.body.classList.toggle('dark-mode');
+            document.getElementById('themeToggle').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+            localStorage.setItem('theme', state.theme);
+        }
+
+        // メインタブ切り替え
+        function switchMainTab(tabName) {
+            state.currentMainTab = tabName;
+
+            // タブボタンの active クラス切り替え
+            document.querySelectorAll('.main-tab').forEach(tab => {
+                tab.classList.toggle('active', tab.dataset.tab === tabName);
+            });
+
+            // コンテンツの active クラス切り替え
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.toggle('active', content.id === `${tabName}-content`);
+            });
+        }
+
+        // カテゴリ名の日本語マッピング
+        const categoryNames = {
+            'dev_tool': '開発ツール',
+            'dev_article': '開発記事',
+            'best_practice': 'ベストプラクティス',
+            'mcp': 'MCPサーバー',
+            'npm_package': 'NPMパッケージ',
+            'python': 'Pythonライブラリ'
+        };
+
+        // タイトル翻訳キャッシュ
+        const titleTranslationCache = new Map();
+
+        // タイトルをLLMで翻訳
+        async function translateTitleWithAPI(title) {
+            if (!title) return '';
+
+            // キャッシュチェック
+            if (titleTranslationCache.has(title)) {
+                return titleTranslationCache.get(title);
+            }
+
+            try {
+                const response = await fetch(buildApiUrl('/translate/text'), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: title })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    titleTranslationCache.set(title, data.translated);
+                    return data.translated;
+                }
+            } catch (error) {
+                console.warn('Translation API failed, using fallback:', error);
+            }
+
+            // API失敗時はフォールバック
+            return translateTitleFallback(title);
+        }
+
+        // タイトルを日本語に翻訳（フォールバック版）
+        function translateTitleFallback(title) {
+            if (!title) return '';
+
+            // キャッシュチェック
+            if (titleTranslationCache.has(title)) {
+                return titleTranslationCache.get(title);
+            }
+
+            // 完全一致の翻訳マップ（優先度高）- より自然な日本語
+            const exactTranslations = {
+                "Claude's Constitution": "Claudeの憲法",
+                "Third-party testing as a key ingredient of AI policy": "AI政策における第三者テストの重要性",
+                "紹介：Claude": "紹介：Claude",
+                "Reed Hastings appointed to Anthropic's board of directors": "リード・ヘイスティングス氏、Anthropicの取締役に就任",
+                "Preparing for global elections in 2024": "2024年の世界選挙に向けた準備",
+                "Contextual Retrieval in AI Systems": "AIシステムにおけるコンテキスト検索",
+                "紹介：Anthropic's Transparency Hub": "紹介：Anthropicの透明性ハブ",
+                "Thoughts on the US Executive Order, G7 Code of Conduct, and Bletchley Park Summit": "米国行政命令、G7行動規範、ブレッチリー・パークサミットに関する考察",
+                "Statement: Trans Data Amnesty for the EU AI Action Summit": "声明：EU AIアクションサミットのデータ移行に関する説明",
+                "Frontier Threats Red Teaming for AI Safety": "AI安全性のためのフロンティア脅威レッドチーム活動",
+                "Progress from our Frontier Red Team": "フロンティアレッドチームの進展",
+                "Lyft to bring Claude to more than 40 million riders and over 1 million drivers": "Lyft、Claudeを4000万人以上のライダーと100万人以上のドライバーに提供予定",
+                "Expanded legal protections and improvements to our API": "APIに対する法的保護の拡充と改善",
+                "Anthropic partners with U.S. National Labs for first 1,000 Scientist AI Jam": "Anthropic、米国国立研究所と提携し、最初の1000人のAI科学者を支援",
+                "Releasing Claude Instant 1.2": "Claude Instant 1.2の公開",
+                "Anthropic achieves ISO 42001 certification for responsible AI": "Anthropic、責任あるAIのためのISO 42001認証を取得",
+                "Frontier Model Security": "フロンティアモデルセキュリティ",
+                "紹介：the Anthropic Economic Index": "紹介：Anthropic経済指数",
+                "Get to production faster with the upgraded Anthropic Console": "アップグレードされたAnthropicコンソールで生産スピードアップ",
+                "Leveling up your developer experience in Google AI Studio": "Google AI Studioで開発者体験を向上させる",
+                "10 years of genomics research at Google": "Googleにおける10年間のゲノム研究",
+                "DeepSomatic, an open-source AI model, is speeding up genetic analysis for cancer research.": "DeepSomatic：がん研究の遺伝子解析を高速化するオープンソースAIモデル",
+                "Introducing Veo 3.1 and advanced capabilities in Flow": "Veo 3.1とFlowの高度な機能を発表",
+                "6 new ways Google is protecting you from scams": "Googleによる詐欺から身を守る6つの新しい方法",
+            };
+
+            // 完全一致チェック
+            if (exactTranslations[title]) {
+                const translated = exactTranslations[title];
+                titleTranslationCache.set(title, translated);
+                return translated;
+            }
+
+            // 部分一致の翻訳マップ - より自然な日本語
+            const partialTranslations = {
+                // 接頭辞・接尾辞
+                'Introducing': '発表：',
+                'Announcing': '発表：',
+                'Released': 'リリース：',
+                'Updates to': 'アップデート：',
+                'New in': '新機能：',
+                'Guide to': '～のガイド',
+                'How to': '～する方法',
+                'Getting started with': '～を始める',
+
+                // 技術用語（より自然に）
+                "appointed to": "が就任",
+                "board of directors": "取締役会",
+                "Third-party testing": "第三者テスト",
+                "key ingredient of": "における重要な要素",
+                "AI policy": "AI政策",
+                "Transparency Hub": "透明性ハブ",
+                "US Executive Order": "米国行政命令",
+                "Code of Conduct": "行動規範",
+                "Red Teaming": "レッドチーム活動",
+                "AI Safety": "AI安全性",
+                "Frontier Threats": "フロンティア脅威",
+                "legal protections": "法的保護",
+                "improvements to our": "の改善",
+                "improvements to": "の改善",
+                "API": "API",
+                "global elections": "世界選挙",
+                "Preparing for": "～に向けた準備",
+                "Contextual Retrieval": "コンテキスト検索",
+                "AI Systems": "AIシステム",
+                "ISO 42001 certification": "ISO 42001認証",
+                "responsible AI": "責任あるAI",
+                "Frontier Model Security": "最先端モデルのセキュリティ",
+                "Economic Index": "経済指数",
+                "production faster": "生産を高速化",
+                "Get to production faster": "より速く本番環境へ",
+                "upgraded": "アップグレード版",
+                "Console": "コンソール",
+                "developer experience": "開発者体験",
+                "Leveling up your": "～を向上させる",
+                "Leveling up": "向上",
+                "genomics research": "ゲノム研究",
+                "open-source AI model": "オープンソースAIモデル",
+                "speeding up": "を高速化する",
+                "genetic analysis": "遺伝子解析",
+                "cancer research": "がん研究",
+                "advanced capabilities": "高度な機能",
+                "protecting you from": "から身を守る",
+                "scams": "詐欺",
+                "new ways": "新しい方法",
+                "partners with": "が提携",
+                "National Labs": "国立研究所",
+
+                // 数字表現
+                " years of ": "年間の",
+                "over ": "以上の",
+                "more than ": "以上の",
+                " million ": "万人",
+                " riders": "のライダー",
+                " drivers": "のドライバー",
+            };
+
+            let translated = title;
+
+            // 部分一致で置換
+            for (const [en, ja] of Object.entries(partialTranslations)) {
+                const regex = new RegExp(en, 'gi');
+                translated = translated.replace(regex, ja);
+            }
+
+            // 未翻訳の英文が残っている場合の処理
+            // 前置詞・接続詞をより自然な日本語に
+            translated = translated
+                .replace(/ in /gi, 'で')
+                .replace(/ at /gi, 'の')
+                .replace(/ for /gi, 'のための')
+                .replace(/ with the /gi, 'の')
+                .replace(/ with /gi, 'と')
+                .replace(/ and /gi, 'と')
+                .replace(/ is /gi, 'は')
+                .replace(/ to /gi, 'に')
+                .replace(/ on /gi, 'に関する')
+                .replace(/ from /gi, 'から');
+
+            // キャッシュに保存
+            titleTranslationCache.set(title, translated);
+
+            return translated;
+        }
+
+        // カテゴリフィルターのオプションを生成
+        function populateCategoryFilters(data) {
+            // 各タブのカテゴリselect要素を取得
+            const selects = {
+                adopted: document.getElementById('adoptedCategory'),
+                discoveries: document.getElementById('discoveriesCategory'),
+                candidates: document.getElementById('candidatesCategory')
+            };
+
+            // 各データセットからカテゴリを抽出
+            const categorySet = new Set();
+            Object.keys(state.data).forEach(key => {
+                state.data[key].forEach(item => {
+                    if (item.category) {
+                        categorySet.add(item.category);
+                    }
+                });
+            });
+
+            // カテゴリをソート
+            const categories = Array.from(categorySet).sort();
+
+            // 各select要素にオプションを追加
+            Object.values(selects).forEach(select => {
+                if (!select) return;
+
+                // 既存のオプション（「すべて」以外）をクリア
+                while (select.options.length > 1) {
+                    select.remove(1);
+                }
+
+                // カテゴリオプションを追加
+                categories.forEach(category => {
+                    const option = document.createElement('option');
+                    option.value = category;
+                    option.textContent = categoryNames[category] || category;
+                    select.appendChild(option);
+                });
+            });
+        }
+
+        // サブタブのカウントを更新
+        function updateSubTabCounts(type, data) {
+            const sourceGroups = {
+                'blog': ['qiita', 'zenn'],
+                'official': ['openai_official', 'google_ai_official', 'anthropic', 'cursor'],
+                'youtube': ['youtube'],
+                'github': ['github']
+            };
+
+            // 各ソースグループのカウント計算
+            const counts = {
+                'all': data.length,
+                'blog': 0,
+                'official': 0,
+                'youtube': 0,
+                'github': 0
+            };
+
+            data.forEach(item => {
+                // candidatesの場合はdiscoveryオブジェクトを参照
+                const itemData = item.discovery || item;
+                const source = itemData.source;
+
+                // 各グループに属するかチェック
+                for (const [group, sources] of Object.entries(sourceGroups)) {
+                    if (sources.includes(source)) {
+                        counts[group]++;
+                        break;
+                    }
+                }
+            });
+
+            // DOMを更新
+            const tabContent = document.getElementById(`${type}-content`);
+            if (tabContent) {
+                tabContent.querySelectorAll('.sub-tab').forEach(tab => {
+                    const sourceKey = tab.dataset.source;
+                    const countElement = tab.querySelector('.count');
+                    if (countElement && counts.hasOwnProperty(sourceKey)) {
+                        countElement.textContent = counts[sourceKey];
+                    }
+                });
+            }
+        }
+
+        // データ読み込み
+        async function loadAllData() {
+            showLoading(); // ローディング表示
+            try {
+                // 並列でデータ取得（レスポンスステータスチェック付き）
+                const fetchWithErrorHandling = async (url) => {
+                    const response = await fetch(url);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response.json();
+                };
+
+                const [adopted, discoveries, candidates] = await Promise.all([
+                    fetchWithErrorHandling(buildApiUrl('/adopted?limit=100')),
+                    fetchWithErrorHandling(buildApiUrl('/discoveries?limit=1000')),
+                    fetchWithErrorHandling(buildApiUrl('/candidates?limit=1000'))
+                ]);
+
+                state.data.adopted = adopted;
+                state.data.discoveries = discoveries;
+                state.data.candidates = candidates;
+
+                // カウント更新
+                document.getElementById('adoptedCount').textContent = adopted.length;
+                document.getElementById('discoveriesCount').textContent = discoveries.length;
+                document.getElementById('candidatesCount').textContent = candidates.length;
+
+                // サブタブカウント更新
+                updateSubTabCounts('adopted', adopted);
+                updateSubTabCounts('discoveries', discoveries);
+                updateSubTabCounts('candidates', candidates);
+
+                // カテゴリフィルターのオプション生成
+                populateCategoryFilters();
+
+                // テーブル描画（非同期）
+                await Promise.all([
+                    renderAdoptedTable(),
+                    renderDiscoveriesTable(),
+                    renderCandidatesTable()
+                ]);
+
+                // 統計カード描画
+                await renderAdoptedStats();
+
+            } catch (error) {
+                console.error('データ読み込みエラー:', error);
+                console.error('エラー詳細:', {
+                    message: error.message,
+                    stack: error.stack
+                });
+                alert('データの読み込みに失敗しました\n\n詳細: ' + error.message);
+            } finally {
+                hideLoading(); // ローディング非表示
+            }
+        }
+
+        // 導入済み統計カード描画
+        async function renderAdoptedStats() {
+            try {
+                const response = await fetch(buildApiUrl('/adopted/stats'));
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const stats = await response.json();
+                const container = document.getElementById('adoptedStats');
+
+                container.innerHTML = `
+                    <div class="stat-card">
+                        <div class="stat-card-title">総導入数</div>
+                        <div class="stat-card-value">${stats.total_adopted}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-title">今週の導入</div>
+                        <div class="stat-card-value">${stats.adopted_this_week}</div>
+                        <div class="stat-card-change">+${stats.adopted_this_week} 件</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-title">平均スコア</div>
+                        <div class="stat-card-value">${stats.average_score.toFixed(1)}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-title">高スコア (80+)</div>
+                        <div class="stat-card-value">${stats.high_score_count}</div>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('統計データ読み込みエラー:', error);
+                console.error('エラー詳細:', {
+                    message: error.message,
+                    stack: error.stack
+                });
+            }
+        }
+
+        // データフィルタリング
+        function filterData(data, type) {
+            const searchTerm = document.getElementById(`${type}Search`).value.toLowerCase();
+            const category = document.getElementById(`${type}Category`).value;
+            const source = state.currentSubTab[type];
+
+            // ソースグループマッピング
+            const sourceGroups = {
+                'blog': ['qiita', 'zenn'],
+                'official': ['openai_official', 'google_ai_official', 'anthropic', 'cursor'],
+                'youtube': ['youtube'],
+                'github': ['github']
+            };
+
+            let filtered = data.filter(item => {
+                // candidatesの場合、discoveryオブジェクトからデータを取得
+                const targetItem = item.discovery || item;
+
+                // 検索フィルタ
+                if (searchTerm) {
+                    const searchable = [
+                        targetItem.title || '',
+                        targetItem.package_name || '',
+                        targetItem.description || ''
+                    ].join(' ').toLowerCase();
+                    if (!searchable.includes(searchTerm)) return false;
+                }
+
+                // カテゴリフィルタ
+                if (category && targetItem.category !== category) return false;
+
+                // ソースフィルタ（グループ対応）
+                if (source !== 'all') {
+                    const allowedSources = sourceGroups[source] || [source];
+                    if (!allowedSources.includes(targetItem.source)) return false;
+                }
+
+                return true;
+            });
+
+            // スコア/信頼度フィルタ
+            if (type === 'adopted' || type === 'discoveries') {
+                const minScore = parseFloat(document.getElementById(`${type}MinScore`).value) || 0;
+                filtered = filtered.filter(item => (item.total_score || 0) >= minScore);
+            } else if (type === 'candidates') {
+                const minConfidence = parseFloat(document.getElementById(`${type}MinConfidence`).value) || 0;
+                filtered = filtered.filter(item => (item.confidence_score || 0) >= minConfidence);
+            }
+
+            return filtered;
+        }
+
+        // データソート
+        function sortData(data, type) {
+            const sortBy = document.getElementById(`${type}SortBy`).value;
+            const order = document.getElementById(`${type}Order`).value;
+
+            const sorted = [...data].sort((a, b) => {
+                // candidatesの場合、discoveryオブジェクトから値を取得する場合がある
+                const aItem = a.discovery || a;
+                const bItem = b.discovery || b;
+
+                let aVal, bVal;
+
+                // ソート対象のフィールドがdiscoveryに含まれるかチェック
+                if (a.discovery && sortBy in a.discovery) {
+                    aVal = aItem[sortBy];
+                    bVal = bItem[sortBy];
+                } else {
+                    aVal = a[sortBy];
+                    bVal = b[sortBy];
+                }
+
+                // 日付型の処理
+                if (sortBy.includes('_at')) {
+                    aVal = new Date(aVal || 0).getTime();
+                    bVal = new Date(bVal || 0).getTime();
+                }
+
+                // 数値型の処理
+                if (typeof aVal === 'number' || typeof bVal === 'number') {
+                    aVal = aVal || 0;
+                    bVal = bVal || 0;
+                }
+
+                if (order === 'asc') {
+                    return aVal > bVal ? 1 : -1;
+                } else {
+                    return aVal < bVal ? 1 : -1;
+                }
+            });
+
+            return sorted;
+        }
+
+        // スコア表示ヘルパー
+        function renderScore(score) {
+            const scoreClass = score >= 80 ? 'high' : score >= 60 ? 'medium' : 'low';
+            return `
+                <div class="score">
+                    <span class="score-value">${score.toFixed(1)}</span>
+                    <div class="score-bar">
+                        <div class="score-fill ${scoreClass}" style="width: ${score}%"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 日付フォーマット
+        function formatDate(dateStr) {
+            if (!dateStr) return '-';
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('ja-JP', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        // ソースバッジ
+        // カテゴリ表示の日本語化
+        function renderCategory(category) {
+            if (!category) return '-';
+            return categoryNames[category] || category;
+        }
+
+        // ステータス表示の日本語化
+        function renderStatus(status) {
+            const statusMap = {
+                'pending': '未評価',
+                'discovered': '発見済み',
+                'evaluated': '評価済み',
+                'candidate': '候補',
+                'adopted': '採用済み',
+                'rejected': '却下',
+                'testing': 'テスト中'
+            };
+            const text = statusMap[status] || status;
+            return `<span class="badge ${status}">${text}</span>`;
+        }
+
+        function renderSourceBadge(source) {
+            const sourceMap = {
+                'zenn': { text: 'Zenn', class: 'source-blog' },
+                'qiita': { text: 'Qiita', class: 'source-blog' },
+                'openai_blog': { text: 'OpenAI公式', class: 'source-official' },
+                'openai_official': { text: 'OpenAI公式', class: 'source-official' },
+                'anthropic_blog': { text: 'Anthropic公式', class: 'source-official' },
+                'anthropic': { text: 'Anthropic公式', class: 'source-official' },
+                'cursor_blog': { text: 'Cursor公式', class: 'source-official' },
+                'cursor': { text: 'Cursor公式', class: 'source-official' },
+                'google_ai_official': { text: 'Google AI公式', class: 'source-official' },
+                'youtube': { text: 'YouTube', class: 'source-youtube' },
+                'github': { text: 'GitHub', class: 'source-github' }
+            };
+
+            const info = sourceMap[source] || { text: source, class: 'source-blog' };
+            return `<span class="badge ${info.class}">${info.text}</span>`;
+        }
+
+        // 導入済みテーブル描画
+        async function renderAdoptedTable() {
+            const tbody = document.querySelector('#adoptedTable tbody');
+            let data = filterData(state.data.adopted, 'adopted');
+            data = sortData(data, 'adopted');
+
+            if (data.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="empty-state">
+                            <div class="icon">📦</div>
+                            <h3>データがありません</h3>
+                            <p>フィルタ条件を変更してください</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            // タイトルを非同期で翻訳
+            const translatedData = await Promise.all(
+                data.map(async (item) => ({
+                    ...item,
+                    translatedTitle: await translateTitleWithAPI(item.title)
+                }))
+            );
+
+            tbody.innerHTML = translatedData.map(item => `
+                <tr>
+                    <td class="link-cell">
+                        <a href="${item.url}" target="_blank" title="${item.title}">${item.translatedTitle}</a>
+                    </td>
+                    <td>${renderSourceBadge(item.source)}</td>
+                    <td>${renderCategory(item.category)}</td>
+                    <td>${renderScore(item.total_score)}</td>
+                    <td>
+                        ${item.pr_number ?
+                            `<a href="${item.pr_url}" target="_blank">#${item.pr_number}</a>` :
+                            '-'}
+                    </td>
+                    <td>${formatDate(item.merged_at)}</td>
+                    <td>${item.days_since_adoption !== null ? `${item.days_since_adoption}日` : '-'}</td>
+                    <td>
+                        <button onclick="uninstallTech('${item.pr_id}')"
+                                style="padding: 6px 12px; background: #ef4444; color: white; border: none; border-radius: 6px; cursor: pointer;">
+                            削除
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // 発見技術テーブル描画
+        async function renderDiscoveriesTable() {
+            const tbody = document.querySelector('#discoveriesTable tbody');
+            let data = filterData(state.data.discoveries, 'discoveries');
+            data = sortData(data, 'discoveries');
+
+            if (data.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="empty-state">
+                            <div class="icon">🔍</div>
+                            <h3>データがありません</h3>
+                            <p>フィルタ条件を変更してください</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            // タイトルを非同期で翻訳
+            const translatedData = await Promise.all(
+                data.map(async (item) => ({
+                    ...item,
+                    translatedTitle: await translateTitleWithAPI(item.title)
+                }))
+            );
+
+            tbody.innerHTML = translatedData.map(item => `
+                <tr>
+                    <td class="link-cell">
+                        <a href="${item.url}" target="_blank" title="${item.title}">${item.translatedTitle}</a>
+                    </td>
+                    <td>${renderSourceBadge(item.source)}</td>
+                    <td>${renderCategory(item.category)}</td>
+                    <td>${renderScore(item.total_score)}</td>
+                    <td>${item.github_stars || 0} ⭐</td>
+                    <td>${renderStatus(item.status)}</td>
+                    <td>${formatDate(item.discovered_at)}</td>
+                    <td>
+                        <button onclick="viewDetails('${item.id}')"
+                                style="padding: 6px 12px; background: var(--accent-primary); color: white; border: none; border-radius: 6px; cursor: pointer;">
+                            詳細
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // 導入候補テーブル描画
+        async function renderCandidatesTable() {
+            const tbody = document.querySelector('#candidatesTable tbody');
+            let data = filterData(state.data.candidates, 'candidates');
+            data = sortData(data, 'candidates');
+
+            if (data.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="empty-state">
+                            <div class="icon">⭐</div>
+                            <h3>データがありません</h3>
+                            <p>フィルタ条件を変更してください</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            // タイトルを非同期で翻訳
+            const translatedData = await Promise.all(
+                data.map(async (item) => {
+                    const discovery = item.discovery || item;
+                    return {
+                        ...item,
+                        discovery: {
+                            ...discovery,
+                            translatedTitle: await translateTitleWithAPI(discovery.title)
+                        }
+                    };
+                })
+            );
+
+            tbody.innerHTML = translatedData.map(item => {
+                // ネストされた discovery オブジェクトから情報を取得
+                const discovery = item.discovery || item;
+                return `
+                    <tr>
+                        <td class="link-cell">
+                            <a href="${discovery.url}" target="_blank" title="${discovery.title}">${discovery.translatedTitle}</a>
+                        </td>
+                        <td>${renderSourceBadge(discovery.source)}</td>
+                        <td>${renderCategory(discovery.category)}</td>
+                        <td>${renderScore(discovery.total_score)}</td>
+                        <td>${renderScore(item.confidence_score || 0)}</td>
+                        <td>
+                            <span class="badge ${item.all_tests_passed ? 'candidate' : 'rejected'}">
+                                ${item.all_tests_passed ? '✓ 合格' : '✗ 不合格'}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge ${item.adoption_recommended ? 'adopted' : 'discovered'}">
+                                ${item.adoption_recommended ? '推奨' : '検討中'}
+                            </span>
+                        </td>
+                        <td>
+                            <button onclick="viewDetails('${item.id}')"
+                                    style="padding: 6px 12px; background: var(--accent-primary); color: white; border: none; border-radius: 6px; cursor: pointer;">
+                                詳細
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // アンインストール機能
+        async function uninstallTech(prId) {
+            if (!confirm('この技術をアンインストールしますか？')) return;
+
+            try {
+                const response = await fetch(`/api/adopted/${prId}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    alert('アンインストールしました');
+                    loadAllData();
+                } else {
+                    alert('アンインストールに失敗しました');
+                }
+            } catch (error) {
+                console.error('アンインストールエラー:', error);
+                alert('エラーが発生しました');
+            }
+        }
+
+        // 詳細表示（仮実装）
+        function viewDetails(id) {
+            alert(`詳細表示機能は今後実装予定です (ID: ${id})`);
+        }
+
+        // エクスポート機能
+        function exportData(type, format) {
+            const url = `${API_BASE_PATH}/export/${type}?format=${format}`;
+            window.open(url, '_blank');
+        }
+    </script>
+</body>
+</html>

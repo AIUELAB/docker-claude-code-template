@@ -1,0 +1,151 @@
+#!/usr/bin/env python3
+"""
+RCA-Kaizen Loop: プロンプト/ルール更新ツール
+
+Usage:
+    bin/update-prompts --rule "<rule>" [--file system|policies] [--category <category>]
+"""
+
+import argparse
+import sys
+from pathlib import Path
+from datetime import datetime
+
+
+def update_prompt_file(rule: str, file_type: str = "system", category: str = "General") -> Path:
+    """プロンプトファイルを更新"""
+
+    # ファイルパス
+    prompts_dir = Path(__file__).parent.parent / "prompts"
+    prompts_dir.mkdir(parents=True, exist_ok=True)
+
+    if file_type == "system":
+        filepath = prompts_dir / "system.md"
+    else:
+        filepath = prompts_dir / "policies.md"
+
+    # ファイル初期化（存在しない場合）
+    if not filepath.exists():
+        if file_type == "system":
+            initial_content = """# System Prompt Rules
+
+このファイルには、Claude Codeの動作を制御するシステムレベルのルールが含まれています。
+
+## 更新履歴
+
+"""
+        else:
+            initial_content = """# Policy Rules
+
+このファイルには、プロジェクト固有のポリシーとガイドラインが含まれています。
+
+## 更新履歴
+
+"""
+        filepath.write_text(initial_content)
+
+    # 既存内容読み込み
+    content = filepath.read_text()
+
+    # カテゴリセクション検索
+    category_header = f"## {category}"
+
+    if category_header not in content:
+        # 新規カテゴリ追加
+        content += f"\n{category_header}\n\n"
+
+    # ルール追加
+    timestamp = datetime.now().strftime("%Y-%m-%d")
+    rule_entry = f"- **[{timestamp}]** {rule}\n"
+
+    # カテゴリセクションにルール追加
+    parts = content.split(category_header)
+    if len(parts) > 1:
+        # 次のセクションまでを取得
+        after_category = parts[1].split("\n## ")
+        section_content = after_category[0]
+
+        # ルール追加
+        section_content = section_content.rstrip() + "\n" + rule_entry + "\n"
+
+        # 再構築
+        content = parts[0] + category_header + section_content
+        if len(after_category) > 1:
+            content += "\n## " + "\n## ".join(after_category[1:])
+
+    # ファイル書き込み
+    filepath.write_text(content)
+
+    # 更新履歴追記
+    update_changelog(rule, file_type, category)
+
+    return filepath
+
+
+def update_changelog(rule: str, file_type: str, category: str) -> None:
+    """CHANGELOG.mdに更新を記録"""
+    changelog_file = Path(__file__).parent.parent / "CHANGELOG.md"
+
+    if not changelog_file.exists():
+        changelog_file.write_text("# Changelog\n\n")
+
+    content = changelog_file.read_text()
+
+    # エントリ作成
+    timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    entry = f"\n## [{timestamp}] Prompt Update\n"
+    entry += f"- **Type**: {file_type}.md\n"
+    entry += f"- **Category**: {category}\n"
+    entry += f"- **Rule**: {rule}\n"
+
+    # Unreleased セクションに追加、なければ先頭に追加
+    if "## Unreleased" in content:
+        parts = content.split("## Unreleased")
+        content = parts[0] + "## Unreleased\n" + entry + "\n" + parts[1]
+    else:
+        content = content.replace("# Changelog\n\n", f"# Changelog\n\n## Unreleased\n{entry}\n")
+
+    changelog_file.write_text(content)
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="RCA-Kaizen Loop: プロンプト/ルール更新",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""
+Examples:
+    bin/update-prompts --rule "曖昧要求は仕様質問を先行"
+    bin/update-prompts --rule "破壊的操作前に確認必須" --file policies --category Safety
+    bin/update-prompts --rule "エラー時は根本原因分析を実施" --category ErrorHandling
+        """
+    )
+
+    parser.add_argument("--rule", required=True, help="追加するルール")
+    parser.add_argument(
+        "--file",
+        choices=["system", "policies"],
+        default="system",
+        help="更新対象ファイル"
+    )
+    parser.add_argument("--category", default="General", help="ルールのカテゴリ")
+
+    args = parser.parse_args()
+
+    try:
+        filepath = update_prompt_file(args.rule, args.file, args.category)
+        print(f"✅ プロンプト更新完了: {filepath}")
+        print(f"\n📝 追加されたルール:")
+        print(f"   カテゴリ: {args.category}")
+        print(f"   内容: {args.rule}")
+        print(f"\n🔄 次のステップ:")
+        print(f"   1. {filepath} を確認")
+        print(f"   2. CHANGELOG.md を確認")
+        print(f"   3. 必要に応じてテストで検証")
+
+    except Exception as e:
+        print(f"❌ エラー: {e}", file=sys.stderr)
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

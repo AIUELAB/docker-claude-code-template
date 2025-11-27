@@ -1,0 +1,73 @@
+{
+  "description": "Swift/iOS開発用グローバルMCP設定（~/Library/Application Support/Claude/claude_desktop_config.jsonに追加）",
+  "mcpServers": {
+    "xcodebuild": {
+      "command": "npx",
+      "args": ["-y", "xcodebuildmcp@latest"],
+      "env": {
+        "XCODEBUILDMCP_DYNAMIC_TOOLS": "true",
+        "INCREMENTAL_BUILDS_ENABLED": "true",
+        "XCODEBUILDMCP_SENTRY_DISABLED": "true"
+      }
+    },
+    "simctl": {
+      "command": "npx",
+      "args": ["-y", "simctl-mcp"],
+      "env": {}
+    },
+    "swift-sdk": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/swift-sdk"],
+      "env": {}
+    },
+    "appstore-connect": {
+      "command": "npx",
+      "args": ["-y", "appstore-connect-mcp"],
+      "env": {
+        "APP_STORE_CONNECT_API_KEY_ID": "${APP_STORE_CONNECT_API_KEY_ID}",
+        "APP_STORE_CONNECT_API_ISSUER_ID": "${APP_STORE_CONNECT_API_ISSUER_ID}",
+        "APP_STORE_CONNECT_API_KEY_PATH": "${APP_STORE_CONNECT_API_KEY_PATH}"
+      },
+      "disabled": true
+    },
+    "cocoapods": {
+      "command": "npx",
+      "args": ["-y", "cocoapods-mcp"],
+      "env": {},
+      "disabled": true
+    },
+    "swiftpm": {
+      "command": "npx",
+      "args": ["-y", "swiftpm-mcp"],
+      "env": {},
+      "disabled": true
+    },
+    "testflight": {
+      "command": "npx",
+      "args": ["-y", "testflight-mcp"],
+      "env": {
+        "TESTFLIGHT_API_KEY": "${TESTFLIGHT_API_KEY}"
+      },
+      "disabled": true
+    },
+    "swiftlint": {
+      "command": "swiftlint",
+      "args": ["--reporter", "json"],
+      "env": {
+        "SWIFTLINT_CONFIG": "${HOME}/.swiftlint.yml"
+      }
+    },
+    "swiftformat": {
+      "command": "swiftformat",
+      "args": ["--reporter", "json"],
+      "env": {
+        "SWIFTFORMAT_CONFIG": "${HOME}/.swiftformat"
+      }
+    },
+    "periphery": {
+      "command": "periphery",
+      "args": ["scan", "--format", "json"],
+      "env": {}
+    }
+  }
+}

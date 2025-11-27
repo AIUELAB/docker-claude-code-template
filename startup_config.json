@@ -1,0 +1,132 @@
+{
+  "startup_settings": {
+    "auto_sync_on_startup": false,
+    "auto_open_browser": false,
+    "auto_apply_rules": true,
+    "show_startup_banner": true,
+    "play_audio_notification": true,
+    "verbose_logging": true,
+    "auto_enable_fast_mode": true,
+    "auto_enable_approval_mode": true
+  },
+  "fast_mode_settings": {
+    "enabled": true,
+    "auto_start_on_launch": true,
+    "skip_all_permissions": true,
+    "enable_parallel_processing": true,
+    "auto_accept_mode": "🟢 AUTO-ACCEPT",
+    "approval_sound_enabled": true,
+    "approval_sound_path": "/System/Library/Sounds/Glass.aiff",
+    "fast_mode_script": "scripts/claude-fast-mode.sh",
+    "enable_script": "scripts/enable-auto-approval.sh"
+  },
+  "browser_settings": {
+    "default_browser": "default",
+    "open_in_new_tab": true,
+    "auto_refresh_interval": 30,
+    "focus_browser_window": true,
+    "browser_wait_time": 3
+  },
+  "startup_messages": {
+    "banner_title": "🚀 Claude Code 統合MCP管理システム",
+    "banner_subtitle": "セッション記録・AI協調分析・品質監視システム",
+    "success_message": "✅ システム起動完了",
+    "error_message": "❌ 起動エラーが発生しました。ログを確認してください",
+    "welcome_message": "統合MCPシステム起動中..."
+  },
+  "performance_settings": {
+    "max_parallel_workers": 10,
+    "batch_processing_size": 1000,
+    "memory_limit_mb": 512,
+    "timeout_seconds": 300,
+    "retry_attempts": 3,
+    "retry_delay_seconds": 5
+  },
+  "notification_settings": {
+    "enable_notifications": true,
+    "notification_types": {
+      "sync_start": true,
+      "sync_complete": true,
+      "sync_error": true,
+      "browser_open": false,
+      "rules_applied": true
+    },
+    "audio_notifications": {
+      "enabled": true,
+      "sync_complete_sound": "/System/Library/Sounds/Glass.aiff",
+      "error_sound": "/System/Library/Sounds/Sosumi.aiff"
+    }
+  },
+  "logging_config": {
+    "log_level": "INFO",
+    "log_to_file": true,
+    "log_file": "startup_sync.log",
+    "max_log_size_mb": 10,
+    "log_retention_days": 7,
+    "console_colors": true
+  },
+  "advanced_features": {
+    "enable_real_time_monitoring": true,
+    "monitor_file_changes": true,
+    "auto_commit_to_git": false,
+    "create_daily_snapshots": true,
+    "enable_data_validation": false,
+    "smart_conflict_resolution": true
+  },
+  "serena_settings": {
+    "auto_start_serena": true,
+    "serena_port": 8000,
+    "enable_dashboard": true,
+    "dashboard_url": "http://127.0.0.1:24282/dashboard/index.html",
+    "api_url": "http://localhost:8000",
+    "project_path": "/Users/admin/Documents/AIUELAB/004-aiuelab-project-grow-up",
+    "transport": "sse",
+    "log_level": "INFO",
+    "auto_restart_on_failure": true,
+    "health_check_interval": 60,
+    "startup_delay_seconds": 3
+  },
+  "codex_settings": {
+    "auto_start_codex": true,
+    "codex_port": 8400,
+    "enable_ai_collaboration": true,
+    "collaboration_mode": "auto",
+    "api_url": "http://localhost:8400",
+    "project_path": "/Users/admin/Documents/AIUELAB/004-aiuelab-project-grow-up",
+    "log_level": "INFO",
+    "auto_restart_on_failure": true,
+    "health_check_interval": 60,
+    "startup_delay_seconds": 5,
+    "max_workers": 4,
+    "cache_enabled": true,
+    "cache_dir": ".collaboration_cache",
+    "enable_double_check": true,
+    "confidence_threshold": 0.85,
+    "collaboration_features": {
+      "code_review": true,
+      "quality_assurance": true,
+      "fact_checking": true,
+      "consensus_building": true
+    }
+  },
+  "emergency_settings": {
+    "safe_mode": false,
+    "skip_rules_on_error": true,
+    "fallback_to_manual_sync": true,
+    "emergency_backup_location": "./emergency_backups/",
+    "max_emergency_retries": 5
+  },
+  "integration_hooks": {
+    "pre_sync_commands": [],
+    "post_sync_commands": [],
+    "on_error_commands": [],
+    "webhook_urls": []
+  },
+  "meta": {
+    "config_version": "1.0.0",
+    "created_date": "2025-10-05",
+    "last_modified": "2025-10-05T07:57:00Z",
+    "author": "Unified MCP Management System",
+    "description": "Claude Code統合MCP管理システム設定"
+  }
+}

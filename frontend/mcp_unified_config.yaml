@@ -1,0 +1,54 @@
+project_name: frontend
+project_root: /Users/admin/Documents/AIUELAB/004-aiuelab-project-grow-up/frontend
+global_env: {}
+mcp_servers:
+  consultation_api:
+    name: consultation_api
+    type: api_server
+    enabled: true
+    port: 8001
+    command:
+    - python3
+    - src/consultation_api_server.py
+    env: null
+    auto_start: true
+    depends_on: null
+    health_check: null
+  consultation_monitor:
+    name: consultation_monitor
+    type: consultation
+    enabled: true
+    port: null
+    command:
+    - python3
+    - src/consultation_monitor.py
+    env: null
+    auto_start: true
+    depends_on:
+    - consultation_api
+    health_check: null
+  auto_consultation:
+    name: auto_consultation
+    type: consultation
+    enabled: true
+    port: null
+    command:
+    - python3
+    - src/claude_code_auto_consultation.py
+    env: null
+    auto_start: true
+    depends_on:
+    - consultation_api
+    health_check: null
+  consultation_dashboard:
+    name: consultation_dashboard
+    type: dashboard
+    enabled: false
+    port: 8200
+    command:
+    - python3
+    - src/consultation_dashboard.py
+    env: null
+    auto_start: false
+    depends_on: null
+    health_check: null

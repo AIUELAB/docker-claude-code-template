@@ -1,0 +1,268 @@
+#!/usr/bin/env python3
+"""
+RCA-Kaizen Loop: 回帰テスト作成ツール
+
+Usage:
+    bin/new-regression "<issue-id>" [--symptom "<description>"] [--type pytest|unittest]
+"""
+
+import argparse
+import sys
+from pathlib import Path
+import re
+
+
+def slugify(text: str) -> str:
+    """テキストをスラッグ化"""
+    text = text.lower()
+    text = re.sub(r'[^\w\s-]', '', text)
+    text = re.sub(r'[-\s]+', '-', text)
+    return text.strip('-')
+
+
+def create_pytest_template(issue_id: str, symptom: str) -> str:
+    """Pytest用テンプレート生成"""
+    return f'''"""
+回帰テスト: {issue_id} - {symptom}
+
+このテストは以下の不具合の再発を防ぐために作成されました:
+- Issue ID: {issue_id}
+- 症状: {symptom}
+- 作成日: {{datetime.now().strftime("%Y-%m-%d")}}
+
+テスト戦略:
+1. 不具合が発生した条件を再現
+2. 修正前は FAIL（赤）、修正後は PASS（緑）を確認
+3. CI/CDパイプラインに常時組み込み
+"""
+
+import pytest
+
+
+class Test{issue_id.replace("-", "_").title()}Regression:
+    """回帰テスト: {symptom}"""
+
+    def test_reproduction_fails_before_fix(self):
+        """
+        修正前の動作を再現（このテストは最初は赤になるべき）
+
+        期待動作:
+        - TODO: 期待される正しい動作を記述
+
+        実際の動作（バグ時）:
+        - TODO: バグ時の誤った動作を記述
+        """
+        # Arrange: テスト条件のセットアップ
+        # TODO: 不具合が発生する条件を設定
+
+        # Act: 問題の操作を実行
+        # TODO: 不具合を引き起こす操作を実行
+
+        # Assert: 正しい結果を検証
+        # TODO: 期待される結果を検証
+        pytest.skip("TODO: 不具合再現ロジックを実装")
+
+    def test_boundary_conditions(self):
+        """
+        境界条件のテスト
+
+        以下の境界値で正しく動作することを確認:
+        - TODO: 境界条件1
+        - TODO: 境界条件2
+        """
+        pytest.skip("TODO: 境界条件テストを実装")
+
+    def test_edge_cases(self):
+        """
+        エッジケースのテスト
+
+        以下の異常系で適切にハンドリングされることを確認:
+        - TODO: エッジケース1
+        - TODO: エッジケース2
+        """
+        pytest.skip("TODO: エッジケーステストを実装")
+
+    def test_negative_cases(self):
+        """
+        負例テスト（不正入力への対応）
+
+        以下の不正入力で適切にエラーハンドリングされることを確認:
+        - TODO: 不正入力1
+        - TODO: 不正入力2
+        """
+        pytest.skip("TODO: 負例テストを実装")
+
+    @pytest.mark.parametrize("input_data,expected", [
+        # TODO: パラメータ化テストケースを追加
+        # ("input1", "expected1"),
+        # ("input2", "expected2"),
+    ])
+    def test_parametrized_cases(self, input_data, expected):
+        """
+        パラメータ化テスト
+
+        複数の入力パターンで動作を検証
+        """
+        pytest.skip("TODO: パラメータ化テストケースを追加")
+
+
+# テスト実行方法:
+# pytest tests/regressions/{issue_id}_{slugify(symptom)}_test.py -v
+# pytest tests/regressions/{issue_id}_{slugify(symptom)}_test.py -v --tb=short
+# pytest tests/regressions/ -k "{issue_id}" -v
+'''
+
+
+def create_unittest_template(issue_id: str, symptom: str) -> str:
+    """Unittest用テンプレート生成"""
+    return f'''"""
+回帰テスト: {issue_id} - {symptom}
+
+このテストは以下の不具合の再発を防ぐために作成されました:
+- Issue ID: {issue_id}
+- 症状: {symptom}
+- 作成日: {{datetime.now().strftime("%Y-%m-%d")}}
+"""
+
+import unittest
+
+
+class Test{issue_id.replace("-", "_").title()}Regression(unittest.TestCase):
+    """回帰テスト: {symptom}"""
+
+    def setUp(self):
+        """各テスト前のセットアップ"""
+        # TODO: テスト前の共通セットアップ
+        pass
+
+    def tearDown(self):
+        """各テスト後のクリーンアップ"""
+        # TODO: テスト後のクリーンアップ
+        pass
+
+    def test_reproduction_fails_before_fix(self):
+        """
+        修正前の動作を再現（このテストは最初は赤になるべき）
+        """
+        # TODO: 不具合再現ロジックを実装
+        self.skipTest("TODO: 不具合再現ロジックを実装")
+
+    def test_boundary_conditions(self):
+        """境界条件のテスト"""
+        # TODO: 境界条件テストを実装
+        self.skipTest("TODO: 境界条件テストを実装")
+
+    def test_edge_cases(self):
+        """エッジケースのテスト"""
+        # TODO: エッジケーステストを実装
+        self.skipTest("TODO: エッジケーステストを実装")
+
+    def test_negative_cases(self):
+        """負例テスト"""
+        # TODO: 負例テストを実装
+        self.skipTest("TODO: 負例テストを実装")
+
+
+if __name__ == "__main__":
+    unittest.main()
+'''
+
+
+def create_regression_test(issue_id: str, symptom: str = "unknown", test_type: str = "pytest") -> Path:
+    """回帰テストファイルを作成"""
+
+    # ファイル名生成
+    slug = slugify(symptom)
+    filename = f"{issue_id}_{slug}_test.py"
+
+    # パス生成
+    regression_dir = Path(__file__).parent.parent / "tests" / "regressions"
+    regression_dir.mkdir(parents=True, exist_ok=True)
+    filepath = regression_dir / filename
+
+    # テンプレート選択
+    if test_type == "pytest":
+        content = create_pytest_template(issue_id, symptom)
+    else:
+        content = create_unittest_template(issue_id, symptom)
+
+    # ファイル書き込み
+    filepath.write_text(content)
+
+    # __init__.py作成
+    init_file = regression_dir / "__init__.py"
+    if not init_file.exists():
+        init_file.write_text('"""回帰テストパッケージ"""\n')
+
+    # README作成/更新
+    update_regression_readme(issue_id, symptom, filepath)
+
+    return filepath
+
+
+def update_regression_readme(issue_id: str, symptom: str, filepath: Path) -> None:
+    """回帰テストREADME更新"""
+    readme_file = filepath.parent / "README.md"
+
+    if not readme_file.exists():
+        readme_file.write_text("""# 回帰テスト（Regression Tests）
+
+このディレクトリには、過去の不具合の再発を防ぐための回帰テストが含まれています。
+
+## テスト一覧
+
+""")
+
+    readme_content = readme_file.read_text()
+
+    # 新規エントリ追加
+    from datetime import datetime
+    entry = f"\n### {issue_id}: {symptom}\n"
+    entry += f"- **作成日**: {datetime.now().strftime('%Y-%m-%d')}\n"
+    entry += f"- **ファイル**: `{filepath.name}`\n"
+    entry += f"- **実行**: `pytest {filepath.relative_to(filepath.parent.parent.parent)} -v`\n\n"
+
+    readme_content += entry
+    readme_file.write_text(readme_content)
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="RCA-Kaizen Loop: 回帰テスト作成",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""
+Examples:
+    bin/new-regression "RCA-001" --symptom "authentication-error"
+    bin/new-regression "RCA-002" --symptom "data-inconsistency" --type unittest
+    bin/new-regression "BUG-123" --symptom "timeout-on-large-file"
+        """
+    )
+
+    parser.add_argument("issue_id", help="Issue ID（例: RCA-001, BUG-123）")
+    parser.add_argument("--symptom", default="unknown", help="不具合の症状（簡潔な説明）")
+    parser.add_argument(
+        "--type",
+        choices=["pytest", "unittest"],
+        default="pytest",
+        help="テストフレームワーク"
+    )
+
+    args = parser.parse_args()
+
+    try:
+        filepath = create_regression_test(args.issue_id, args.symptom, args.type)
+        print(f"✅ 回帰テスト作成完了: {filepath}")
+        print(f"\n📝 次のステップ:")
+        print(f"   1. テストファイルを編集: {filepath}")
+        print(f"   2. 不具合再現ロジックを実装（最初は赤になるべき）")
+        print(f"   3. 修正を実装")
+        print(f"   4. テストが緑になることを確認: pytest {filepath} -v")
+        print(f"   5. CI/CDに組み込み")
+
+    except Exception as e:
+        print(f"❌ エラー: {e}", file=sys.stderr)
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

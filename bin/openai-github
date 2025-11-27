@@ -1,0 +1,200 @@
+#!/usr/bin/env python3
+"""
+OpenAI Cost Tracking GitHub Integration CLI
+
+GitHub Issues/PRコメント管理ツール
+"""
+
+import sys
+import os
+from pathlib import Path
+import argparse
+
+# プロジェクトルートをパスに追加
+project_root = Path(__file__).parent.parent
+sys.path.insert(0, str(project_root))
+
+from src.openai_github_integration import (
+    get_github_integration,
+    CostBudgetIssueManager,
+    PRCostReporter
+)
+from src.openai_cost_tracker import get_cost_tracker
+
+
+def cmd_create_budget_issue(args):
+    """予算超過Issue作成"""
+    github = get_github_integration()
+    tracker = get_cost_tracker()
+    manager = CostBudgetIssueManager(github, tracker)
+
+    print(f"📋 予算超過Issue作成中...")
+
+    issue = manager.create_budget_exceeded_issue(
+        project_id=args.project_id,
+        current_cost=args.current_cost,
+        budget_limit=args.budget_limit,
+        percentage=(args.current_cost / args.budget_limit * 100)
+    )
+
+    print(f"✅ Issue作成完了!")
+    print(f"Issue URL: {issue['html_url']}")
+    print(f"Issue番号: #{issue['number']}")
+
+
+def cmd_create_anomaly_issue(args):
+    """コスト異常Issue作成"""
+    github = get_github_integration()
+    tracker = get_cost_tracker()
+    manager = CostBudgetIssueManager(github, tracker)
+
+    print(f"⚠️  コスト異常Issue作成中...")
+
+    issue = manager.create_cost_anomaly_issue(
+        project_id=args.project_id,
+        anomaly_description=args.description,
+        detected_cost=args.detected_cost,
+        expected_cost=args.expected_cost
+    )
+
+    print(f"✅ Issue作成完了!")
+    print(f"Issue URL: {issue['html_url']}")
+    print(f"Issue番号: #{issue['number']}")
+
+
+def cmd_post_pr_report(args):
+    """PRコストレポート投稿"""
+    github = get_github_integration()
+    tracker = get_cost_tracker()
+    reporter = PRCostReporter(github, tracker)
+
+    print(f"💬 PR #{args.pr_number} にコストレポート投稿中...")
+
+    comment = reporter.post_cost_report(
+        pr_number=args.pr_number,
+        project_id=args.project_id,
+        start_date=args.start_date,
+        end_date=args.end_date
+    )
+
+    print(f"✅ コメント投稿完了!")
+    print(f"Comment URL: {comment['html_url']}")
+
+
+def cmd_list_projects(args):
+    """プロジェクト一覧表示"""
+    tracker = get_cost_tracker()
+    projects = tracker.list_projects()
+
+    if not projects:
+        print("📭 プロジェクトが見つかりません")
+        return
+
+    print(f"📊 プロジェクト一覧 ({len(projects)}件)")
+    print("=" * 80)
+
+    for project in projects:
+        print(f"\nProject: {project['project_id']}")
+        print(f"  Total Requests: {project['total_requests']:,}")
+        print(f"  Total Cost: ${project['total_cost_usd']:.2f} (¥{project['total_cost_jpy']:.0f})")
+        print(f"  First Request: {project['first_request']}")
+        print(f"  Last Request: {project['last_request']}")
+
+
+def cmd_test_connection(args):
+    """GitHub接続テスト"""
+    try:
+        github = get_github_integration()
+        print("🔍 GitHub接続テスト中...")
+        print(f"Repository: {github.config.owner}/{github.config.repo}")
+        print(f"API Base URL: {github.config.base_url}")
+
+        # ユーザー情報取得でテスト
+        url = f"{github.config.base_url}/user"
+        response = requests.get(url, headers=github.headers)
+        response.raise_for_status()
+
+        user = response.json()
+        print(f"\n✅ 接続成功!")
+        print(f"認証ユーザー: {user.get('login')}")
+        print(f"名前: {user.get('name', 'N/A')}")
+
+    except Exception as e:
+        print(f"❌ 接続失敗: {e}")
+        sys.exit(1)
+
+
+def main():
+    """メイン処理"""
+    parser = argparse.ArgumentParser(
+        description="OpenAI Cost Tracking GitHub Integration"
+    )
+
+    subparsers = parser.add_subparsers(dest="command", help="コマンド")
+
+    # create-budget-issue コマンド
+    parser_budget = subparsers.add_parser(
+        "create-budget-issue",
+        help="予算超過Issue作成"
+    )
+    parser_budget.add_argument("project_id", help="プロジェクトID")
+    parser_budget.add_argument("current_cost", type=float, help="現在のコスト (USD)")
+    parser_budget.add_argument("budget_limit", type=float, help="予算上限 (USD)")
+
+    # create-anomaly-issue コマンド
+    parser_anomaly = subparsers.add_parser(
+        "create-anomaly-issue",
+        help="コスト異常Issue作成"
+    )
+    parser_anomaly.add_argument("project_id", help="プロジェクトID")
+    parser_anomaly.add_argument("detected_cost", type=float, help="検出コスト (USD)")
+    parser_anomaly.add_argument("expected_cost", type=float, help="期待コスト (USD)")
+    parser_anomaly.add_argument("--description", required=True, help="異常の説明")
+
+    # post-pr-report コマンド
+    parser_pr = subparsers.add_parser(
+        "post-pr-report",
+        help="PRコストレポート投稿"
+    )
+    parser_pr.add_argument("pr_number", type=int, help="PR番号")
+    parser_pr.add_argument("project_id", help="プロジェクトID")
+    parser_pr.add_argument("--start-date", help="開始日 (YYYY-MM-DD)")
+    parser_pr.add_argument("--end-date", help="終了日 (YYYY-MM-DD)")
+
+    # list-projects コマンド
+    parser_list = subparsers.add_parser(
+        "list-projects",
+        help="プロジェクト一覧表示"
+    )
+
+    # test コマンド
+    parser_test = subparsers.add_parser(
+        "test",
+        help="GitHub接続テスト"
+    )
+
+    args = parser.parse_args()
+
+    if not args.command:
+        parser.print_help()
+        return 1
+
+    # コマンド実行
+    commands = {
+        "create-budget-issue": cmd_create_budget_issue,
+        "create-anomaly-issue": cmd_create_anomaly_issue,
+        "post-pr-report": cmd_post_pr_report,
+        "list-projects": cmd_list_projects,
+        "test": cmd_test_connection
+    }
+
+    # requestsモジュールをインポート（testコマンド用）
+    if args.command == "test":
+        import requests
+
+    commands[args.command](args)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

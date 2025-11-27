@@ -1,0 +1,584 @@
+{
+  "config": {
+    "configFile": "/Users/admin/Documents/AIUELAB/004-aiuelab-project-grow-up/frontend/playwright.config.ts",
+    "rootDir": "/Users/admin/Documents/AIUELAB/004-aiuelab-project-grow-up/frontend/tests/ui",
+    "forbidOnly": false,
+    "fullyParallel": true,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 2
+    },
+    "preserveOutput": "always",
+    "reporter": [
+      [
+        "html",
+        {
+          "outputFolder": "playwright-report",
+          "open": "never"
+        }
+      ],
+      [
+        "json",
+        {
+          "outputFile": "test-results.json"
+        }
+      ],
+      [
+        "junit",
+        {
+          "outputFile": "test-results.xml"
+        }
+      ],
+      [
+        "github",
+        null
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "quiet": false,
+    "projects": [
+      {
+        "outputDir": "/Users/admin/Documents/AIUELAB/004-aiuelab-project-grow-up/frontend/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 2
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "/Users/admin/Documents/AIUELAB/004-aiuelab-project-grow-up/frontend/tests/ui",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "/Users/admin/Documents/AIUELAB/004-aiuelab-project-grow-up/frontend/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 2
+        },
+        "id": "firefox",
+        "name": "firefox",
+        "testDir": "/Users/admin/Documents/AIUELAB/004-aiuelab-project-grow-up/frontend/tests/ui",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "shard": null,
+    "updateSnapshots": "changed",
+    "updateSourceMethod": "patch",
+    "version": "1.56.1",
+    "workers": 2,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "visual-regression.spec.ts",
+      "file": "visual-regression.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Visual Regression Tests",
+          "file": "visual-regression.spec.ts",
+          "line": 10,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Updates Dashboard - デスクトップ表示",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1670,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2025-11-09T10:35:36.376Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "78e23c5201ba1ea12e76-d73079740e9554b50389",
+              "file": "visual-regression.spec.ts",
+              "line": 25,
+              "column": 3
+            },
+            {
+              "title": "Contributions Dashboard - デスクトップ表示",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 1673,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2025-11-09T10:35:36.376Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "78e23c5201ba1ea12e76-bb8ccdadd93660352025",
+              "file": "visual-regression.spec.ts",
+              "line": 36,
+              "column": 3
+            },
+            {
+              "title": "Dashboard - デスクトップ表示",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1327,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2025-11-09T10:35:38.363Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "78e23c5201ba1ea12e76-8a77cb7f4272c87a0ee6",
+              "file": "visual-regression.spec.ts",
+              "line": 46,
+              "column": 3
+            },
+            {
+              "title": "Updates Stats Widget - コンポーネント表示",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "timedOut",
+                      "duration": 33262,
+                      "error": {
+                        "message": "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m",
+                        "stack": "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "message": "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m"
+                        },
+                        {
+                          "location": {
+                            "file": "/Users/admin/Documents/AIUELAB/004-aiuelab-project-grow-up/frontend/tests/ui/visual-regression.spec.ts",
+                            "column": 16,
+                            "line": 58
+                          },
+                          "message": "Error: page.waitForSelector: Test timeout of 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-testid=\"update-stats-widget\"]') to be visible\u001b[22m\n\n\n  56 |   test('Updates Stats Widget - コンポーネント表示', async ({ page }) => {\n  57 |     await page.goto('/updates');\n> 58 |     await page.waitForSelector('[data-testid=\"update-stats-widget\"]');\n     |                ^\n  59 |\n  60 |     const widget = page.locator('[data-testid=\"update-stats-widget\"]');\n  61 |     await expect(widget).toHaveScreenshot('update-stats-widget.png', {\n    at /Users/admin/Documents/AIUELAB/004-aiuelab-project-grow-up/frontend/tests/ui/visual-regression.spec.ts:58:16"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2025-11-09T10:35:38.371Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/Users/admin/Documents/AIUELAB/004-aiuelab-project-grow-up/frontend/test-results/visual-regression-Visual-R-13c8d-es-Stats-Widget---コンポーネント表示-chromium/test-failed-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "/Users/admin/Documents/AIUELAB/004-aiuelab-project-grow-up/frontend/test-results/visual-regression-Visual-R-13c8d-es-Stats-Widget---コンポーネント表示-chromium/video.webm"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "78e23c5201ba1ea12e76-5a640afb2d940ca2b84d",
+              "file": "visual-regression.spec.ts",
+              "line": 56,
+              "column": 3
+            },
+            {
+              "title": "Contribution Stats Widget - コンポーネント表示",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "timedOut",
+                      "duration": 33256,
+                      "error": {
+                        "message": "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m",
+                        "stack": "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "message": "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m"
+                        },
+                        {
+                          "location": {
+                            "file": "/Users/admin/Documents/AIUELAB/004-aiuelab-project-grow-up/frontend/tests/ui/visual-regression.spec.ts",
+                            "column": 16,
+                            "line": 68
+                          },
+                          "message": "Error: page.waitForSelector: Test timeout of 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-testid=\"contribution-stats-widget\"]') to be visible\u001b[22m\n\n\n  66 |   test('Contribution Stats Widget - コンポーネント表示', async ({ page }) => {\n  67 |     await page.goto('/contributions');\n> 68 |     await page.waitForSelector('[data-testid=\"contribution-stats-widget\"]');\n     |                ^\n  69 |\n  70 |     const widget = page.locator('[data-testid=\"contribution-stats-widget\"]');\n  71 |     await expect(widget).toHaveScreenshot('contribution-stats-widget.png', {\n    at /Users/admin/Documents/AIUELAB/004-aiuelab-project-grow-up/frontend/tests/ui/visual-regression.spec.ts:68:16"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2025-11-09T10:35:39.704Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/Users/admin/Documents/AIUELAB/004-aiuelab-project-grow-up/frontend/test-results/visual-regression-Visual-R-9a6c9-on-Stats-Widget---コンポーネント表示-chromium/test-failed-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "/Users/admin/Documents/AIUELAB/004-aiuelab-project-grow-up/frontend/test-results/visual-regression-Visual-R-9a6c9-on-Stats-Widget---コンポーネント表示-chromium/video.webm"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "78e23c5201ba1ea12e76-0006ad5fd38ac827d892",
+              "file": "visual-regression.spec.ts",
+              "line": 66,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Visual Regression Tests - Mobile",
+          "file": "visual-regression.spec.ts",
+          "line": 77,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Updates Dashboard - モバイル表示",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 1637,
+                      "errors": [],
+                      "stdout": [
+                        {
+                          "text": "/Users/admin/Documents/AIUELAB/004-aiuelab-project-grow-up/frontend/tests/ui/visual-regression.spec.ts-snapshots/updates-dashboard-mobile-chromium-darwin.png is re-generated, writing actual.\n"
+                        }
+                      ],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2025-11-09T10:36:12.547Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "78e23c5201ba1ea12e76-9fda00c29b99391819cc",
+              "file": "visual-regression.spec.ts",
+              "line": 81,
+              "column": 3
+            },
+            {
+              "title": "Contributions Dashboard - モバイル表示",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1611,
+                      "errors": [],
+                      "stdout": [
+                        {
+                          "text": "/Users/admin/Documents/AIUELAB/004-aiuelab-project-grow-up/frontend/tests/ui/visual-regression.spec.ts-snapshots/contributions-dashboard-mobile-chromium-darwin.png is re-generated, writing actual.\n"
+                        }
+                      ],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2025-11-09T10:36:13.916Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "78e23c5201ba1ea12e76-cbfafdb38a4b3e8852e3",
+              "file": "visual-regression.spec.ts",
+              "line": 91,
+              "column": 3
+            },
+            {
+              "title": "Dashboard - モバイル表示",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 1749,
+                      "errors": [],
+                      "stdout": [
+                        {
+                          "text": "/Users/admin/Documents/AIUELAB/004-aiuelab-project-grow-up/frontend/tests/ui/visual-regression.spec.ts-snapshots/main-dashboard-mobile-chromium-darwin.png is re-generated, writing actual.\n"
+                        }
+                      ],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2025-11-09T10:36:14.398Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "78e23c5201ba1ea12e76-48b723dd9b982df9a600",
+              "file": "visual-regression.spec.ts",
+              "line": 101,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Visual Regression Tests - Interactions",
+          "file": "visual-regression.spec.ts",
+          "line": 112,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Updates Dashboard - リスト表示モード",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3159,
+                      "errors": [],
+                      "stdout": [
+                        {
+                          "text": "/Users/admin/Documents/AIUELAB/004-aiuelab-project-grow-up/frontend/tests/ui/visual-regression.spec.ts-snapshots/updates-list-view-chromium-darwin.png is re-generated, writing actual.\n"
+                        }
+                      ],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2025-11-09T10:36:15.751Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "78e23c5201ba1ea12e76-15193ce06938964cb5c1",
+              "file": "visual-regression.spec.ts",
+              "line": 115,
+              "column": 3
+            },
+            {
+              "title": "Updates Dashboard - タイムライン表示モード",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 3427,
+                      "errors": [],
+                      "stdout": [
+                        {
+                          "text": "/Users/admin/Documents/AIUELAB/004-aiuelab-project-grow-up/frontend/tests/ui/visual-regression.spec.ts-snapshots/updates-timeline-view-chromium-darwin.png is re-generated, writing actual.\n"
+                        }
+                      ],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2025-11-09T10:36:16.166Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "78e23c5201ba1ea12e76-2271ced3382d1666e793",
+              "file": "visual-regression.spec.ts",
+              "line": 129,
+              "column": 3
+            },
+            {
+              "title": "フィルター適用後の表示",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3253,
+                      "errors": [],
+                      "stdout": [
+                        {
+                          "text": "/Users/admin/Documents/AIUELAB/004-aiuelab-project-grow-up/frontend/tests/ui/visual-regression.spec.ts-snapshots/updates-filtered-high-chromium-darwin.png is re-generated, writing actual.\n"
+                        }
+                      ],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2025-11-09T10:36:18.922Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "78e23c5201ba1ea12e76-737384554e97c389b231",
+              "file": "visual-regression.spec.ts",
+              "line": 143,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2025-11-09T10:35:35.478Z",
+    "duration": 46758.843,
+    "expected": 9,
+    "skipped": 0,
+    "unexpected": 2,
+    "flaky": 0
+  }
+}

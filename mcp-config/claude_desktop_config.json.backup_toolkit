@@ -1,0 +1,454 @@
+{
+  "mcpServers": {
+    "serena": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "git+https://github.com/oraios/serena",
+        "serena-mcp-server",
+        "--project",
+        "/Users/admin/Documents/AIUELAB/000-claude-code-template-mcp"
+      ],
+      "env": {}
+    },
+    "augments": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--directory",
+        "/Users/admin/Documents/AIUELAB/000-claude-code-template-mcp/mcp-servers/augments-mcp-server",
+        "augments-mcp-server"
+      ],
+      "env": {
+        "AUGMENTS_CACHE_DIR": "/Users/admin/.cache/augments-mcp-server",
+        "AUGMENTS_CACHE_TTL": "3600",
+        "LOG_LEVEL": "INFO"
+      }
+    },
+    "sequential-thinking": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-sequential-thinking"],
+      "env": {}
+    },
+    "in-memoria": {
+      "command": "npx",
+      "args": ["-y", "in-memoria", "server"],
+      "env": {}
+    },
+    "claude-debugs-for-you": {
+      "command": "node",
+      "args": [
+        "/Users/admin/Documents/AIUELAB/000-claude-code-template-mcp/mcp-servers/claude-debugs-for-you/mcp/dist/stdio.js"
+      ],
+      "env": {}
+    },
+    "docker-mcp": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--directory",
+        "/Users/admin/Documents/AIUELAB/000-claude-code-template-mcp/mcp-servers/docker-mcp",
+        "docker-mcp"
+      ],
+      "env": {}
+    },
+    "serena-local": {
+      "command": "/path/to/uv",
+      "args": [
+        "run",
+        "--directory",
+        "/path/to/serena",
+        "serena-mcp-server",
+        "--project",
+        "/Users/admin/Documents/Cursor/claude-code-template-mcp"
+      ],
+      "env": {},
+      "disabled": true
+    },
+    "serena-docker": {
+      "command": "docker",
+      "args": [
+        "run",
+        "--rm",
+        "-i",
+        "--network",
+        "host",
+        "-v",
+        "/Users/admin/Documents/Cursor/AnalyTube/claude-code-template-mcp:/workspaces/projects",
+        "ghcr.io/oraios/serena:latest",
+        "serena-mcp-server",
+        "--transport",
+        "stdio",
+        "--project",
+        "/workspaces/projects"
+      ],
+      "env": {},
+      "disabled": true
+    },
+    "filesystem": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "/Users/admin/Documents"
+      ],
+      "env": {}
+    },
+    "github": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_TOKEN}"
+      }
+    },
+    "fetch": {
+      "command": "uvx",
+      "args": ["mcp-server-fetch"],
+      "env": {}
+    },
+    "context7": {
+      "command": "npx",
+      "args": ["-y", "@context7/mcp-server"],
+      "env": {}
+    },
+    "brave-search": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-brave-search"],
+      "env": {
+        "BRAVE_API_KEY": "${BRAVE_API_KEY}"
+      }
+    },
+    "playwright": {
+      "command": "npx",
+      "args": ["@playwright/mcp@latest"],
+      "env": {}
+    },
+    "ide": {
+      "command": "npx",
+      "args": ["-y", "@win32user/mcp-ide"],
+      "env": {}
+    },
+    "firecrawl": {
+      "command": "uvx",
+      "args": ["firecrawl-mcp-server"],
+      "env": {
+        "FIRECRAWL_API_KEY": "${FIRECRAWL_API_KEY}"
+      }
+    },
+    "news-api": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--directory",
+        "/Users/admin/Documents/AIUELAB/000-claude-code-template-mcp/mcp-servers/news-api-mcp",
+        "news-api-mcp"
+      ],
+      "env": {
+        "NEWS_API_KEY": "${NEWS_API_KEY}"
+      }
+    },
+    "sonarqube": {
+      "command": "node",
+      "args": [
+        "/Users/admin/Documents/AIUELAB/000-claude-code-template-mcp/mcp-servers/sonarqube-mcp-server/dist/index.js"
+      ],
+      "env": {
+        "SONARQUBE_TOKEN": "${SONARQUBE_TOKEN}",
+        "SONARQUBE_HOST_URL": "${SONARQUBE_HOST_URL}"
+      }
+    },
+    "google-search": {
+      "command": "node",
+      "args": [
+        "/Users/admin/Documents/AIUELAB/000-claude-code-template-mcp/mcp-servers/google-search-mcp/dist/index.js"
+      ],
+      "env": {
+        "GOOGLE_API_KEY": "${GOOGLE_CUSTOM_SEARCH_API_KEY}",
+        "GOOGLE_CSE_ID": "${GOOGLE_SEARCH_ENGINE_ID}"
+      }
+    },
+    "n8n": {
+      "command": "npx",
+      "args": [
+        "tsx",
+        "/Users/admin/Documents/AIUELAB/000-claude-code-template-mcp/mcp-servers/n8n-mcp/src/index.ts"
+      ],
+      "env": {
+        "N8N_API_KEY": "${N8N_API_KEY}",
+        "N8N_BASE_URL": "${N8N_BASE_URL}"
+      }
+    },
+    "discord": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--directory",
+        "/Users/admin/Documents/AIUELAB/000-claude-code-template-mcp/mcp-servers/discord-mcp",
+        "mcp-discord"
+      ],
+      "env": {
+        "DISCORD_BOT_TOKEN": "${DISCORD_BOT_TOKEN}"
+      }
+    },
+    "memory": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-memory"],
+      "env": {}
+    },
+    "puppeteer": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-puppeteer"],
+      "env": {}
+    },
+    "postgres": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-postgres",
+        "postgresql://localhost/dbname"
+      ],
+      "env": {}
+    },
+    "slack": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-slack"],
+      "env": {
+        "SLACK_BOT_TOKEN": "${SLACK_BOT_TOKEN}",
+        "SLACK_TEAM_ID": "${SLACK_TEAM_ID}"
+      }
+    },
+    "gitlab": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-gitlab"],
+      "env": {
+        "GITLAB_PERSONAL_ACCESS_TOKEN": "${GITLAB_TOKEN}",
+        "GITLAB_API_URL": "https://gitlab.com/api/v4"
+      }
+    },
+    "google-maps": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-google-maps"],
+      "env": {
+        "GOOGLE_MAPS_API_KEY": "${GOOGLE_MAPS_API_KEY}"
+      }
+    },
+    "aws": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-aws"],
+      "env": {
+        "AWS_ACCESS_KEY_ID": "${AWS_ACCESS_KEY_ID}",
+        "AWS_SECRET_ACCESS_KEY": "${AWS_SECRET_ACCESS_KEY}",
+        "AWS_REGION": "${AWS_REGION}"
+      }
+    },
+    "gcp": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-gcp"],
+      "env": {
+        "GOOGLE_APPLICATION_CREDENTIALS": "${GOOGLE_APPLICATION_CREDENTIALS}"
+      }
+    },
+    "azure": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-azure"],
+      "env": {
+        "AZURE_SUBSCRIPTION_ID": "${AZURE_SUBSCRIPTION_ID}",
+        "AZURE_CLIENT_ID": "${AZURE_CLIENT_ID}",
+        "AZURE_CLIENT_SECRET": "${AZURE_CLIENT_SECRET}",
+        "AZURE_TENANT_ID": "${AZURE_TENANT_ID}"
+      }
+    },
+    "docker": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-docker"],
+      "env": {}
+    },
+    "kubernetes": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-kubernetes"],
+      "env": {
+        "KUBECONFIG": "${HOME}/.kube/config"
+      }
+    },
+    "smithery-cli": {
+      "command": "npx",
+      "args": ["-y", "@smithery/cli-mcp"],
+      "env": {
+        "SMITHERY_API_KEY": "${SMITHERY_API_KEY}"
+      },
+      "disabled": false
+    },
+    "smithery-stdout": {
+      "command": "npx",
+      "args": ["-y", "@smithery/stdout-mcp-server"],
+      "env": {},
+      "disabled": false
+    },
+    "xcodebuild": {
+      "command": "npx",
+      "args": ["-y", "xcodebuildmcp@latest"],
+      "env": {
+        "XCODEBUILDMCP_DYNAMIC_TOOLS": "true",
+        "INCREMENTAL_BUILDS_ENABLED": "true",
+        "XCODEBUILDMCP_SENTRY_DISABLED": "true"
+      }
+    },
+    "swift-sdk": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/swift-sdk"],
+      "env": {}
+    },
+    "simctl": {
+      "command": "npx",
+      "args": ["-y", "simctlmcp@latest"],
+      "env": {}
+    },
+    "supabase": {
+      "command": "npx",
+      "args": ["-y", "@supabase/mcp"],
+      "env": {
+        "SUPABASE_URL": "${SUPABASE_URL}",
+        "SUPABASE_SERVICE_ROLE_KEY": "${SUPABASE_SERVICE_ROLE_KEY}"
+      }
+    },
+    "firebase": {
+      "command": "npx",
+      "args": ["-y", "firebase-mcp"],
+      "env": {
+        "FIREBASE_PROJECT": "${FIREBASE_PROJECT}",
+        "FIREBASE_SERVICE_ACCOUNT": "${FIREBASE_SERVICE_ACCOUNT}"
+      }
+    },
+    "sqlite": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-sqlite",
+        "sqlite:///tmp/test.db"
+      ],
+      "env": {}
+    },
+    "swift-package-index": {
+      "command": "npx",
+      "args": ["-y", "swift-package-index-mcp"],
+      "env": {
+        "SPI_API_KEY": "${SPI_API_KEY}"
+      },
+      "disabled": true
+    },
+    "tuist": {
+      "command": "tuist",
+      "args": ["generate"],
+      "config": {
+        "projectPath": "${PROJECT_PATH}"
+      },
+      "disabled": false
+    },
+    "periphery": {
+      "command": "periphery",
+      "args": ["scan", "--format", "json"],
+      "env": {},
+      "disabled": false
+    },
+    "sonar-swift": {
+      "command": "sonar-scanner",
+      "env": {
+        "SONAR_TOKEN": "${SONAR_TOKEN}",
+        "SONAR_HOST_URL": "${SONAR_HOST_URL}"
+      },
+      "disabled": true
+    },
+    "swift-metrics": {
+      "command": "npx",
+      "args": ["-y", "swift-metrics-mcp"],
+      "config": {
+        "thresholds": {
+          "buildTime": 300,
+          "testCoverage": 80,
+          "codeComplexity": 10
+        }
+      },
+      "disabled": false
+    },
+    "mobsf": {
+      "command": "docker",
+      "args": [
+        "run",
+        "-p",
+        "8000:8000",
+        "opensecurity/mobile-security-framework-mobsf"
+      ],
+      "env": {
+        "MOBSF_API_KEY": "${MOBSF_API_KEY}"
+      },
+      "disabled": true
+    },
+    "figma": {
+      "command": "npx",
+      "args": ["-y", "figma-mcp"],
+      "env": {
+        "FIGMA_ACCESS_TOKEN": "${FIGMA_ACCESS_TOKEN}"
+      },
+      "disabled": false
+    },
+    "sketch": {
+      "command": "npx",
+      "args": ["-y", "sketch-mcp"],
+      "env": {
+        "SKETCH_API_KEY": "${SKETCH_API_KEY}"
+      },
+      "disabled": true
+    },
+    "browserstack": {
+      "command": "npx",
+      "args": ["-y", "browserstack-mcp"],
+      "env": {
+        "BROWSERSTACK_USERNAME": "${BROWSERSTACK_USERNAME}",
+        "BROWSERSTACK_ACCESS_KEY": "${BROWSERSTACK_ACCESS_KEY}"
+      },
+      "disabled": true
+    },
+    "expo": {
+      "command": "npx",
+      "args": ["-y", "expo-mcp"],
+      "env": {
+        "EXPO_TOKEN": "${EXPO_TOKEN}"
+      },
+      "disabled": true
+    },
+    "composio": {
+      "command": "npx",
+      "args": ["-y", "@composio/mcp"],
+      "env": {
+        "COMPOSIO_API_KEY": "${COMPOSIO_API_KEY}"
+      }
+    },
+    "apidog": {
+      "command": "npx",
+      "args": ["-y", "apidog-mcp-server"],
+      "env": {
+        "APIDOG_API_KEY": "${APIDOG_API_KEY}",
+        "APIDOG_PROJECT_ID": "${APIDOG_PROJECT_ID}"
+      }
+    },
+    "notion": {
+      "command": "npx",
+      "args": ["-y", "@notionhq/notion-mcp-server"],
+      "env": {
+        "NOTION_API_KEY": "${NOTION_API_KEY}"
+      }
+    },
+    "excel": {
+      "command": "npx",
+      "args": ["-y", "@negokaz/excel-mcp-server"],
+      "env": {}
+    },
+    "codex": {
+      "command": "/Users/admin/.local/bin/codex",
+      "args": ["mcp"],
+      "env": {
+        "OPENAI_API_KEY": "***REMOVED***"
+      }
+    }
+  }
+}

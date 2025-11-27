@@ -1,0 +1,167 @@
+# AIUELAB System Thresholds Configuration
+# プロジェクト固有の閾値設定ファイル
+
+version: "1.0"
+updated: "2025-10-29"
+
+# ============================================
+# Cursor Guardian - リソース監視閾値
+# ============================================
+cursor_guardian:
+  # CPU使用率閾値 (%)
+  cpu:
+    safe: 70        # 安全域
+    caution: 80     # 注意域
+    warning: 90     # 警告域
+    critical: 95    # 危険域
+
+  # メモリ使用率閾値 (%)
+  memory:
+    safe: 70
+    caution: 80
+    warning: 90
+    critical: 95
+
+  # ディスク使用率閾値 (%)
+  disk:
+    safe: 75
+    caution: 85
+    warning: 90
+    critical: 95
+
+  # プロセス数閾値
+  processes:
+    safe: 500
+    caution: 700
+    warning: 900
+    critical: 1000
+
+  # プロジェクト固有プロセス数
+  project_processes:
+    safe: 30
+    caution: 50
+    warning: 70
+    critical: 100
+
+# ============================================
+# Project Resource Manager (PRM) - プロジェクト判定
+# ============================================
+prm:
+  # メモリ使用率閾値 (%)
+  memory_percent:
+    max_allowed: 85
+
+  # 負荷平均閾値（CPU数基準）
+  load_average:
+    multiplier: 1.5  # CPU数 × 1.5まで許容
+
+  # TOP プロセスメモリ閾値 (MB)
+  top_process_memory:
+    warning: 2000
+    critical: 4000
+
+# ============================================
+# Tech Auto-Adopter - 技術評価システム
+# ============================================
+tech_auto_adopter:
+  # 自動採用スコア閾値
+  auto_adoption_score: 70  # 70点以上で自動採用検討
+
+  # 人気度スコア重み
+  popularity_weight: 0.25
+
+  # 品質スコア重み
+  quality_weight: 0.30
+
+  # セキュリティスコア重み
+  security_weight: 0.25
+
+  # 互換性スコア重み
+  compatibility_weight: 0.20
+
+  # GitHub スター閾値
+  github_stars:
+    minimum: 100      # 最低スター数
+    excellent: 1000   # 優良プロジェクト基準
+
+  # いいね数閾値（Zenn/Qiita）
+  likes:
+    minimum: 10
+    excellent: 200
+
+# ============================================
+# PDCA Guardian - 品質監視
+# ============================================
+pdca_guardian:
+  # 品質メトリクス閾値
+  quality_metrics:
+    code_coverage_min: 70       # コードカバレッジ最低値 (%)
+    cyclomatic_complexity_max: 10  # 循環的複雑度上限
+    duplication_max: 5          # 重複率上限 (%)
+
+  # 違反数閾値
+  violations:
+    critical: 0        # クリティカル違反は許容しない
+    major: 5           # メジャー違反は5件まで
+    minor: 20          # マイナー違反は20件まで
+
+# ============================================
+# RCA-Kaizen Loop - 問題追跡
+# ============================================
+rca_kaizen:
+  # 自動問題追跡
+  detection:
+    error_threshold: 5         # 5回エラーで自動追跡開始
+    restart_threshold: 3       # 3回再起動で警告
+    crash_memory_limit: 0.9    # メモリ90%でクラッシュとみなす
+
+  # 学習メトリクス
+  learning:
+    pattern_recognition_min: 0.7   # パターン認識精度最低値
+    auto_recovery_rate_min: 0.8    # 自動復旧率最低値
+
+# ============================================
+# System Integration - システム統合
+# ============================================
+system:
+  # 起動タイムアウト (秒)
+  startup_timeout: 60
+
+  # ヘルスチェック間隔 (秒)
+  health_check_interval: 30
+
+  # 自動修復リトライ回数
+  auto_recovery_retries: 3
+
+  # ログローテーション (MB)
+  log_rotation_size: 100
+
+# ============================================
+# Notification - 通知設定
+# ============================================
+notification:
+  # 通知閾値
+  high_score_threshold: 80   # 高スコア技術の通知閾値
+  critical_error_notify: true  # クリティカルエラー即時通知
+
+  # 通知頻度制限 (分)
+  rate_limit:
+    same_tech: 60            # 同一技術の通知間隔
+    high_score: 30           # 高スコア技術の通知間隔
+    system_error: 5          # システムエラーの通知間隔
+
+# ============================================
+# Custom Overrides - プロジェクト固有オーバーライド
+# ============================================
+# ここにプロジェクト固有の設定を追加してください
+custom:
+  # 開発環境用の緩和設定
+  development_mode: true
+
+  # デバッグログ有効化
+  debug_logging: false
+
+  # 実験的機能の有効化
+  experimental_features:
+    enabled: false
+    features: []

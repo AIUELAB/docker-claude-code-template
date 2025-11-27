@@ -1,0 +1,87 @@
+# Tech Auto-Adopter Cron Configuration
+#
+# このファイルをcrontabに登録して、記事の自動採用を定期実行します。
+#
+# インストール方法:
+#   crontab -e
+#   以下の行をコピーして貼り付け（パスを適切に修正）
+#
+# 注意:
+#   - PROJECT_ROOT を実際のプロジェクトパスに置き換えてください
+#   - Python仮想環境を使用している場合は、適切なPythonパスを指定してください
+
+# ===================================
+# 環境変数設定
+# ===================================
+SHELL=/bin/bash
+PATH=/usr/local/bin:/usr/bin:/bin
+PROJECT_ROOT=/Users/admin/Documents/AIUELAB/004-aiuelab-project-grow-up
+
+# ===================================
+# 定期実行スケジュール
+# ===================================
+
+# 毎日午前9時にOpenAI/Anthropicの記事をクロール（Issue作成のみ）
+0 9 * * * cd $PROJECT_ROOT && python3 scripts/auto-adopt-articles.py --sites openai anthropic --create-issues >> logs/auto_adopt_daily.log 2>&1
+
+# 毎週月曜日午前10時にすべてのサイトをクロール（Issue + PR作成）
+0 10 * * 1 cd $PROJECT_ROOT && python3 scripts/auto-adopt-articles.py --sites openai anthropic --create-issues --create-prs >> logs/auto_adopt_weekly.log 2>&1
+
+# 毎時間（平日のみ、9-17時）にOpenAIをクロール
+0 9-17 * * 1-5 cd $PROJECT_ROOT && python3 scripts/auto-adopt-articles.py --sites openai --threshold 80.0 >> logs/auto_adopt_hourly.log 2>&1
+
+
+# ===================================
+# スケジュール例
+# ===================================
+
+# 毎日午前6時
+# 0 6 * * * cd $PROJECT_ROOT && python3 scripts/auto-adopt-articles.py
+
+# 毎時間
+# 0 * * * * cd $PROJECT_ROOT && python3 scripts/auto-adopt-articles.py
+
+# 毎週日曜日午前0時
+# 0 0 * * 0 cd $PROJECT_ROOT && python3 scripts/auto-adopt-articles.py
+
+# 月初（毎月1日午前0時）
+# 0 0 1 * * cd $PROJECT_ROOT && python3 scripts/auto-adopt-articles.py
+
+# 15分ごと
+# */15 * * * * cd $PROJECT_ROOT && python3 scripts/auto-adopt-articles.py
+
+
+# ===================================
+# Cronフォーマット説明
+# ===================================
+#
+# ┌───────────── 分 (0 - 59)
+# │ ┌───────────── 時 (0 - 23)
+# │ │ ┌───────────── 日 (1 - 31)
+# │ │ │ ┌───────────── 月 (1 - 12)
+# │ │ │ │ ┌───────────── 曜日 (0 - 7) (0または7が日曜日)
+# │ │ │ │ │
+# * * * * * コマンド
+#
+# 特殊文字:
+#   *     すべての値
+#   ,     値のリスト (例: 1,3,5)
+#   -     値の範囲 (例: 1-5)
+#   /     ステップ値 (例: */15 = 15分ごと)
+
+
+# ===================================
+# トラブルシューティング
+# ===================================
+#
+# ログ確認:
+#   tail -f $PROJECT_ROOT/logs/auto_adopt_*.log
+#
+# 手動テスト:
+#   cd $PROJECT_ROOT
+#   python3 scripts/auto-adopt-articles.py --dry-run
+#
+# Cron動作確認:
+#   crontab -l          # 登録内容表示
+#   grep CRON /var/log/syslog  # システムログ確認（Linux）
+#   log show --predicate 'process == "cron"' --last 1h  # macOS

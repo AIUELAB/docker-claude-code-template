@@ -1,0 +1,65 @@
+#!/bin/bash
+# Project Resource Manager (PRM) CLI Wrapper
+# TypeScript版PRMへの便利なラッパースクリプト
+
+set -e
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+
+# npxでTypeScriptを直接実行
+cd "$PROJECT_ROOT"
+
+case "${1:-}" in
+  status)
+    npx tsx src/tools/prm/cli.ts status
+    ;;
+  snapshot)
+    npx tsx src/tools/prm/cli.ts snapshot
+    ;;
+  can-start)
+    npx tsx src/tools/prm/cli.ts can-start "${2:-.}"
+    ;;
+  monitor)
+    echo "🔍 PRM Monitor - リアルタイムリソース監視"
+    echo "Ctrl+C で停止"
+    echo ""
+    while true; do
+      npx tsx src/tools/prm/cli.ts status
+      echo "---"
+      sleep 3
+    done
+    ;;
+  help|--help|-h)
+    cat << 'EOF'
+Project Resource Manager (PRM) CLI
+
+使用方法:
+  prm <command> [options]
+
+コマンド:
+  status              現在のシステム状態を表示
+  snapshot            現在の状態をログに保存
+  can-start [path]    プロジェクト起動可能か判定
+  monitor             リアルタイム監視（3秒間隔）
+  help                このヘルプを表示
+
+例:
+  prm status
+  prm can-start .
+  prm monitor
+  prm snapshot
+
+ログファイル:
+  src/tools/prm/logs/snapshots.jsonl  - スナップショット履歴
+  src/tools/prm/logs/decisions.jsonl  - 起動判定履歴
+EOF
+    ;;
+  *)
+    echo "エラー: 不明なコマンド '${1:-}'"
+    echo ""
+    echo "使用方法: prm <status|snapshot|can-start|monitor|help>"
+    echo "詳細: prm help"
+    exit 1
+    ;;
+esac

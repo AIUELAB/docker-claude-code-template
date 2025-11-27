@@ -1,0 +1,307 @@
+#!/usr/bin/env python3
+"""
+claude-consult - Claude Code + Codex MCP 協議システムCLIツール
+
+使用方法:
+    claude-consult <command> [options]
+
+コマンド:
+    analyze <task>    - タスクを分析して協議の必要性を判定
+    consult <task>    - タスクについて協議を実行
+    dashboard         - Webダッシュボードを起動
+    status            - システムステータスを表示
+    history           - 協議履歴を表示
+    optimize          - パフォーマンス最適化レポート
+"""
+
+import asyncio
+import argparse
+import sys
+import json
+from pathlib import Path
+from typing import Optional, Dict, Any
+from datetime import datetime
+
+# プロジェクトのsrcディレクトリをパスに追加
+project_root = Path(__file__).parent
+sys.path.insert(0, str(project_root / "src"))
+
+from claude_codex_consultation import (
+    ClaudeCodexConsultation,
+    ConsultationRequest,
+    AnalysisMode
+)
+from claude_codex_live_integration import (
+    LiveConsultationSystem,
+    LiveTask,
+    TaskType
+)
+from claude_code_auto_consultation import (
+    IntegratedConsultationSystem,
+    ComplexityAnalyzer,
+    AutoConsultationTrigger
+)
+from consultation_optimizer import (
+    OptimizedCache,
+    ErrorHandler,
+    ResourcePool,
+    OptimizedConsultationExecutor,
+    CacheStrategy
+)
+
+
+class ConsultationCLI:
+    """協議システムCLIクラス"""
+
+    def __init__(self):
+        """初期化"""
+        self.integrated_system = IntegratedConsultationSystem()
+        self.live_system = LiveConsultationSystem()
+        self.complexity_analyzer = ComplexityAnalyzer()
+        self.auto_trigger = AutoConsultationTrigger(self.complexity_analyzer)
+
+        # 最適化コンポーネント
+        self.cache = OptimizedCache(strategy=CacheStrategy.ADAPTIVE)
+        self.error_handler = ErrorHandler()
+        self.resource_pool = ResourcePool()
+        self.executor = OptimizedConsultationExecutor(
+            self.cache, self.error_handler, self.resource_pool
+        )
+
+        # 設定ファイルを読み込み
+        self.config = self._load_config()
+
+    def _load_config(self) -> Dict[str, Any]:
+        """設定ファイルを読み込み"""
+        config_file = project_root / "consultation_config.json"
+        if config_file.exists():
+            with open(config_file, 'r') as f:
+                return json.load(f)
+        return {}
+
+    async def analyze_task(self, task_description: str, verbose: bool = False):
+        """タスクを分析"""
+        print(f"\n🔍 タスク分析: {task_description[:100]}...")
+        print("=" * 60)
+
+        # 複雑度メトリクスを分析
+        metrics = self.complexity_analyzer.analyze_task(task_description)
+
+        # 協議の必要性を判定
+        decision = self.auto_trigger.should_consult(task_description)
+
+        # 結果表示
+        print(f"\n📊 複雑度レベル: {decision.complexity_level.name}")
+        print(f"🎯 信頼度: {decision.confidence:.2%}")
+
+        if verbose:
+            print(f"\n📈 メトリクス:")
+            print(f"  循環的複雑度: {metrics.cyclomatic_complexity}")
+            print(f"  不確実性指標: {metrics.uncertainty_indicators}")
+            print(f"  エラーキーワード: {metrics.error_keywords}")
+            print(f"  リスクレベル: {metrics.risk_level:.2f}")
+
+        print(f"\n💡 協議推奨: {'✅ はい' if decision.should_consult else '❌ いいえ'}")
+
+        if decision.should_consult:
+            print(f"🔧 推奨分析モード: {decision.recommended_mode.value}")
+            print(f"\n理由:")
+            for reason in decision.reasons:
+                print(f"  • {reason}")
+
+        return decision
+
+    async def execute_consultation(
+        self,
+        task_description: str,
+        mode: Optional[str] = None,
+        profile: str = "default"
+    ):
+        """協議を実行"""
+        print(f"\n🤝 協議実行: {task_description[:100]}...")
+        print("=" * 60)
+
+        # 分析モードを決定
+        if mode:
+            analysis_mode = AnalysisMode[mode.upper()]
+        else:
+            decision = self.auto_trigger.should_consult(task_description)
+            analysis_mode = decision.recommended_mode
+
+        # LiveTaskを作成
+        task = LiveTask(
+            id=f"cli_{datetime.now().strftime('%Y%m%d_%H%M%S')}",
+            type=self._determine_task_type(task_description),
+            description=task_description
+        )
+
+        # プログレス表示
+        async def show_progress(msg: str, percent: int):
+            bar = '█' * (percent // 5) + '░' * (20 - percent // 5)
+            print(f"\r[{bar}] {percent:3d}% - {msg}", end="", flush=True)
+
+        # 協議を実行
+        print("\n処理中...")
+        result = await self.live_system.process_live_task(task, show_progress)
+
+        # 結果表示
+        print(f"\n\n✅ 協議完了!")
+        print(f"⏱️ 実行時間: {result.execution_time:.2f}秒")
+        print(f"📊 信頼度: {result.confidence:.2%}")
+        print(f"\n📝 協議結果:")
+        print("-" * 60)
+        print(result.consensus)
+
+        return result
+
+    def _determine_task_type(self, description: str) -> TaskType:
+        """タスクタイプを判定"""
+        lower = description.lower()
+        if 'debug' in lower or 'bug' in lower:
+            return TaskType.DEBUGGING
+        elif 'review' in lower:
+            return TaskType.CODE_REVIEW
+        elif 'optimize' in lower:
+            return TaskType.OPTIMIZATION
+        elif 'test' in lower:
+            return TaskType.TESTING
+        elif 'document' in lower:
+            return TaskType.DOCUMENTATION
+        elif 'architect' in lower or 'design' in lower:
+            return TaskType.ARCHITECTURE
+        else:
+            return TaskType.CODE_GENERATION
+
+    async def show_status(self):
+        """システムステータスを表示"""
+        print("\n📊 協議システムステータス")
+        print("=" * 60)
+
+        stats = self.integrated_system.get_stats()
+
+        print("\n🎯 協議統計:")
+        cs = stats['consultation_stats']
+        print(f"  総タスク: {cs['total']}")
+        print(f"  自動協議: {cs['auto_triggered']}")
+        print(f"  完了: {cs['completed']}")
+        print(f"  失敗: {cs['failed']}")
+
+        if stats.get('learning_analysis'):
+            la = stats['learning_analysis']
+            print("\n🧠 学習システム:")
+            print(f"  分析済みタスク: {la.get('total_tasks', 0)}")
+            print(f"  協議率: {la.get('consultation_rate', 0):.2%}")
+
+        # パフォーマンスレポート
+        perf = self.executor.get_performance_report()
+        print("\n⚡ パフォーマンス:")
+        print(f"  キャッシュヒット率: {perf['cache']['hit_rate']}")
+        print(f"  平均応答時間: {perf['metrics']['avg_response_time']}")
+
+    async def show_history(self, limit: int = 10):
+        """協議履歴を表示"""
+        print(f"\n📜 最近の協議履歴 (最新{limit}件)")
+        print("=" * 60)
+
+        # 学習データから履歴を取得
+        learning_data = self.integrated_system.learning_system.learning_data[-limit:]
+
+        if not learning_data:
+            print("履歴がありません")
+            return
+
+        for i, data in enumerate(reversed(learning_data), 1):
+            print(f"\n{i}. {data.timestamp.strftime('%Y-%m-%d %H:%M:%S')}")
+            print(f"   タスク: {data.task_description[:80]}...")
+            print(f"   協議使用: {'✅' if data.consultation_used else '❌'}")
+            print(f"   品質スコア: {data.result_quality:.2%}")
+            print(f"   実行時間: {data.execution_time:.2f}秒")
+
+    def start_dashboard(self):
+        """ダッシュボードを起動"""
+        print("\n🚀 ダッシュボードを起動中...")
+        print("📊 http://localhost:8000 でアクセスしてください")
+        print("停止するには Ctrl+C を押してください\n")
+
+        from consultation_dashboard import run_dashboard
+        try:
+            run_dashboard()
+        except KeyboardInterrupt:
+            print("\n\n✅ ダッシュボードを停止しました")
+
+
+async def main():
+    """メイン関数"""
+    parser = argparse.ArgumentParser(
+        description='Claude Code + Codex MCP 協議システムCLI',
+        formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+
+    subparsers = parser.add_subparsers(dest='command', help='利用可能なコマンド')
+
+    # analyzeコマンド
+    analyze_parser = subparsers.add_parser('analyze', help='タスクを分析')
+    analyze_parser.add_argument('task', help='分析するタスクの説明')
+    analyze_parser.add_argument('-v', '--verbose', action='store_true', help='詳細情報を表示')
+
+    # consultコマンド
+    consult_parser = subparsers.add_parser('consult', help='協議を実行')
+    consult_parser.add_argument('task', help='協議するタスクの説明')
+    consult_parser.add_argument('--mode', choices=['simple', 'detailed', 'multi_aspect', 'step_by_step'],
+                               help='分析モード')
+    consult_parser.add_argument('--profile', default='default',
+                               choices=['safe', 'default', 'powerful'],
+                               help='Codexプロファイル')
+
+    # dashboardコマンド
+    dashboard_parser = subparsers.add_parser('dashboard', help='ダッシュボードを起動')
+
+    # statusコマンド
+    status_parser = subparsers.add_parser('status', help='ステータスを表示')
+
+    # historyコマンド
+    history_parser = subparsers.add_parser('history', help='履歴を表示')
+    history_parser.add_argument('--limit', type=int, default=10, help='表示件数')
+
+    # optimizeコマンド
+    optimize_parser = subparsers.add_parser('optimize', help='最適化レポート')
+
+    args = parser.parse_args()
+
+    if not args.command:
+        parser.print_help()
+        return
+
+    cli = ConsultationCLI()
+
+    try:
+        if args.command == 'analyze':
+            await cli.analyze_task(args.task, args.verbose)
+
+        elif args.command == 'consult':
+            await cli.execute_consultation(args.task, args.mode, args.profile)
+
+        elif args.command == 'dashboard':
+            cli.start_dashboard()
+
+        elif args.command == 'status':
+            await cli.show_status()
+
+        elif args.command == 'history':
+            await cli.show_history(args.limit)
+
+        elif args.command == 'optimize':
+            perf = cli.executor.get_performance_report()
+            print("\n⚡ パフォーマンス最適化レポート")
+            print("=" * 60)
+            print(json.dumps(perf, indent=2))
+
+    except KeyboardInterrupt:
+        print("\n\n中断されました")
+    except Exception as e:
+        print(f"\n❌ エラー: {e}")
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

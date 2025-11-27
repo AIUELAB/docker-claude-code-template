@@ -1,0 +1,120 @@
+<testsuites id="" name="" tests="11" failures="2" skipped="0" errors="0" time="46.758843">
+<testsuite name="visual-regression.spec.ts" timestamp="2025-11-09T10:35:35.518Z" hostname="chromium" tests="11" failures="2" skipped="0" time="86.024" errors="0">
+<testcase name="Visual Regression Tests › Updates Dashboard - デスクトップ表示" classname="visual-regression.spec.ts" time="1.67">
+</testcase>
+<testcase name="Visual Regression Tests › Contributions Dashboard - デスクトップ表示" classname="visual-regression.spec.ts" time="1.673">
+</testcase>
+<testcase name="Visual Regression Tests › Dashboard - デスクトップ表示" classname="visual-regression.spec.ts" time="1.327">
+</testcase>
+<testcase name="Visual Regression Tests › Updates Stats Widget - コンポーネント表示" classname="visual-regression.spec.ts" time="33.262">
+<failure message="visual-regression.spec.ts:56:3 Updates Stats Widget - コンポーネント表示" type="FAILURE">
+<![CDATA[  [chromium] › visual-regression.spec.ts:56:3 › Visual Regression Tests › Updates Stats Widget - コンポーネント表示 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: page.waitForSelector: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for locator('[data-testid="update-stats-widget"]') to be visible
+
+
+      56 |   test('Updates Stats Widget - コンポーネント表示', async ({ page }) => {
+      57 |     await page.goto('/updates');
+    > 58 |     await page.waitForSelector('[data-testid="update-stats-widget"]');
+         |                ^
+      59 |
+      60 |     const widget = page.locator('[data-testid="update-stats-widget"]');
+      61 |     await expect(widget).toHaveScreenshot('update-stats-widget.png', {
+        at /Users/admin/Documents/AIUELAB/004-aiuelab-project-grow-up/frontend/tests/ui/visual-regression.spec.ts:58:16
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../test-results/visual-regression-Visual-R-13c8d-es-Stats-Widget---コンポーネント表示-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    ../../test-results/visual-regression-Visual-R-13c8d-es-Stats-Widget---コンポーネント表示-chromium/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|test-results/visual-regression-Visual-R-13c8d-es-Stats-Widget---コンポーネント表示-chromium/test-failed-1.png]]
+
+[[ATTACHMENT|test-results/visual-regression-Visual-R-13c8d-es-Stats-Widget---コンポーネント表示-chromium/video.webm]]
+]]>
+</system-out>
+</testcase>
+<testcase name="Visual Regression Tests › Contribution Stats Widget - コンポーネント表示" classname="visual-regression.spec.ts" time="33.256">
+<failure message="visual-regression.spec.ts:66:3 Contribution Stats Widget - コンポーネント表示" type="FAILURE">
+<![CDATA[  [chromium] › visual-regression.spec.ts:66:3 › Visual Regression Tests › Contribution Stats Widget - コンポーネント表示 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: page.waitForSelector: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for locator('[data-testid="contribution-stats-widget"]') to be visible
+
+
+      66 |   test('Contribution Stats Widget - コンポーネント表示', async ({ page }) => {
+      67 |     await page.goto('/contributions');
+    > 68 |     await page.waitForSelector('[data-testid="contribution-stats-widget"]');
+         |                ^
+      69 |
+      70 |     const widget = page.locator('[data-testid="contribution-stats-widget"]');
+      71 |     await expect(widget).toHaveScreenshot('contribution-stats-widget.png', {
+        at /Users/admin/Documents/AIUELAB/004-aiuelab-project-grow-up/frontend/tests/ui/visual-regression.spec.ts:68:16
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../test-results/visual-regression-Visual-R-9a6c9-on-Stats-Widget---コンポーネント表示-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    ../../test-results/visual-regression-Visual-R-9a6c9-on-Stats-Widget---コンポーネント表示-chromium/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|test-results/visual-regression-Visual-R-9a6c9-on-Stats-Widget---コンポーネント表示-chromium/test-failed-1.png]]
+
+[[ATTACHMENT|test-results/visual-regression-Visual-R-9a6c9-on-Stats-Widget---コンポーネント表示-chromium/video.webm]]
+]]>
+</system-out>
+</testcase>
+<testcase name="Visual Regression Tests - Mobile › Updates Dashboard - モバイル表示" classname="visual-regression.spec.ts" time="1.637">
+<system-out>
+<![CDATA[/Users/admin/Documents/AIUELAB/004-aiuelab-project-grow-up/frontend/tests/ui/visual-regression.spec.ts-snapshots/updates-dashboard-mobile-chromium-darwin.png is re-generated, writing actual.
+]]>
+</system-out>
+</testcase>
+<testcase name="Visual Regression Tests - Mobile › Contributions Dashboard - モバイル表示" classname="visual-regression.spec.ts" time="1.611">
+<system-out>
+<![CDATA[/Users/admin/Documents/AIUELAB/004-aiuelab-project-grow-up/frontend/tests/ui/visual-regression.spec.ts-snapshots/contributions-dashboard-mobile-chromium-darwin.png is re-generated, writing actual.
+]]>
+</system-out>
+</testcase>
+<testcase name="Visual Regression Tests - Mobile › Dashboard - モバイル表示" classname="visual-regression.spec.ts" time="1.749">
+<system-out>
+<![CDATA[/Users/admin/Documents/AIUELAB/004-aiuelab-project-grow-up/frontend/tests/ui/visual-regression.spec.ts-snapshots/main-dashboard-mobile-chromium-darwin.png is re-generated, writing actual.
+]]>
+</system-out>
+</testcase>
+<testcase name="Visual Regression Tests - Interactions › Updates Dashboard - リスト表示モード" classname="visual-regression.spec.ts" time="3.159">
+<system-out>
+<![CDATA[/Users/admin/Documents/AIUELAB/004-aiuelab-project-grow-up/frontend/tests/ui/visual-regression.spec.ts-snapshots/updates-list-view-chromium-darwin.png is re-generated, writing actual.
+]]>
+</system-out>
+</testcase>
+<testcase name="Visual Regression Tests - Interactions › Updates Dashboard - タイムライン表示モード" classname="visual-regression.spec.ts" time="3.427">
+<system-out>
+<![CDATA[/Users/admin/Documents/AIUELAB/004-aiuelab-project-grow-up/frontend/tests/ui/visual-regression.spec.ts-snapshots/updates-timeline-view-chromium-darwin.png is re-generated, writing actual.
+]]>
+</system-out>
+</testcase>
+<testcase name="Visual Regression Tests - Interactions › フィルター適用後の表示" classname="visual-regression.spec.ts" time="3.253">
+<system-out>
+<![CDATA[/Users/admin/Documents/AIUELAB/004-aiuelab-project-grow-up/frontend/tests/ui/visual-regression.spec.ts-snapshots/updates-filtered-high-chromium-darwin.png is re-generated, writing actual.
+]]>
+</system-out>
+</testcase>
+</testsuite>
+</testsuites>

@@ -1,0 +1,46 @@
+{
+  "name": "code-conductor",
+  "version": "2.0.0",
+  "description": "AI-powered collaborative code review system",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "code-conductor": "./cli.ts"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx bootstrap.ts",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "lint": "eslint . --ext .ts",
+    "format": "prettier --write \"**/*.ts\"",
+    "conductor": "tsx cli.ts",
+    "conductor:dry-run": "tsx cli.ts --mode dry-run",
+    "conductor:apply": "tsx cli.ts --mode apply",
+    "conductor:help": "tsx cli.ts --help",
+    "example:basic": "tsx examples/basic-usage.ts",
+    "example:apply": "tsx examples/apply-mode-test.ts",
+    "example:integration": "tsx examples/integration-test.ts",
+    "example:rollback": "tsx examples/rollback-demo.ts",
+    "example:benchmark": "tsx examples/benchmark-test.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.32.1",
+    "openai": "^4.78.0",
+    "@google/generative-ai": "^0.21.0",
+    "minimatch": "^10.0.1",
+    "diff": "^7.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/jest": "^29.5.14",
+    "@types/diff": "^6.0.0",
+    "typescript": "^5.7.2",
+    "tsx": "^4.19.2",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.2.5",
+    "eslint": "^9.16.0",
+    "prettier": "^3.4.2"
+  }
+}

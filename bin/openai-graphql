@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""
+OpenAI Cost Tracking GraphQL API Server
+
+FastAPI + Strawberry GraphQLサーバーの起動スクリプト
+"""
+
+import sys
+import os
+from pathlib import Path
+import argparse
+
+# プロジェクトルートをパスに追加
+project_root = Path(__file__).parent.parent
+sys.path.insert(0, str(project_root))
+
+
+def main():
+    """メイン処理"""
+    parser = argparse.ArgumentParser(
+        description="OpenAI Cost Tracking GraphQL API Server"
+    )
+
+    parser.add_argument(
+        "--host",
+        type=str,
+        default="0.0.0.0",
+        help="ホスト（デフォルト: 0.0.0.0）"
+    )
+
+    parser.add_argument(
+        "--port",
+        type=int,
+        default=8101,
+        help="ポート（デフォルト: 8101）"
+    )
+
+    parser.add_argument(
+        "--reload",
+        action="store_true",
+        help="自動リロード有効化（開発用）"
+    )
+
+    parser.add_argument(
+        "--workers",
+        type=int,
+        default=1,
+        help="ワーカー数（デフォルト: 1）"
+    )
+
+    args = parser.parse_args()
+
+    print("=" * 60)
+    print("🚀 OpenAI Cost Tracking GraphQL API Server")
+    print("=" * 60)
+    print(f"ホスト: {args.host}")
+    print(f"ポート: {args.port}")
+    print(f"自動リロード: {'有効' if args.reload else '無効'}")
+    print(f"ワーカー数: {args.workers}")
+    print()
+    print(f"📖 GraphQL Playground: http://{args.host}:{args.port}/graphql")
+    print()
+    print("🔍 サンプルクエリ:")
+    print("  query { projects { projectId totalCostUsd } }")
+    print("  query { costSummary { totalRequests totalCostUsd } }")
+    print("=" * 60)
+
+    # uvicorn起動
+    import uvicorn
+
+    uvicorn.run(
+        "src.openai_cost_graphql_api:app",
+        host=args.host,
+        port=args.port,
+        reload=args.reload,
+        workers=args.workers if not args.reload else 1,
+        log_level="info"
+    )
+
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

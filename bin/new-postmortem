@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+"""
+RCA-Kaizen Loop: Postmortem作成ツール
+
+Usage:
+    bin/new-postmortem "<title>" [--priority P0|P1|P2|P3] [--session-id <id>]
+"""
+
+import argparse
+import sys
+from datetime import datetime
+from pathlib import Path
+import re
+
+
+def slugify(text: str) -> str:
+    """タイトルをスラッグ化"""
+    text = text.lower()
+    text = re.sub(r'[^\w\s-]', '', text)
+    text = re.sub(r'[-\s]+', '-', text)
+    return text.strip('-')
+
+
+def create_postmortem(title: str, priority: str = "P2", session_id: str = "N/A") -> Path:
+    """Postmortemドキュメントを作成"""
+
+    # タイムスタンプとスラッグ生成
+    now = datetime.now()
+    timestamp = now.strftime("%Y%m%d-%H%M")
+    slug = slugify(title)
+
+    # ファイル名とパス
+    filename = f"{timestamp}_{slug}.md"
+    postmortem_dir = Path(__file__).parent.parent / "docs" / "postmortems"
+    postmortem_dir.mkdir(parents=True, exist_ok=True)
+    filepath = postmortem_dir / filename
+
+    # テンプレート読み込み
+    template_path = Path(__file__).parent.parent / "templates" / "rca" / "postmortem_template.md"
+
+    if not template_path.exists():
+        print(f"❌ テンプレートが見つかりません: {template_path}", file=sys.stderr)
+        sys.exit(1)
+
+    template = template_path.read_text()
+
+    # プレースホルダー置換
+    content = template.replace("{{TITLE}}", title)
+    content = content.replace("{{DATE}}", now.strftime("%Y-%m-%d %H:%M:%S"))
+    content = content.replace("{{DETECTED_DATE}}", now.strftime("%Y-%m-%d %H:%M:%S"))
+    content = content.replace("{{PRIORITY}}", priority)
+    content = content.replace("{{SESSION_ID}}", session_id)
+    content = content.replace("{{OWNER}}", "TBD")
+    content = content.replace("{{LAST_UPDATED}}", now.strftime("%Y-%m-%d %H:%M:%S"))
+    content = content.replace("{{STATUS}}", "Draft")
+
+    # 残りのプレースホルダーを空または"TODO"に置換
+    placeholders = [
+        "SUMMARY", "REPRODUCTION_STEPS", "EXPECTED", "ACTUAL",
+        "MODULES", "USER_IMPACT", "SYSTEM_IMPACT", "DATA_IMPACT",
+        "LOGS", "CONFIG_DIFF", "COMMIT_1", "COMMIT_2",
+        "WHY_1", "WHY_2", "WHY_3", "WHY_4", "WHY_5",
+        "CODE_CAUSE", "CONFIG_CAUSE", "DATA_CAUSE", "ARCH_CAUSE",
+        "PROCESS_CAUSE", "REVIEW_CAUSE", "MONITORING_CAUSE", "GUARDRAIL_CAUSE",
+        "RECURRENCE_MECHANISM",
+        "SHORT_TERM_1", "SHORT_TERM_2", "MEDIUM_TERM_1", "MEDIUM_TERM_2",
+        "LONG_TERM_1", "LONG_TERM_2",
+        "CODE_CHANGES", "CONFIG_CHANGES", "PROMPT_UPDATES",
+        "UNIT_TESTS", "UNIT_SUCCESS_RATE", "REGRESSION_TESTS", "REGRESSION_SUCCESS_RATE",
+        "INTEGRATION_TESTS", "INTEGRATION_SUCCESS_RATE",
+        "ACCURACY", "CONSISTENCY", "DETERMINISM", "SAFETY_SCORE", "SPEED", "COST",
+        "SYMPTOM", "CAUSE_SUMMARY", "COUNTERMEASURE_SUMMARY", "DETECTION_RULE",
+        "CASE_ID", "SYSTEM_PROMPT_UPDATE", "POLICIES_UPDATE",
+        "RC_VERSION", "STABLE_VERSION", "CHANGELOG_ENTRY", "MONITORING_RULES",
+        "72H_REVIEW_DATE", "72H_REVIEW_STATUS", "30D_REVIEW_DATE", "30D_REVIEW_STATUS",
+        "REMAINING_TASK_1", "REMAINING_TASK_2",
+        "IMPLEMENTATION_OWNER", "REVIEW_OWNER", "MONITORING_OWNER",
+        "ISSUE_LINK", "PR_LINK", "ISSUE_ID", "RELATED_POSTMORTEMS"
+    ]
+
+    for placeholder in placeholders:
+        content = content.replace(f"{{{{{placeholder}}}}}", "TODO")
+
+    # ファイル書き込み
+    filepath.write_text(content)
+
+    # STATUS.md更新
+    update_status(title, priority, filepath)
+
+    return filepath
+
+
+def update_status(title: str, priority: str, filepath: Path) -> None:
+    """STATUS.mdを更新"""
+    status_file = Path(__file__).parent.parent / "STATUS.md"
+
+    if not status_file.exists():
+        status_file.write_text("# プロジェクトステータス\n\n## RCA-Kaizen Loop 進行中\n\n")
+
+    status_content = status_file.read_text()
+
+    # 新規エントリ追加
+    now = datetime.now().strftime("%Y-%m-%d %H:%M")
+    entry = f"\n### [{priority}] {title}\n"
+    entry += f"- **開始**: {now}\n"
+    entry += f"- **Postmortem**: `{filepath.relative_to(filepath.parent.parent.parent)}`\n"
+    entry += f"- **進捗**: 📝 Draft\n"
+    entry += f"- **残課題**: RCA実施中\n\n"
+
+    # RCA-Kaizen Loopセクションに追加
+    if "## RCA-Kaizen Loop 進行中" in status_content:
+        parts = status_content.split("## RCA-Kaizen Loop 進行中")
+        status_content = parts[0] + "## RCA-Kaizen Loop 進行中\n" + entry + parts[1]
+    else:
+        status_content += "\n## RCA-Kaizen Loop 進行中\n" + entry
+
+    status_file.write_text(status_content)
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="RCA-Kaizen Loop: 新規Postmortem作成",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""
+Examples:
+    bin/new-postmortem "認証エラーの再発"
+    bin/new-postmortem "データ不整合" --priority P0
+    bin/new-postmortem "パフォーマンス劣化" --priority P1 --session-id abc123
+        """
+    )
+
+    parser.add_argument("title", help="Postmortemのタイトル")
+    parser.add_argument(
+        "--priority",
+        choices=["P0", "P1", "P2", "P3"],
+        default="P2",
+        help="優先度 (P0: Critical, P1: High, P2: Medium, P3: Low)"
+    )
+    parser.add_argument("--session-id", default="N/A", help="セッションID")
+
+    args = parser.parse_args()
+
+    try:
+        filepath = create_postmortem(args.title, args.priority, args.session_id)
+        print(f"✅ Postmortem作成完了: {filepath}")
+        print(f"\n📝 次のステップ:")
+        print(f"   1. エディタで開く: {filepath}")
+        print(f"   2. フェーズA（事象捕捉）を記入")
+        print(f"   3. フェーズB（RCA）を実施")
+        print(f"   4. bin/new-regression <issue-id> で回帰テスト作成")
+
+    except Exception as e:
+        print(f"❌ エラー: {e}", file=sys.stderr)
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alerts - ML Dashboard</title>
+    <link rel="stylesheet" href="/static/css/dashboard.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <h1>🤖 ML Predictions Dashboard</h1>
+        </div>
+        <ul class="nav-links">
+            <li><a href="/">Home</a></li>
+            <li><a href="/predictions">Predictions</a></li>
+            <li><a href="/monitoring">Monitoring</a></li>
+            <li><a href="/alerts" class="active">Alerts</a></li>
+        </ul>
+    </nav>
+
+    <main class="container">
+        <section class="page-header">
+            <h2>🔔 Alert Management</h2>
+            <p>アラートとインシデントを管理</p>
+        </section>
+
+        <!-- Time Range Selection -->
+        <section class="controls-section">
+            <label><strong>Time Range:</strong>
+                <select id="time-range" onchange="updateAlerts()">
+                    <option value="1">Last 1 hour</option>
+                    <option value="6">Last 6 hours</option>
+                    <option value="24" selected>Last 24 hours</option>
+                    <option value="168">Last 7 days</option>
+                </select>
+            </label>
+            <button onclick="updateAlerts()" class="btn btn-primary">🔄 Refresh</button>
+        </section>
+
+        <!-- Alert Summary -->
+        <section class="alert-summary">
+            <h3>Alert Summary</h3>
+            <div class="summary-cards">
+                <div class="summary-card critical">
+                    <div class="card-count" id="critical-count">0</div>
+                    <div class="card-label">🔴 Critical</div>
+                </div>
+                <div class="summary-card error">
+                    <div class="card-count" id="error-count">0</div>
+                    <div class="card-label">🟠 Error</div>
+                </div>
+                <div class="summary-card warning">
+                    <div class="card-count" id="warning-count">0</div>
+                    <div class="card-label">🟡 Warning</div>
+                </div>
+                <div class="summary-card info">
+                    <div class="card-count" id="info-count">0</div>
+                    <div class="card-label">🔵 Info</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Alert Timeline -->
+        <section class="timeline-section">
+            <h3>Alert Timeline</h3>
+            <div class="chart-wrapper">
+                <canvas id="alertTimelineChart"></canvas>
+            </div>
+        </section>
+
+        <!-- Alert Distribution -->
+        <section class="distribution-section">
+            <div class="chart-container">
+                <h3>By Severity</h3>
+                <canvas id="severityChart"></canvas>
+            </div>
+            <div class="chart-container">
+                <h3>By Predictor</h3>
+                <canvas id="predictorChart"></canvas>
+            </div>
+        </section>
+
+        <!-- Recent Alerts -->
+        <section class="alerts-list-section">
+            <h3>Recent Alerts</h3>
+            <div class="alerts-filters">
+                <label><input type="checkbox" id="filter-critical" checked> Critical</label>
+                <label><input type="checkbox" id="filter-error" checked> Error</label>
+                <label><input type="checkbox" id="filter-warning" checked> Warning</label>
+                <label><input type="checkbox" id="filter-info"> Info</label>
+            </div>
+            <div class="alerts-list" id="alerts-list">
+                <!-- Alerts will be populated by JavaScript -->
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2025 ML Predictions Dashboard v1.0.0</p>
+    </footer>
+
+    <script src="/static/js/dashboard.js"></script>
+    <script>
+        let alertTimelineChart, severityChart, predictorChart;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await updateAlerts();
+
+            // 30秒ごとに自動更新
+            setInterval(updateAlerts, 30000);
+
+            // フィルター変更時
+            ['filter-critical', 'filter-error', 'filter-warning', 'filter-info'].forEach(id => {
+                document.getElementById(id).addEventListener('change', updateAlertsList);
+            });
+        });
+
+        async function updateAlerts() {
+            const hours = document.getElementById('time-range').value;
+            try {
+                const response = await fetch(`/api/alerts/summary?hours=${hours}`);
+                const data = await response.json();
+
+                updateAlertSummary(data);
+                updateAlertCharts(data);
+                updateAlertsList(data);
+
+            } catch (error) {
+                console.error('Failed to update alerts:', error);
+            }
+        }
+
+        function updateAlertSummary(data) {
+            const bySeverity = data.by_severity || {};
+
+            document.getElementById('critical-count').textContent = bySeverity.critical || 0;
+            document.getElementById('error-count').textContent = bySeverity.error || 0;
+            document.getElementById('warning-count').textContent = bySeverity.warning || 0;
+            document.getElementById('info-count').textContent = bySeverity.info || 0;
+        }
+
+        function updateAlertCharts(data) {
+            const bySeverity = data.by_severity || {};
+            const recentAlerts = data.recent_alerts || [];
+
+            // Severity Chart (Doughnut)
+            if (severityChart) severityChart.destroy();
+            const ctx1 = document.getElementById('severityChart').getContext('2d');
+            severityChart = new Chart(ctx1, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Critical', 'Error', 'Warning', 'Info'],
+                    datasets: [{
+                        data: [
+                            bySeverity.critical || 0,
+                            bySeverity.error || 0,
+                            bySeverity.warning || 0,
+                            bySeverity.info || 0
+                        ],
+                        backgroundColor: [
+                            'rgba(220, 53, 69, 0.6)',
+                            'rgba(255, 99, 71, 0.6)',
+                            'rgba(255, 193, 7, 0.6)',
+                            'rgba(23, 162, 184, 0.6)'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+
+            // Predictor Distribution
+            const predictorCounts = {};
+            recentAlerts.forEach(alert => {
+                const predictor = alert.predictor_name || 'Unknown';
+                predictorCounts[predictor] = (predictorCounts[predictor] || 0) + 1;
+            });
+
+            if (predictorChart) predictorChart.destroy();
+            const ctx2 = document.getElementById('predictorChart').getContext('2d');
+            predictorChart = new Chart(ctx2, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(predictorCounts),
+                    datasets: [{
+                        label: 'Alerts Count',
+                        data: Object.values(predictorCounts),
+                        backgroundColor: 'rgba(75, 192, 192, 0.6)',
+                        borderColor: 'rgb(75, 192, 192)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                precision: 0
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Timeline Chart
+            const timelineCounts = {};
+            recentAlerts.forEach(alert => {
+                const hour = new Date(alert.timestamp).getHours();
+                timelineCounts[hour] = (timelineCounts[hour] || 0) + 1;
+            });
+
+            if (alertTimelineChart) alertTimelineChart.destroy();
+            const ctx3 = document.getElementById('alertTimelineChart').getContext('2d');
+            alertTimelineChart = new Chart(ctx3, {
+                type: 'line',
+                data: {
+                    labels: Object.keys(timelineCounts).map(h => `${h}:00`),
+                    datasets: [{
+                        label: 'Alerts per Hour',
+                        data: Object.values(timelineCounts),
+                        borderColor: 'rgb(255, 99, 132)',
+                        backgroundColor: 'rgba(255, 99, 132, 0.1)',
+                        fill: true,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                precision: 0
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        async function updateAlertsList(data) {
+            if (!data) {
+                const hours = document.getElementById('time-range').value;
+                const response = await fetch(`/api/alerts/summary?hours=${hours}`);
+                data = await response.json();
+            }
+
+            const recentAlerts = data.recent_alerts || [];
+
+            // フィルター適用
+            const filters = {
+                critical: document.getElementById('filter-critical').checked,
+                error: document.getElementById('filter-error').checked,
+                warning: document.getElementById('filter-warning').checked,
+                info: document.getElementById('filter-info').checked
+            };
+
+            const filteredAlerts = recentAlerts.filter(alert =>
+                filters[alert.severity] === true
+            );
+
+            // アラートリスト表示
+            let listHTML = '';
+            if (filteredAlerts.length === 0) {
+                listHTML = '<div class="no-alerts">No alerts found</div>';
+            } else {
+                filteredAlerts.forEach(alert => {
+                    const severityClass = alert.severity;
+                    const severityIcon = {
+                        'critical': '🔴',
+                        'error': '🟠',
+                        'warning': '🟡',
+                        'info': '🔵'
+                    }[alert.severity] || '⚪';
+
+                    listHTML += `
+                        <div class="alert-item ${severityClass}">
+                            <div class="alert-header">
+                                <span class="alert-severity">${severityIcon} ${alert.severity.toUpperCase()}</span>
+                                <span class="alert-time">${new Date(alert.timestamp).toLocaleString()}</span>
+                            </div>
+                            <div class="alert-body">
+                                <h4>${alert.rule_name}</h4>
+                                <p>${alert.message}</p>
+                            </div>
+                            <div class="alert-details">
+                                <span><strong>Predictor:</strong> ${alert.predictor_name}</span>
+                                <span><strong>Metric:</strong> ${alert.metric_name}</span>
+                                <span><strong>Value:</strong> ${alert.metric_value.toFixed(4)}</span>
+                                <span><strong>Threshold:</strong> ${alert.threshold.toFixed(4)}</span>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            document.getElementById('alerts-list').innerHTML = listHTML;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "keys_directory": "/Users/admin/Documents/key",
+  "key_mappings": {
+    "GITHUB_TOKEN": "GITHUB_PAT_key.txt",
+    "GITHUB_PAT": "GITHUB_PAT_key.txt",
+    "BRAVE_API_KEY": "Brave Search API .txt",
+    "ANTHROPIC_API_KEY": "anthropic_api_key.txt",
+    "OPENAI_API_KEY": "openai_API .txt",
+    "SUPABASE_KEY": "Supabase.txt",
+    "YOUTUBE_API_KEY": "youtube-analyzer-api-key.txt"
+  },
+  "description": "Maps environment variable names to key file names in the keys directory"
+}

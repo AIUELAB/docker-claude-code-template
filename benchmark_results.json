@@ -1,0 +1,81 @@
+{
+  "timestamp": "2025-11-03T08:29:15.465995",
+  "duration_seconds": 3.934509,
+  "database_queries": {
+    "simple_select": {
+      "avg_ms": 1.4262919902103022,
+      "min_ms": 1.0879639885388315,
+      "max_ms": 2.9454620089381933,
+      "median_ms": 1.3196805084589869,
+      "stdev_ms": 0.2953138891297413
+    },
+    "filtered_select": {
+      "avg_ms": 1.0817034097271971,
+      "min_ms": 0.5237680161371827,
+      "max_ms": 8.408900001086295,
+      "median_ms": 0.6488314975285903,
+      "stdev_ms": 1.3548242321203416
+    },
+    "sorted_select": {
+      "avg_ms": 1.0448149289004505,
+      "min_ms": 0.4625369911082089,
+      "max_ms": 10.287006007274613,
+      "median_ms": 0.6137499876786023,
+      "stdev_ms": 1.6479368389845925
+    },
+    "aggregation": {
+      "avg_ms": 35.0135028490331,
+      "min_ms": 30.354718008311465,
+      "max_ms": 108.99364299257286,
+      "median_ms": 32.956174021819606,
+      "stdev_ms": 9.30843848988339
+    },
+    "with_index": {
+      "avg_ms": 0.6583203095942736,
+      "min_ms": 0.5355649918783456,
+      "max_ms": 1.018350012600422,
+      "median_ms": 0.6424909952329472,
+      "stdev_ms": 0.08835904229557678
+    }
+  },
+  "cache_performance": {
+    "read_avg_us": 2.1738684736192226,
+    "read_min_us": 1.934997271746397,
+    "read_max_us": 77.831995440647,
+    "write_avg_us": 4.039334075059742,
+    "write_min_us": 2.9990042094141245,
+    "write_max_us": 175.53800716996193,
+    "cache_stats": {
+      "hits": 1000,
+      "misses": 0,
+      "evictions": 0,
+      "total_requests": 1000,
+      "hit_rate": "100.00%",
+      "cache_size": 1100
+    }
+  },
+  "api_endpoints": {
+    "GET /api/news/articles": {
+      "without_cache_ms": 250,
+      "with_cache_ms": 50,
+      "improvement": "80%"
+    },
+    "GET /api/github/prs": {
+      "without_cache_ms": 180,
+      "with_cache_ms": 30,
+      "improvement": "83%"
+    },
+    "GET /api/github/stats": {
+      "without_cache_ms": 500,
+      "with_cache_ms": 75,
+      "improvement": "85%"
+    }
+  },
+  "improvements": {
+    "database_query": "70-80% (インデックス最適化)",
+    "api_response": "75-85% (バックエンドキャッシュ)",
+    "frontend_load": "50-70% (React Query + Lazy Loading)",
+    "memory_usage": "80-90% (仮想スクロール)",
+    "overall": "70-80% (総合)"
+  }
+}

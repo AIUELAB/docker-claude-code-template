@@ -1,0 +1,76 @@
+#!/bin/bash
+# Auto Optimizer CLI Wrapper
+# 自動最適化システム - Cursor Guardian/PRMの推奨アクションを自動実行
+
+set -e
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+
+cd "$PROJECT_ROOT"
+
+case "${1:-}" in
+  check)
+    echo "🔍 Auto Optimizer - システム状態チェック"
+    echo ""
+    python3 src/auto_optimizer.py check
+    ;;
+  optimize)
+    echo "⚡ Auto Optimizer - 最適化実行"
+    echo ""
+    python3 src/auto_optimizer.py optimize
+    ;;
+  monitor)
+    echo "🔄 Auto Optimizer - 継続監視モード"
+    INTERVAL="${2:-300}"
+    echo "監視間隔: ${INTERVAL}秒"
+    echo ""
+    python3 src/auto_optimizer.py monitor --interval "$INTERVAL"
+    ;;
+  help|--help|-h|"")
+    cat << 'EOF'
+Auto Optimizer - 自動最適化システム
+
+使用方法:
+  auto-optimizer <command> [options]
+
+コマンド:
+  check       システム状態をチェック（最適化は実行しない）
+  optimize    システム状態をチェックして最適化を実行
+  monitor     継続的な監視と自動最適化
+              - オプション: 監視間隔（秒、デフォルト300秒）
+
+機能:
+  • CPU/メモリ/ディスク使用率の監視
+  • 高負荷プロセスの自動検出
+  • メモリガベージコレクション
+  • 古いログファイルの自動削除
+  • キャッシュの自動圧縮
+  • ログローテーション
+
+閾値設定:
+  .aiuelab/thresholds.yaml で閾値をカスタマイズ可能
+
+例:
+  auto-optimizer check              # 状態チェックのみ
+  auto-optimizer optimize           # 最適化実行
+  auto-optimizer monitor            # 5分間隔で監視
+  auto-optimizer monitor 60         # 1分間隔で監視
+
+統合:
+  • Cursor Guardianの推奨アクションを自動実行
+  • PRMのリソース判定と連携
+  • .aiuelab/thresholds.yamlから閾値を自動読み込み
+
+ログ:
+  logs/auto_optimizer_YYYYMMDD.log
+EOF
+    ;;
+  *)
+    echo "エラー: 不明なコマンド '$1'"
+    echo ""
+    echo "使用方法: auto-optimizer <check|optimize|monitor|help>"
+    echo "詳細: auto-optimizer help"
+    exit 1
+    ;;
+esac

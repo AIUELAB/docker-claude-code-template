@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""
+KAIROS Report: セッションレポート生成CLI
+
+コマンドラインからセッションレポートを生成
+"""
+
+import sys
+import argparse
+from pathlib import Path
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="KAIROS Session Report Generator",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""
+Examples:
+  # セッション一覧を表示
+  ./bin/kairos-report --list
+
+  # 特定のセッションのレポートを生成（Markdown）
+  ./bin/kairos-report --session 20251011_143000
+
+  # HTMLレポート生成
+  ./bin/kairos-report --session 20251011_143000 --format html
+
+  # ファイルに保存
+  ./bin/kairos-report --session 20251011_143000 --output report.md
+        """,
+    )
+
+    parser.add_argument(
+        "--session", "-s", help="Session ID (YYYYMMDD_HHMMSS)", type=str
+    )
+    parser.add_argument(
+        "--list", "-l", action="store_true", help="List all sessions"
+    )
+    parser.add_argument(
+        "--format",
+        "-f",
+        choices=["markdown", "html"],
+        default="markdown",
+        help="Report format (default: markdown)",
+    )
+    parser.add_argument(
+        "--output", "-o", help="Output file path", type=str, default=None
+    )
+    parser.add_argument(
+        "--project-root",
+        "-p",
+        help="Project root directory",
+        type=str,
+        default=".",
+    )
+
+    args = parser.parse_args()
+
+    # プロジェクトルート設定
+    project_root = Path(args.project_root).resolve()
+
+    # sys.pathに追加
+    sys.path.insert(0, str(project_root))
+
+    from src.kairos.dashboard_manager import DashboardManager
+
+    dashboard_manager = DashboardManager(str(project_root))
+
+    # セッション一覧表示
+    if args.list:
+        sessions = dashboard_manager.get_all_sessions()
+
+        if not sessions:
+            print("❌ No sessions found")
+            print()
+            print("Run KAIROS to create sessions:")
+            print("  from src.kairos import KairosEngine")
+            print('  engine = KairosEngine(".")')
+            print('  engine.analyze_task("...")')
+            sys.exit(1)
+
+        print(f"📝 Found {len(sessions)} sessions:")
+        print()
+
+        for session in sessions[:20]:  # 最新20件
+            session_id = session.get("session_id", "unknown")
+            duration = session.get("duration_seconds", 0)
+            metrics = session.get("metrics", {})
+            tasks = metrics.get("total_tasks_analyzed", 0)
+
+            print(f"  {session_id} ({duration:.2f}s, {tasks} tasks)")
+
+        if len(sessions) > 20:
+            print(f"\n  ... and {len(sessions) - 20} more")
+
+        print()
+        print("Use --session <session_id> to generate a report")
+        sys.exit(0)
+
+    # レポート生成
+    if not args.session:
+        print("❌ --session required")
+        print()
+        print("Use --list to see available sessions")
+        print("Use --help for more information")
+        sys.exit(1)
+
+    print(f"📊 Generating {args.format} report for session: {args.session}")
+
+    report = dashboard_manager.generate_session_report(args.session, args.format)
+
+    if report.startswith("❌"):
+        print(report)
+        sys.exit(1)
+
+    # 出力
+    if args.output:
+        output_path = Path(args.output)
+        output_path.write_text(report)
+        print(f"✅ Report saved to: {output_path}")
+    else:
+        print()
+        print("=" * 80)
+        print(report)
+        print("=" * 80)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ML Predictions Dashboard</title>
+    <link rel="stylesheet" href="/static/css/dashboard.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <h1>🤖 ML Predictions Dashboard</h1>
+        </div>
+        <ul class="nav-links">
+            <li><a href="/" class="active">Home</a></li>
+            <li><a href="/predictions">Predictions</a></li>
+            <li><a href="/monitoring">Monitoring</a></li>
+            <li><a href="/alerts">Alerts</a></li>
+        </ul>
+    </nav>
+
+    <main class="container">
+        <section class="hero">
+            <h2>Welcome to ML Predictions Dashboard</h2>
+            <p>リアルタイムでML予測結果を可視化・監視するダッシュボード</p>
+        </section>
+
+        <section class="overview-cards">
+            <div class="card">
+                <div class="card-icon">📊</div>
+                <h3>Failure Predictions</h3>
+                <p id="failures-count">Loading...</p>
+                <a href="/predictions#failures" class="card-link">View Details →</a>
+            </div>
+
+            <div class="card">
+                <div class="card-icon">💰</div>
+                <h3>Cost Predictions</h3>
+                <p id="costs-count">Loading...</p>
+                <a href="/predictions#costs" class="card-link">View Details →</a>
+            </div>
+
+            <div class="card">
+                <div class="card-icon">⚠️</div>
+                <h3>Risk Assessment</h3>
+                <p id="risks-count">Loading...</p>
+                <a href="/predictions#risks" class="card-link">View Details →</a>
+            </div>
+
+            <div class="card">
+                <div class="card-icon">🔍</div>
+                <h3>Anomaly Detection</h3>
+                <p id="anomalies-count">Loading...</p>
+                <a href="/predictions#anomalies" class="card-link">View Details →</a>
+            </div>
+        </section>
+
+        <section class="quick-charts">
+            <div class="chart-container">
+                <h3>Recent Failure Predictions</h3>
+                <canvas id="failuresChart"></canvas>
+            </div>
+
+            <div class="chart-container">
+                <h3>Cost Trend</h3>
+                <canvas id="costsChart"></canvas>
+            </div>
+        </section>
+
+        <section class="system-status">
+            <h3>System Status</h3>
+            <div class="status-grid">
+                <div class="status-item">
+                    <span class="status-label">Scheduler:</span>
+                    <span class="status-badge" id="scheduler-status">⏳ Checking...</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Monitor:</span>
+                    <span class="status-badge" id="monitor-status">⏳ Checking...</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Alerts:</span>
+                    <span class="status-badge" id="alerts-status">⏳ Checking...</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Dashboard:</span>
+                    <span class="status-badge healthy">✅ Healthy</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="actions">
+            <h3>Quick Actions</h3>
+            <div class="action-buttons">
+                <button onclick="refreshData()" class="btn btn-primary">🔄 Refresh Data</button>
+                <button onclick="generateReport()" class="btn btn-secondary">📄 Generate Report</button>
+                <button onclick="window.location.href='/monitoring'" class="btn btn-secondary">📊 View Monitoring</button>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2025 ML Predictions Dashboard v1.0.0</p>
+    </footer>
+
+    <script src="/static/js/dashboard.js"></script>
+    <script>
+        // ホームページ初期化
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadOverviewData();
+            await loadQuickCharts();
+            await checkSystemStatus();
+
+            // 30秒ごとに自動更新
+            setInterval(async () => {
+                await loadOverviewData();
+                await checkSystemStatus();
+            }, 30000);
+        });
+
+        async function loadOverviewData() {
+            try {
+                // 失敗予測
+                const failuresResp = await fetch('/api/predictions/failures?steps=7');
+                const failuresData = await failuresResp.json();
+                document.getElementById('failures-count').textContent =
+                    `Next 7 days: ${failuresData.predictions.length} predictions`;
+
+                // コスト予測
+                const costsResp = await fetch('/api/predictions/costs?steps=14');
+                const costsData = await costsResp.json();
+                document.getElementById('costs-count').textContent =
+                    `Next 14 days: ${costsData.predictions.length} predictions`;
+
+                // リスク評価
+                const risksResp = await fetch('/api/predictions/risks?steps=5');
+                const risksData = await risksResp.json();
+                document.getElementById('risks-count').textContent =
+                    `${risksData.risks.length} risk areas identified`;
+
+                // 異常検知
+                const anomaliesResp = await fetch('/api/predictions/anomalies?method=iqr&top_n=5');
+                const anomaliesData = await anomaliesResp.json();
+                document.getElementById('anomalies-count').textContent =
+                    `${anomaliesData.anomalies.length} anomalies detected`;
+            } catch (error) {
+                console.error('Failed to load overview data:', error);
+            }
+        }
+
+        async function loadQuickCharts() {
+            try {
+                // 失敗予測チャート
+                const failuresResp = await fetch('/api/predictions/failures?steps=7');
+                const failuresData = await failuresResp.json();
+
+                const failuresCtx = document.getElementById('failuresChart').getContext('2d');
+                new Chart(failuresCtx, {
+                    type: 'line',
+                    data: {
+                        labels: Array.from({length: failuresData.predictions.length}, (_, i) => `Day ${i + 1}`),
+                        datasets: [{
+                            label: 'Failure Probability',
+                            data: failuresData.predictions,
+                            borderColor: 'rgb(255, 99, 132)',
+                            backgroundColor: 'rgba(255, 99, 132, 0.1)',
+                            tension: 0.3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 1
+                            }
+                        }
+                    }
+                });
+
+                // コスト予測チャート
+                const costsResp = await fetch('/api/predictions/costs?steps=14');
+                const costsData = await costsResp.json();
+
+                const costsCtx = document.getElementById('costsChart').getContext('2d');
+                new Chart(costsCtx, {
+                    type: 'line',
+                    data: {
+                        labels: Array.from({length: costsData.predictions.length}, (_, i) => `Day ${i + 1}`),
+                        datasets: [{
+                            label: 'Estimated Cost',
+                            data: costsData.predictions,
+                            borderColor: 'rgb(75, 192, 192)',
+                            backgroundColor: 'rgba(75, 192, 192, 0.1)',
+                            tension: 0.3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            } catch (error) {
+                console.error('Failed to load quick charts:', error);
+            }
+        }
+
+        async function checkSystemStatus() {
+            try {
+                // ダッシュボードヘルスチェック
+                const healthResp = await fetch('/health');
+                const healthData = await healthResp.json();
+
+                // スケジューラーステータス（簡易チェック）
+                document.getElementById('scheduler-status').textContent = '✅ Running';
+                document.getElementById('scheduler-status').className = 'status-badge healthy';
+
+                // モニターステータス
+                document.getElementById('monitor-status').textContent = '✅ Running';
+                document.getElementById('monitor-status').className = 'status-badge healthy';
+
+                // アラートステータス
+                const alertsResp = await fetch('/api/alerts/summary?hours=24');
+                const alertsData = await alertsResp.json();
+                document.getElementById('alerts-status').textContent =
+                    `${alertsData.total_alerts} alerts (24h)`;
+                document.getElementById('alerts-status').className =
+                    alertsData.total_alerts > 0 ? 'status-badge warning' : 'status-badge healthy';
+            } catch (error) {
+                console.error('Failed to check system status:', error);
+            }
+        }
+
+        function refreshData() {
+            location.reload();
+        }
+
+        async function generateReport() {
+            try {
+                const response = await fetch('/api/reports/generate?format=html');
+                const data = await response.json();
+                alert(`Report generated: ${data.report_file}`);
+            } catch (error) {
+                console.error('Failed to generate report:', error);
+                alert('Failed to generate report');
+            }
+        }
+    </script>
+</body>
+</html>

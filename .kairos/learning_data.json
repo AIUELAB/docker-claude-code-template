@@ -1,0 +1,41 @@
+{
+  "failure_patterns": {
+    "deploy_to_production_deployment_error": {
+      "task": "Deploy to production",
+      "error_type": "deployment_error",
+      "error_details": "Connection timeout",
+      "context": {
+        "file_count": 10
+      },
+      "timestamp": "2025-10-11T08:44:25.106329",
+      "occurrence_count": 1,
+      "contexts": [
+        {
+          "file_count": 10
+        }
+      ]
+    },
+    "critical_database_migration_migration_error": {
+      "task": "Critical database migration",
+      "error_type": "migration_error",
+      "error_details": "Migration failed (attempt 1)",
+      "context": {
+        "file_count": 20
+      },
+      "timestamp": "2025-10-11T08:44:25.112013",
+      "occurrence_count": 3,
+      "contexts": [
+        {
+          "file_count": 20
+        },
+        {
+          "file_count": 20
+        },
+        {
+          "file_count": 20
+        }
+      ],
+      "last_occurrence": "2025-10-11T08:44:25.114035"
+    }
+  }
+}

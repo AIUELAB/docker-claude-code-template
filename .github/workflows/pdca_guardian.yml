@@ -1,0 +1,205 @@
+name: PDCA Guardian CI/CD Pipeline
+
+on:
+  push:
+    branches: [main, develop, feature/*]
+  pull_request:
+    types: [opened, synchronize, reopened]
+  schedule:
+    - cron: '0 2 * * *'  # 毎日午前2時に定期実行
+
+jobs:
+  pdca-analysis:
+    name: PDCA Guardian Analysis
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # 全履歴を取得（パターン学習のため）
+
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install Dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install -r requirements-dev.txt
+
+      - name: Initialize PDCA Guardian
+        run: |
+          python src/pdca_init.py --ci-mode
+
+      - name: Run PDCA Guardian Analysis
+        id: pdca_analysis
+        run: |
+          python src/pdca_guardian.py --output-format=json > pdca_report.json
+          echo "::set-output name=violations::$(cat pdca_report.json | jq '.total_violations')"
+          echo "::set-output name=risk_score::$(cat pdca_report.json | jq '.risk_score')"
+
+      - name: ML Violation Prediction
+        id: ml_prediction
+        run: |
+          python src/pdca_ml_predictor.py --predict-all > ml_predictions.json
+          echo "::set-output name=high_risk_files::$(cat ml_predictions.json | jq '.high_risk_files | length')"
+
+      - name: Real-time Monitor Auto-fix
+        if: github.event_name == 'pull_request'
+        run: |
+          python src/pdca_realtime_monitor.py --auto-fix --dry-run > auto_fix_report.json
+
+      - name: Generate Report
+        run: |
+          python scripts/generate_pdca_report.py \
+            --pdca-report=pdca_report.json \
+            --ml-predictions=ml_predictions.json \
+            --auto-fix-report=auto_fix_report.json \
+            --output=pdca_ci_report.md
+
+      - name: Upload PDCA Report
+        uses: actions/upload-artifact@v3
+        with:
+          name: pdca-guardian-report
+          path: |
+            pdca_ci_report.md
+            pdca_report.json
+            ml_predictions.json
+            auto_fix_report.json
+
+      - name: Comment on PR
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const report = fs.readFileSync('pdca_ci_report.md', 'utf8');
+            const violations = ${{ steps.pdca_analysis.outputs.violations }};
+            const riskScore = ${{ steps.pdca_analysis.outputs.risk_score }};
+            const highRiskFiles = ${{ steps.ml_prediction.outputs.high_risk_files }};
+
+            let status = '✅';
+            if (violations > 10 || riskScore > 0.7) status = '❌';
+            else if (violations > 5 || riskScore > 0.5) status = '⚠️';
+
+            const comment = `## ${status} PDCA Guardian レポート
+
+            ### 📊 分析結果サマリー
+            - **違反数**: ${violations}
+            - **リスクスコア**: ${riskScore}
+            - **高リスクファイル**: ${highRiskFiles}
+
+            ### 📋 詳細レポート
+            ${report}
+
+            詳細な分析結果は[アーティファクト](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }})から確認できます。
+            `;
+
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: comment
+            });
+
+      - name: Fail if Critical
+        if: steps.pdca_analysis.outputs.violations > 20 || steps.pdca_analysis.outputs.risk_score > 0.8
+        run: |
+          echo "❌ 重大な違反が検出されました"
+          echo "違反数: ${{ steps.pdca_analysis.outputs.violations }}"
+          echo "リスクスコア: ${{ steps.pdca_analysis.outputs.risk_score }}"
+          exit 1
+
+  auto-fix:
+    name: Auto-fix Violations
+    runs-on: ubuntu-latest
+    needs: pdca-analysis
+    if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          ref: ${{ github.head_ref }}
+
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install Dependencies
+        run: |
+          pip install -r requirements.txt
+
+      - name: Apply Auto-fixes
+        id: auto_fix
+        run: |
+          python src/pdca_realtime_monitor.py --auto-fix --apply > auto_fix_applied.json
+          echo "::set-output name=fixes_applied::$(cat auto_fix_applied.json | jq '.fixes_applied')"
+
+      - name: Commit Changes
+        if: steps.auto_fix.outputs.fixes_applied > 0
+        run: |
+          git config --local user.email "pdca-guardian[bot]@example.com"
+          git config --local user.name "PDCA Guardian Bot"
+          git add -A
+          git commit -m "🤖 PDCA Guardian: 自動修正を適用 (${{ steps.auto_fix.outputs.fixes_applied }}件の修正)"
+          git push
+
+  pattern-learning:
+    name: Pattern Learning
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install Dependencies
+        run: |
+          pip install -r requirements.txt
+
+      - name: Learn Patterns
+        run: |
+          python scripts/pdca_pattern_learner.py --history-days=30
+
+      - name: Update ML Model
+        run: |
+          python src/pdca_ml_predictor.py --retrain
+
+      - name: Commit Model Updates
+        run: |
+          git config --local user.email "pdca-guardian[bot]@example.com"
+          git config --local user.name "PDCA Guardian Bot"
+          git add models/
+          git commit -m "🧠 PDCA Guardian: MLモデル更新 (パターン学習完了)" || echo "No model updates"
+          git push || echo "No changes to push"
+
+  security-scan:
+    name: Security Vulnerability Scan
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Run Security Scan
+        run: |
+          bash scripts/security-scan.sh
+
+      - name: Upload Security Report
+        uses: actions/upload-artifact@v3
+        with:
+          name: security-report
+          path: security-report.md

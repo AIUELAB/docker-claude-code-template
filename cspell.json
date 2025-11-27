@@ -1,0 +1,30 @@
+{
+  // プロジェクト固有の専門用語・固有名詞を許可（cSpell 警告抑制）
+  "version": "0.2",
+  "language": "en,ja",
+  "ignorePaths": [
+    "**/node_modules/**",
+    "**/venv/**",
+    "**/.venv/**",
+    "**/dist/**",
+    "**/build/**",
+    "**/*.lock",
+    "**/*.min.*"
+  ],
+  "words": [
+    "AnalyTube",
+    "oraios",
+    "modelcontextprotocol",
+    "firecrawl",
+    "FIRECRAWL",
+    "dbname",
+    "KUBECONFIG",
+    "xcodebuildmcp",
+    "XCODEBUILDMCP",
+    "simctl",
+    "simctlmcp",
+    "supabase",
+    "SUPABASE"
+  ]
+}
+

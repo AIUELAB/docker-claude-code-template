@@ -1,0 +1,362 @@
+{
+  "project_name": "Claude Code Template MCP",
+  "project_path": ".",
+
+  "language_preference": "ja",
+  "response_language": "日本語",
+
+  "superclaude_framework": {
+    "enabled": true,
+    "version": "1.0.0",
+    "auto_detect_mode": true,
+    "framework_path": ".claude/"
+  },
+
+  "startup_profile": "standard",
+  "auto_profile_switch": {
+    "enabled": true,
+    "error_threshold": 5,
+    "restart_threshold": 3,
+    "rca_threshold": 10
+  },
+
+  "default_flags": [
+    "--parallel",
+    "--delegate=auto",
+    "--validate",
+    "--serena",
+    "--orchestrate"
+  ],
+
+  "disabled_flags": [],
+
+  "default_mode": "orchestration",
+
+  "mode_preferences": {
+    "orchestration": true,
+    "task_management": true,
+    "token_efficiency": false,
+    "introspection": false,
+    "brainstorming": false
+  },
+
+  "enabled_mcp_servers": [
+    "serena",
+    "augments",
+    "sequential-thinking",
+    "in-memoria",
+    "claude-debugs-for-you",
+    "docker-mcp",
+    "news-api",
+    "sonarqube",
+    "google-search",
+    "n8n",
+    "discord",
+    "xcodebuild",
+    "simctl",
+    "swift-sdk",
+    "supabase",
+    "firebase",
+    "sqlite",
+    "github",
+    "context7",
+    "brave-search",
+    "playwright",
+    "firecrawl",
+    "ide",
+    "periphery",
+    "sonar-swift",
+    "swift-metrics",
+    "figma",
+    "browserstack"
+  ],
+
+  "disabled_mcp_servers": ["filesystem"],
+
+  "mcp_server_config": {
+    "serena": {
+      "auto_index": true,
+      "semantic_search": true
+    },
+    "xcodebuild": {
+      "dynamic_tools": true,
+      "incremental_builds": true,
+      "sentry_disabled": true,
+      "enabled_workflows": [
+        "simulator",
+        "device",
+        "project-discovery",
+        "package-management"
+      ]
+    },
+    "simctl": {
+      "auto_launch_simulator": false,
+      "default_device": "iPhone 15 Pro"
+    },
+    "supabase": {
+      "auto_connect": false,
+      "realtime_enabled": true
+    },
+    "firebase": {
+      "emulator_enabled": false,
+      "analytics_enabled": true
+    },
+    "sqlite": {
+      "database_path": "./data/app.db",
+      "wal_enabled": true
+    },
+    "github": {
+      "auto_sync": false,
+      "branch_protection": true
+    },
+    "augments": {
+      "cache_enabled": true,
+      "cache_ttl": 3600,
+      "framework_priority": ["React", "Next.js", "FastAPI", "Tailwind CSS"]
+    },
+    "sequential-thinking": {
+      "max_depth": 10,
+      "enable_revisions": true,
+      "branching_enabled": true
+    },
+    "in-memoria": {
+      "auto_learn": true,
+      "semantic_analysis": true,
+      "pattern_detection": true
+    },
+    "claude-debugs-for-you": {
+      "auto_breakpoints": false,
+      "expression_evaluation": true,
+      "step_through": true
+    },
+    "docker-mcp": {
+      "auto_container_start": false,
+      "compose_support": true,
+      "logs_retention": true
+    },
+    "news-api": {
+      "auto_refresh": true,
+      "categories": [
+        "business",
+        "entertainment",
+        "general",
+        "health",
+        "science",
+        "sports",
+        "technology"
+      ],
+      "default_country": "jp",
+      "cache_ttl": 300
+    },
+    "performance": {
+      "cache_enabled": true,
+      "connection_pooling": true,
+      "batch_processing": true
+    },
+    "periphery": {
+      "auto_scan": true,
+      "exclude_test_files": true
+    },
+    "sonar-swift": {
+      "quality_gate": "pass",
+      "min_coverage": 80
+    },
+    "swift-metrics": {
+      "build_time_threshold": 300,
+      "test_coverage_threshold": 80,
+      "complexity_threshold": 10
+    },
+    "figma": {
+      "auto_sync_designs": false,
+      "export_format": "svg"
+    },
+    "browserstack": {
+      "parallel_tests": 5,
+      "real_device_testing": true
+    }
+  },
+
+  "preferred_tools": {
+    "search": "Grep",
+    "edit": "MultiEdit",
+    "read": "parallel_read",
+    "test": "pytest",
+    "format": "ruff"
+  },
+
+  "tool_shortcuts": {
+    "test": "pytest tests/ -v",
+    "format": "ruff format src/ tests/",
+    "lint": "ruff check src/ tests/ --fix",
+    "typecheck": "mypy src/",
+    "security": "python scripts/security_audit.py",
+    "perf": "python scripts/performance_test.py",
+    "mcp-test": "python src/mcp_examples.py",
+    "cache-stats": "python -c 'from src.cache_manager import get_cache_manager; import asyncio; print(asyncio.run(get_cache_manager().get_stats()))'",
+    "remote-mcp": "./scripts/setup-remote-mcp.sh",
+    "mcp-manage": "./scripts/mcp-remote-manager.sh",
+    "swift-setup": "./scripts/setup-swift-dev.sh",
+    "build-ios": "npx xcodebuildmcp@latest build --scheme iOS --destination simulator",
+    "build-macos": "npx xcodebuildmcp@latest build --scheme macOS",
+    "test-ios": "npx xcodebuildmcp@latest test --scheme iOS",
+    "test-swift": "swift test",
+    "format-swift": "swiftformat .",
+    "lint-swift": "swiftlint",
+    "xcode-doctor": "npx --package xcodebuildmcp@latest xcodebuildmcp-doctor",
+    "fastlane-beta": "./scripts/fastlane-mcp.sh beta ios",
+    "fastlane-release": "./scripts/fastlane-mcp.sh release ios",
+    "simulator-launch": "npx simctlmcp@latest launch",
+    "simulator-screenshot": "npx simctlmcp@latest screenshot",
+    "supabase-status": "npx @supabase/mcp status",
+    "firebase-deploy": "npx firebase-mcp deploy",
+    "periphery-scan": "periphery scan --format json",
+    "sonar-scan": "sonar-scanner",
+    "tuist-generate": "tuist generate",
+    "tuist-clean": "tuist clean",
+    "dependency-check": "dependency-check --scan . --format JSON",
+    "mobsf-start": "docker run -p 8000:8000 opensecurity/mobile-security-framework-mobsf",
+    "xcodes-list": "xcodes list",
+    "xcodes-install": "xcodes install",
+    "swift-package-update": "swift package update",
+    "swift-package-resolve": "swift package resolve",
+    "deploy-testflight": "fastlane ios beta",
+    "deploy-appstore": "fastlane ios release",
+    "coverage-report": "xcrun xccov view --report",
+    "profile-app": "xcrun instruments -t 'Time Profiler'",
+    "unused-code": "periphery scan",
+    "clean-build": "xcodebuild clean",
+    "archive-app": "xcodebuild archive"
+  },
+
+  "max_parallel_tasks": 10,
+  "token_limit": 100000,
+  "auto_token_efficiency": false,
+
+  "code_style": {
+    "indent": 4,
+    "quotes": "double",
+    "line_length": 100,
+    "trailing_comma": true,
+    "blank_lines": 2
+  },
+
+  "naming_conventions": {
+    "files": "snake_case",
+    "classes": "PascalCase",
+    "functions": "snake_case",
+    "constants": "UPPER_SNAKE_CASE",
+    "variables": "snake_case"
+  },
+
+  "file_patterns": {
+    "test_files": "test_*.py",
+    "config_files": "*.json",
+    "script_files": "*.sh",
+    "doc_files": "*.md"
+  },
+
+  "custom_rules": [
+    {
+      "name": "auto_format_on_save",
+      "trigger": "*.py saved",
+      "action": "format",
+      "enabled": true
+    },
+    {
+      "name": "auto_test_on_change",
+      "trigger": "src/*.py modified",
+      "action": "test",
+      "enabled": false
+    },
+    {
+      "name": "security_check_pre_commit",
+      "trigger": "pre-commit",
+      "action": "security",
+      "enabled": true
+    },
+    {
+      "name": "cache_cleanup_daily",
+      "trigger": "daily",
+      "action": "cache-cleanup",
+      "enabled": true
+    },
+    {
+      "name": "swift_format_on_save",
+      "trigger": "*.swift saved",
+      "action": "format-swift",
+      "enabled": true
+    },
+    {
+      "name": "swift_lint_pre_build",
+      "trigger": "pre-build",
+      "action": "lint-swift",
+      "enabled": true
+    },
+    {
+      "name": "xcode_incremental_build",
+      "trigger": "*.swift modified",
+      "action": "incremental-build",
+      "enabled": true
+    }
+  ],
+
+  "validation_rules": [
+    "no_hardcoded_secrets",
+    "no_console_logs_in_production",
+    "enforce_type_hints",
+    "check_docstrings",
+    "validate_imports"
+  ],
+
+  "auto_sync": false,
+  "auto_test": false,
+  "auto_commit": false,
+  "auto_format": true,
+
+  "env_vars": {
+    "PYTHONPATH": "${project_path}/src",
+    "CLAUDE_CACHE_DIR": "${project_path}/.claude_cache",
+    "MCP_CONFIG_DIR": "${project_path}/mcp-config",
+    "PERFORMANCE_MODE": "enabled",
+    "CACHE_ENABLED": "true",
+    "CONNECTION_POOLING": "true"
+  },
+
+  "performance_optimization": {
+    "cache_enabled": true,
+    "cache_ttl": 3600,
+    "batch_size": 10,
+    "memory_limit_mb": 512,
+    "cpu_cores": 4,
+    "connection_pool_size": 10,
+    "async_operations": true
+  },
+
+  "remote_mcp_servers": {
+    "enabled": true,
+    "profile": "hybrid",
+    "auto_connect": false,
+    "retry_on_failure": true,
+    "timeout_seconds": 30
+  },
+
+  "notification_settings": {
+    "test_failure": true,
+    "security_issue": true,
+    "performance_degradation": true,
+    "cache_full": true,
+    "audio_enabled": false,
+    "desktop_notifications": false
+  },
+
+  "backup_settings": {
+    "auto_backup": false,
+    "backup_frequency": "weekly",
+    "max_backups": 5,
+    "backup_location": "./backups/"
+  },
+
+  "created_at": "2025-09-01T00:00:00Z",
+  "updated_at": "2025-09-01T00:00:00Z",
+  "version": "3.0.0"
+}

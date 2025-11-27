@@ -1,0 +1,32 @@
+[
+  {
+    "channel_id": "UC-8StccU36_gzP5eqBzuqbg",
+    "name": "Fireship",
+    "category": "web_dev"
+  },
+  {
+    "channel_id": "UCsBjURrPoezykLs9EqgamOA",
+    "name": "Fireship (Main)",
+    "category": "general_tech"
+  },
+  {
+    "channel_id": "UC8butISFwT-Wl7EV0hUK0BQ",
+    "name": "freeCodeCamp",
+    "category": "tutorial"
+  },
+  {
+    "channel_id": "UCJvzluIEwFdBCC5rLu1SFxQ",
+    "name": "Theo - t3.gg",
+    "category": "web_dev"
+  },
+  {
+    "channel_id": "UCvHpETRVi1tXeRJoYiXHJqw",
+    "name": "ai_masaou",
+    "category": "claude_tips"
+  },
+  {
+    "channel_id": "UCelfWQr9sXVMTvBzviPGlFw",
+    "name": "AILABS-393",
+    "category": "claude_tips"
+  }
+]
