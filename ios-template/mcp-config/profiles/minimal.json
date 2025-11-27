@@ -1,0 +1,13 @@
+{
+  "description": "Minimal MCP configuration for iOS development - XcodeBuildMCP only (~800 tokens)",
+  "note": "Use this profile for maximum performance. Add other MCPs as needed.",
+  "mcpServers": {
+    "xcodebuild": {
+      "command": "npx",
+      "args": ["-y", "@anthropic/xcodebuild-mcp"],
+      "env": {
+        "XCODEBUILDMCP_DYNAMIC_TOOLS": "true"
+      }
+    }
+  }
+}

@@ -1,0 +1,189 @@
+name: iOS CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+env:
+  DEVELOPER_DIR: /Applications/Xcode.app/Contents/Developer
+  SCHEME: MyApp
+  DESTINATION: 'platform=iOS Simulator,name=iPhone 15,OS=latest'
+
+jobs:
+  build-and-test:
+    name: Build and Test
+    runs-on: macos-14
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Cache Swift Package Manager
+        uses: actions/cache@v4
+        with:
+          path: |
+            App/DerivedData/**/SourcePackages
+            ~/Library/Caches/org.swift.swiftpm
+          key: ${{ runner.os }}-spm-${{ hashFiles('App/project.yml') }}
+          restore-keys: |
+            ${{ runner.os }}-spm-
+
+      - name: Generate Xcode Project
+        run: |
+          cd App
+          xcodegen generate
+
+      - name: Resolve Package Dependencies
+        run: |
+          cd App
+          xcodebuild -resolvePackageDependencies \
+            -project MyApp.xcodeproj \
+            -scheme ${{ env.SCHEME }}
+
+      - name: Build
+        run: |
+          cd App
+          xcodebuild build \
+            -project MyApp.xcodeproj \
+            -scheme ${{ env.SCHEME }} \
+            -destination '${{ env.DESTINATION }}' \
+            -configuration Debug \
+            -derivedDataPath DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            | xcpretty --color
+
+      - name: Run Tests
+        run: |
+          cd App
+          xcodebuild test \
+            -project MyApp.xcodeproj \
+            -scheme ${{ env.SCHEME }} \
+            -destination '${{ env.DESTINATION }}' \
+            -configuration Debug \
+            -derivedDataPath DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            -resultBundlePath TestResults.xcresult \
+            -enableCodeCoverage YES \
+            | xcpretty --color
+
+      - name: Upload Test Results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: App/TestResults.xcresult
+
+      - name: Generate Coverage Report
+        if: success()
+        run: |
+          cd App
+          xcrun xccov view --report DerivedData/Logs/Test/*.xcresult --json > coverage.json || true
+          echo "## Test Coverage" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          xcrun xccov view --report DerivedData/Logs/Test/*.xcresult 2>/dev/null || echo "Coverage report not available"
+          echo '```' >> $GITHUB_STEP_SUMMARY
+
+  lint:
+    name: SwiftLint
+    runs-on: macos-14
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install SwiftLint
+        run: brew install swiftlint
+
+      - name: Run SwiftLint
+        run: |
+          cd App
+          swiftlint lint --config .swiftlint.yml --reporter github-actions-logging
+
+  code-quality:
+    name: Code Quality
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check for TODO/FIXME
+        run: |
+          echo "## Code Quality Checks" >> $GITHUB_STEP_SUMMARY
+          echo "### TODO/FIXME Comments" >> $GITHUB_STEP_SUMMARY
+          TODOS=$(grep -rn "TODO\|FIXME" App/Sources --include="*.swift" || true)
+          if [[ -n "$TODOS" ]]; then
+            echo "::warning::Found TODO/FIXME comments"
+            echo '```' >> $GITHUB_STEP_SUMMARY
+            echo "$TODOS" >> $GITHUB_STEP_SUMMARY
+            echo '```' >> $GITHUB_STEP_SUMMARY
+          else
+            echo "✅ No TODO/FIXME comments found" >> $GITHUB_STEP_SUMMARY
+          fi
+
+      - name: Check for force unwraps
+        run: |
+          echo "### Force Unwraps" >> $GITHUB_STEP_SUMMARY
+          # Exclude test files and check for force unwraps
+          FORCE_UNWRAPS=$(grep -rn '!\.' App/Sources --include="*.swift" | grep -v "Tests" | grep -v "// swiftlint:disable" || true)
+          if [[ -n "$FORCE_UNWRAPS" ]]; then
+            echo "::warning::Found potential force unwraps"
+            echo '```' >> $GITHUB_STEP_SUMMARY
+            echo "$FORCE_UNWRAPS" >> $GITHUB_STEP_SUMMARY
+            echo '```' >> $GITHUB_STEP_SUMMARY
+          else
+            echo "✅ No force unwraps found" >> $GITHUB_STEP_SUMMARY
+          fi
+
+      - name: Check file count
+        run: |
+          echo "### Project Statistics" >> $GITHUB_STEP_SUMMARY
+          SWIFT_FILES=$(find App/Sources -name "*.swift" | wc -l | tr -d ' ')
+          TEST_FILES=$(find App/Tests -name "*.swift" 2>/dev/null | wc -l | tr -d ' ')
+          TOTAL_LINES=$(find App/Sources -name "*.swift" -exec cat {} \; | wc -l | tr -d ' ')
+          echo "- Swift files: $SWIFT_FILES" >> $GITHUB_STEP_SUMMARY
+          echo "- Test files: $TEST_FILES" >> $GITHUB_STEP_SUMMARY
+          echo "- Total lines of code: $TOTAL_LINES" >> $GITHUB_STEP_SUMMARY
+
+  # Optional: Release build check
+  release-build:
+    name: Release Build Check
+    runs-on: macos-14
+    if: github.event_name == 'pull_request'
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode Project
+        run: |
+          cd App
+          xcodegen generate
+
+      - name: Build Release
+        run: |
+          cd App
+          xcodebuild build \
+            -project MyApp.xcodeproj \
+            -scheme ${{ env.SCHEME }} \
+            -destination '${{ env.DESTINATION }}' \
+            -configuration Release \
+            CODE_SIGNING_ALLOWED=NO \
+            | xcpretty --color
