@@ -2,6 +2,57 @@
 
 Claude Code + MCP連携に最適化されたLaravel開発テンプレート
 
+---
+
+## 🤖 Claude Codeで開発効率10倍！
+
+このテンプレートは **Claude Code** と組み合わせると最強です。
+
+### Claude Codeとは？
+
+AIアシスタントがターミナルで対話形式で開発をサポートしてくれるCLIツールです。
+「新しいCRUD機能を作って」と言うだけで、Controller, Model, Migration, Testが自動生成されます。
+
+### 📥 Claude Codeの導入（3ステップ）
+
+**Step 1: インストール**
+
+```bash
+# macOS/Linux/WSL
+curl -fsSL https://claude.ai/install.sh | bash
+
+# Windows PowerShell
+irm https://claude.ai/install.ps1 | iex
+
+# Homebrew (macOS)
+brew install --cask claude-code
+```
+
+**Step 2: 確認**
+
+```bash
+claude doctor
+```
+
+**Step 3: このプロジェクトで起動**
+
+```bash
+cd /path/to/this-project
+claude
+```
+
+### 🚀 セットアップ（Claude Code使用）
+
+Claude Codeに話しかけるだけ：
+
+```
+セットアップして
+```
+
+または `/setup` コマンドを実行
+
+---
+
 ## Features
 
 - **Laravel 11 + PHP 8.3** - 最新のLaravelフレームワーク
@@ -12,9 +63,14 @@ Claude Code + MCP連携に最適化されたLaravel開発テンプレート
 - **CI/CD** - GitHub Actions による自動テスト・デプロイ
 - **Clean Architecture** - Repository + Service パターン
 
-## Quick Start
+## 📖 手動セットアップ（Claude Codeを使わない場合）
 
-### 1. Clone & Setup
+### 前提条件
+
+- Docker & Docker Compose
+- Git
+
+### Quick Start
 
 ```bash
 # リポジトリをクローン
@@ -37,7 +93,7 @@ docker compose exec app php artisan key:generate
 docker compose exec app php artisan migrate
 ```
 
-### 2. アクセス
+### アクセス
 
 | Service | URL |
 |---------|-----|
@@ -140,34 +196,14 @@ docker compose exec app bash
 docker compose exec app php artisan optimize:clear
 ```
 
-## Environment Variables
+## ❓ 困ったら
 
-```bash
-# .env
-APP_NAME=LaravelBoost
-APP_ENV=local
-APP_DEBUG=true
-APP_URL=http://localhost:8080
+Claude Codeに聞いてみてください：
+- 「新しいCRUD機能を追加したい」
+- 「APIエンドポイントを作りたい」
+- 「このエラーの意味を教えて」
 
-DB_CONNECTION=mysql
-DB_HOST=db
-DB_PORT=3306
-DB_DATABASE=laravel
-DB_USERNAME=laravel
-DB_PASSWORD=secret
-
-CACHE_DRIVER=redis
-QUEUE_CONNECTION=redis
-SESSION_DRIVER=redis
-```
-
-## Contributing
-
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+**初心者の質問大歓迎です！**
 
 ## License
 
