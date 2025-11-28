@@ -38,8 +38,7 @@ def info() -> None:
     console.print("[bold]My CLI Application[/bold]")
     console.print(f"Version: {__version__}")
     console.print("")
-    console.print("[dim]このテンプレートをカスタマイズして、")
-    console.print("独自のCLIツールを作成してください。[/dim]")
+    console.print("[dim]このテンプレートをカスタマイズして、\n独自のCLIツールを作成してください。[/dim]")
 
 
 if __name__ == "__main__":
