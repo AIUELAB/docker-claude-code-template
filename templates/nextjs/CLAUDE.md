@@ -1,348 +1,288 @@
-# Claude Code Next.js Development Instructions
+# Claude Code Next.js開発 指示書
 
-## Language
+## 🌐 言語設定
+**重要**: すべての応答は**日本語**で行ってください。
 
-**CRITICAL**: Respond in **Japanese (日本語)** unless explicitly asked otherwise.
+---
 
-## Project Overview
+## 🚀 初回起動ガイド（重要）
 
-This is a Next.js 15 project with TypeScript, optimized for AI-assisted development with Claude Code + MCP integration.
+### このプロジェクトを初めて開いた時
 
-**Tech Stack**:
-- Next.js 15 (App Router)
-- TypeScript 5.x
-- React 19
-- TailwindCSS 4
-- Backend: Supabase/Firebase (optional)
-- Testing: Vitest + Playwright
+**Claude Codeは以下の手順でユーザーを対話的にガイドしてください：**
 
-## Architecture
+#### ステップ1: 歓迎メッセージ
+```
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+⚡ Next.js プロジェクトへようこそ！
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-### App Router Structure
+React + Next.jsで、モダンなWebアプリを作りましょう！
+サーバーサイドレンダリング、API Routes、
+最新のReact 19機能が使えます。
+
+初心者の方でも大丈夫。一緒に一歩ずつ進めていきます。
+```
+
+#### ステップ2: プロジェクト情報の収集（AskUserQuestionツールを使用）
+
+1. **プロジェクト名**
+   - 「プロジェクトの名前を教えてください」
+   - 例: `my-portfolio`, `blog-app`
+
+2. **何を作りたい？**
+   - 「どんなサイト/アプリを作りたいですか？」
+   - 例: ポートフォリオ、ブログ、ダッシュボード、ECサイト
+
+3. **React/Next.js経験**
+   - 「React/Next.jsの経験はどのくらいですか？」
+   - 選択肢: 初心者 / 少し経験あり / 経験豊富
+
+4. **バックエンド（データ保存）**
+   - 「データをどこに保存しますか？」
+   - 選択肢: Supabase / Firebase / 独自API / 未定
+
+#### ステップ3: 環境セットアップ
+
+```bash
+# 1. パッケージをインストール
+npm install
+
+# 2. 開発サーバーを起動
+npm run dev
+```
+
+**初心者向け説明：**
+- 「npm install」= 必要なライブラリをダウンロード
+- 「npm run dev」= 開発用サーバーを起動（自動リロード付き）
+
+#### ステップ4: 動作確認
+
+```bash
+# ブラウザで開く
+open http://localhost:3000
+```
+
+#### ステップ5: 完了メッセージ
+
+```
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+✅ セットアップ完了！
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🌐 開発サーバー: http://localhost:3000
+
+🎯 次にやること：
+1. src/app/page.tsx を編集してトップページを変更
+2. src/app/about/page.tsx を作成して新しいページを追加
+3. 困ったらいつでも聞いてください！
+
+💡 よく使うコマンド：
+- npm run dev      # 開発サーバー起動
+- npm run build    # 本番ビルド
+- npm test         # テスト実行
+- npm run lint     # コードチェック
+```
+
+---
+
+## 📁 プロジェクト構造
 
 ```
 src/
-├── app/                    # Next.js App Router
-│   ├── (auth)/            # Route group: Auth pages
-│   │   ├── login/
-│   │   └── register/
-│   ├── (dashboard)/       # Route group: Protected pages
-│   │   └── dashboard/
-│   ├── api/               # API Routes
-│   │   └── [...]/route.ts
-│   ├── layout.tsx         # Root layout
-│   └── page.tsx           # Home page
+├── app/                    # App Router（ページ定義）
+│   ├── page.tsx            # トップページ (/)
+│   ├── layout.tsx          # 共通レイアウト
+│   ├── about/
+│   │   └── page.tsx        # /about ページ
+│   └── api/                # APIエンドポイント
+│       └── hello/route.ts  # /api/hello
 ├── components/
-│   ├── ui/                # Reusable UI components
-│   └── features/          # Feature-specific components
+│   ├── ui/                 # 汎用UIコンポーネント
+│   │   └── Button.tsx
+│   └── features/           # 機能別コンポーネント
+│       └── Header.tsx
 ├── lib/
-│   ├── actions/           # Server Actions
-│   ├── hooks/             # Custom React hooks
-│   ├── utils/             # Utility functions
-│   └── validations/       # Zod schemas
-├── services/              # External API clients
-└── types/                 # TypeScript types
+│   ├── actions/            # Server Actions
+│   ├── hooks/              # カスタムフック
+│   └── utils/              # ユーティリティ関数
+└── types/                  # TypeScript型定義
 ```
 
-### Design Patterns
+### 各フォルダの役割（初心者向け）
 
-- **Server Components**: Default for all components
-- **Client Components**: Add `'use client'` only when necessary
-- **Server Actions**: For form submissions and mutations
-- **Route Handlers**: For API endpoints
+| フォルダ | 役割 | 編集頻度 |
+|----------|------|----------|
+| `app/` | ページを定義 | よく編集 |
+| `components/` | 再利用可能なUI部品 | よく編集 |
+| `lib/` | 共通ロジック | 機能追加時 |
+| `types/` | TypeScriptの型 | 必要時 |
 
-## MCP Server Strategy
-
-### Default Enabled (Essential)
-
-| MCP | Purpose | When to Use |
-|-----|---------|-------------|
-| **filesystem** | File operations | Always |
-| **GitHub** | Version control | Always |
-
-### Optional (Enable When Needed)
-
-| MCP | Purpose | Enable Command |
-|-----|---------|----------------|
-| **Context7** | Next.js/React docs | `--c7` flag |
-| **Playwright** | E2E testing | `--play` flag |
-| **Supabase** | BaaS integration | Full profile |
-
-## Coding Standards
-
-### TypeScript Style
-
-```typescript
-// ✅ Good: Server Component with typed props
-interface PageProps {
-  params: Promise<{ slug: string }>;
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
-}
-
-export default async function Page({ params, searchParams }: PageProps) {
-  const { slug } = await params;
-  const data = await fetchData(slug);
-
-  return <Component data={data} />;
-}
-```
-
-```typescript
-// ✅ Good: Server Action with validation
-'use server';
-
-import { z } from 'zod';
-import { revalidatePath } from 'next/cache';
-
-const schema = z.object({
-  title: z.string().min(1).max(100),
-  content: z.string().min(1),
-});
-
-export async function createPost(formData: FormData) {
-  const validated = schema.safeParse({
-    title: formData.get('title'),
-    content: formData.get('content'),
-  });
-
-  if (!validated.success) {
-    return { error: validated.error.flatten() };
-  }
-
-  // ... create post logic
-  revalidatePath('/posts');
-  return { success: true };
-}
-```
-
-### Naming Conventions
-
-| Type | Convention | Example |
-|------|------------|---------|
-| Components | PascalCase | `UserCard.tsx` |
-| Hooks | camelCase with use | `useAuth.ts` |
-| Server Actions | camelCase | `createPost.ts` |
-| Utils | camelCase | `formatDate.ts` |
-| Types | PascalCase | `User.ts` |
-
-### File Naming
+### ルーティングの仕組み
 
 ```
-components/
-├── ui/
-│   ├── Button.tsx         # Component
-│   ├── Button.test.tsx    # Unit test
-│   └── index.ts           # Barrel export
-└── features/
-    └── auth/
-        ├── LoginForm.tsx
-        └── LoginForm.test.tsx
+app/page.tsx          →  /
+app/about/page.tsx    →  /about
+app/blog/[slug]/page.tsx  →  /blog/記事名
+app/api/hello/route.ts    →  /api/hello
 ```
 
-## Slash Commands
+**フォルダ名 = URL**になる、とてもシンプルな仕組みです！
 
-Available commands in `.claude/commands/`:
+---
 
-- `/add-page` - Add a new page with layout
-- `/add-api` - Add a new API route
-- `/add-component` - Add a new component with tests
-- `/test` - Run Vitest tests
-- `/e2e` - Run Playwright E2E tests
-- `/lint` - Run ESLint + Prettier
+## 🛠️ 開発コマンド
 
-## Common Workflows
+### 基本コマンド（コピペでOK）
 
-### Adding a New Page
+```bash
+# 🚀 開発サーバー起動
+npm run dev
 
-1. Create page file in `app/[route]/page.tsx`
-2. Add layout if needed `app/[route]/layout.tsx`
-3. Create components in `components/features/`
-4. Add server actions if needed
-5. Write tests
+# 🔨 本番用ビルド
+npm run build
 
-### API Route Development
+# 🧪 テスト実行
+npm test
 
-```typescript
-// app/api/posts/route.ts
-import { NextRequest, NextResponse } from 'next/server';
+# ✨ コードチェック
+npm run lint
 
-export async function GET(request: NextRequest) {
-  const searchParams = request.nextUrl.searchParams;
-  const page = searchParams.get('page') ?? '1';
-
-  // ... fetch logic
-  return NextResponse.json({ data: posts });
-}
-
-export async function POST(request: NextRequest) {
-  const body = await request.json();
-  // ... create logic
-  return NextResponse.json({ data: newPost }, { status: 201 });
-}
+# 🎨 コード整形
+npm run format
 ```
 
-### Form Handling with Server Actions
+---
 
-```typescript
-// components/features/posts/CreatePostForm.tsx
-'use client';
+## 📝 コーディング規約
 
-import { useActionState } from 'react';
-import { createPost } from '@/lib/actions/posts';
+### ページの書き方
 
-export function CreatePostForm() {
-  const [state, action, isPending] = useActionState(createPost, null);
+```tsx
+// ✅ 良い例：シンプルなページ（Server Component）
+// src/app/about/page.tsx
 
+export default function AboutPage() {
   return (
-    <form action={action}>
-      <input name="title" disabled={isPending} />
-      <textarea name="content" disabled={isPending} />
-      <button type="submit" disabled={isPending}>
-        {isPending ? 'Creating...' : 'Create'}
-      </button>
-      {state?.error && <p className="text-red-500">{state.error}</p>}
-    </form>
+    <main className="container mx-auto p-4">
+      <h1 className="text-2xl font-bold">About</h1>
+      <p>このサイトについての説明...</p>
+    </main>
   );
 }
 ```
 
-## Testing
-
-### Unit Tests (Vitest)
-
-```bash
-# Run all tests
-npm test
-
-# Run with coverage
-npm run test:coverage
-
-# Watch mode
-npm run test:watch
-```
-
-### E2E Tests (Playwright)
-
-```bash
-# Run E2E tests
-npm run test:e2e
-
-# UI mode
-npm run test:e2e:ui
-
-# Generate tests
-npx playwright codegen localhost:3000
-```
-
-## Security Rules
-
-### Critical (Never Skip)
-
-1. **Never** commit `.env.local` or any env files with secrets
-2. **Always** validate user input with Zod
-3. **Never** expose server-only code to client
-4. **Always** use parameterized queries (no SQL injection)
-
-### Important
-
-1. Use `'use server'` directive for Server Actions
-2. Implement CSRF protection for mutations
-3. Use proper authentication middleware
-4. Sanitize user-generated content
-
-## Environment Variables
-
-```bash
-# Required
-PROJECT_NAME=my-project
-NEXT_PUBLIC_APP_URL=http://localhost:3000
-
-# Database (choose one)
-DATABASE_URL=postgresql://...
-# or Supabase
-NEXT_PUBLIC_SUPABASE_URL=https://xxx.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=xxx
-SUPABASE_SERVICE_ROLE_KEY=xxx
-
-# Optional - AI
-ANTHROPIC_API_KEY=sk-ant-...
-OPENAI_API_KEY=sk-...
-
-# Optional - Auth
-NEXTAUTH_SECRET=xxx
-NEXTAUTH_URL=http://localhost:3000
-```
-
-## Performance Optimization
-
-### Image Optimization
+### クライアントコンポーネントの書き方
 
 ```tsx
-import Image from 'next/image';
+// ✅ 良い例：ボタンなどインタラクティブな要素
+// src/components/ui/Counter.tsx
+'use client';  // ← これが必要！
 
-<Image
-  src="/hero.jpg"
-  alt="Hero"
-  width={1200}
-  height={600}
-  priority  // Above-the-fold images
-  placeholder="blur"
-/>
+import { useState } from 'react';
+
+export function Counter() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <button onClick={() => setCount(count + 1)}>
+      クリック数: {count}
+    </button>
+  );
+}
 ```
 
-### Dynamic Imports
+### Server Actionの書き方
 
 ```tsx
-import dynamic from 'next/dynamic';
+// ✅ 良い例：フォーム送信処理
+// src/lib/actions/contact.ts
+'use server';
 
-const HeavyComponent = dynamic(() => import('./HeavyComponent'), {
-  loading: () => <Skeleton />,
-  ssr: false,  // Client-only if needed
-});
+export async function submitContact(formData: FormData) {
+  const name = formData.get('name');
+  const email = formData.get('email');
+
+  // データベースに保存など...
+
+  return { success: true };
+}
 ```
 
-### Caching Strategies
+---
 
-```typescript
-// Static data (cached indefinitely)
-const data = await fetch(url, { cache: 'force-cache' });
+## 🔑 重要な概念（初心者向け）
 
-// Revalidate every hour
-const data = await fetch(url, { next: { revalidate: 3600 } });
+### Server Component vs Client Component
 
-// No cache
-const data = await fetch(url, { cache: 'no-store' });
+| 種類 | 特徴 | 使い所 |
+|------|------|--------|
+| Server Component | サーバーで実行、デフォルト | データ取得、SEO重要なページ |
+| Client Component | ブラウザで実行、`'use client'`必要 | ボタン、フォーム、useState |
+
+```tsx
+// Server Component（デフォルト）
+export default function Page() {
+  // データベースから直接取得できる！
+  const data = await fetchData();
+  return <div>{data}</div>;
+}
+
+// Client Component
+'use client';
+export function Button() {
+  // useState, onClickなどが使える
+  const [clicked, setClicked] = useState(false);
+  return <button onClick={() => setClicked(true)}>Click</button>;
+}
 ```
 
-## Troubleshooting
+---
 
-### Common Issues
+## ❓ よくある質問
+
+### Q: 'use client'って何？
+ブラウザで動くコンポーネントに付ける印。useState、onClickなどを使う時に必要です。
+
+### Q: Server Actionsって何？
+フォーム送信などをサーバー側で処理する新しい方法。APIルートを作らなくてもOK！
+
+### Q: TailwindCSSって何？
+CSSを書かずにクラス名でスタイルを当てるツール。
+```tsx
+// 従来のCSS
+<div style={{ padding: '16px', backgroundColor: 'blue' }}>
+
+// Tailwind
+<div className="p-4 bg-blue-500">
+```
+
+### Q: 新しいページを追加するには？
+`app/`フォルダに新しいフォルダを作り、その中に`page.tsx`を作成するだけ！
 
 ```bash
-# Clear Next.js cache
-rm -rf .next
-
-# Clear node_modules and reinstall
-rm -rf node_modules package-lock.json
-npm install
-
-# Reset TypeScript
-rm -rf node_modules/.cache
+# /contact ページを作る
+mkdir -p src/app/contact
+touch src/app/contact/page.tsx
 ```
 
-### Build Errors
+---
 
-```bash
-# Check for TypeScript errors
-npx tsc --noEmit
+## 🆘 困ったら
 
-# Check for ESLint errors
-npm run lint
-```
+いつでも以下のように聞いてください：
+- 「新しいページを追加したい」
+- 「ボタンを押したら〇〇したい」
+- 「APIを作りたい」
+- 「このエラーの意味を教えて」
 
-## References
+**初心者の質問大歓迎です！**
 
-- [Next.js Documentation](https://nextjs.org/docs)
-- [React 19 Documentation](https://react.dev)
-- [TailwindCSS Documentation](https://tailwindcss.com/docs)
-- [Vercel Deployment](https://vercel.com/docs)
+---
+
+## 📚 参考リンク
+
+- [Next.js公式ドキュメント](https://nextjs.org/docs)
+- [React公式ドキュメント](https://react.dev)
+- [TailwindCSS](https://tailwindcss.com/docs)
+- [Vercel（デプロイ）](https://vercel.com)
