@@ -91,6 +91,7 @@ open http://localhost:8080
 - /make-feature   # 新機能を一括作成
 - /migrate        # マイグレーション実行
 - /test           # テスト実行
+- /boost          # 🆕 プロジェクト構成を検出してガイドライン生成
 ```
 
 ---
@@ -271,6 +272,31 @@ Laravelのテンプレートエンジン。HTMLの中にPHPを簡単に書けま
     <h2>{{ $post->title }}</h2>
 @endforeach
 ```
+
+---
+
+## 🚀 Laravel Boost（動的ガイドライン生成）
+
+パッケージをインストールしたら `/boost` コマンドを実行してください。
+プロジェクトの構成を自動検出し、最適化されたガイドラインをこのファイルに追加します。
+
+### 検出対象
+- **Laravelバージョン**: 10.x / 11.x / 12.x
+- **認証**: Breeze, Jetstream, Sanctum, Passport
+- **フロントエンド**: Livewire, Inertia.js, Vue.js, React
+- **管理画面**: Filament, Nova
+- **開発ツール**: Pest, Larastan, Debugbar, Horizon, Telescope
+
+### 使い方
+```bash
+# プレビュー（変更なし）
+./scripts/laravel-boost.sh --dry-run
+
+# 実行（バックアップ付き）
+./scripts/laravel-boost.sh --backup
+```
+
+パッケージを追加・削除したら、再度 `/boost` を実行して最新の状態に更新してください。
 
 ---
 
