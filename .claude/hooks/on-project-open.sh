@@ -1,7 +1,9 @@
 #!/bin/bash
 #
-# Claude Code プロジェクト起動時フック V2
-# 全システムの稼働状況を自動チェック + 自動修復機能
+# Claude Code プロジェクト起動時フック V4
+# - venv自動セットアップ（初回のみ）
+# - コンテキスト最適化（プロジェクトサマリー表示）
+# - 全システムの稼働状況を自動チェック + 自動修復機能
 #
 
 set -euo pipefail
@@ -13,6 +15,54 @@ cd "$PROJECT_ROOT"
 
 # Silent check モード（問題がある場合のみ出力）
 SILENT_MODE="${SILENT_CHECK:-false}"
+
+# ========================================
+# Phase 0: venv自動セットアップ（初回のみ）
+# ========================================
+# 【説明】
+# venvディレクトリが存在しない場合（=複製直後のプロジェクト）、
+# 自動的に開発環境をセットアップします。
+# 既にvenvがある場合は何もせずスキップします。
+
+if [ ! -d "$PROJECT_ROOT/venv" ]; then
+    echo ""
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    echo "📦 初回セットアップを開始します（venvが見つかりません）"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    echo ""
+
+    if [ -x "$PROJECT_ROOT/scripts/init-project.sh" ]; then
+        # --dev オプションで開発用ツールも自動インストール
+        "$PROJECT_ROOT/scripts/init-project.sh" --dev
+
+        echo ""
+        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        echo "✅ 初回セットアップ完了！"
+        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        echo ""
+        echo "💡 次回以降、このセットアップは自動的にスキップされます"
+        echo ""
+    else
+        echo "⚠️  scripts/init-project.sh が見つかりません"
+        echo "    手動でセットアップしてください："
+        echo "    python3 -m venv venv && source venv/bin/activate && pip install -r requirements.txt"
+        echo ""
+    fi
+fi
+
+# ========================================
+# Phase 0.5: コンテキスト最適化
+# ========================================
+# 【説明】
+# Claude Codeが即座にプロジェクトを理解できるよう、
+# 最適化されたコンテキスト情報を生成・表示します。
+# - プロジェクトサマリーの表示
+# - セッションディレクトリの初期化
+# - コンテキストキャッシュの更新
+
+if [ -x "$PROJECT_ROOT/scripts/init-context.sh" ]; then
+    "$PROJECT_ROOT/scripts/init-context.sh" --quiet
+fi
 
 # セッション復元チェック（クラッシュ検出）
 if [ -x "./scripts/restore_session_on_crash.sh" ]; then

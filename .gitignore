@@ -152,6 +152,15 @@ temp/
 ._*
 
 # ========================================
+# Xcode / iOS
+# ========================================
+DerivedData/
+*.xcuserstate
+*.xcscmblueprint
+xcuserdata/
+*.xcworkspace/xcuserdata/
+
+# ========================================
 # Crash Resilience System (Project-Specific)
 # ========================================
 .sre/telemetry/metrics/

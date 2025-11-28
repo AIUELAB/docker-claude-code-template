@@ -332,6 +332,31 @@
     "async_operations": true
   },
 
+  "advanced_tool_use": {
+    "enabled": true,
+    "tool_search": {
+      "enabled": true,
+      "variant": "regex",
+      "always_loaded_tools": ["search_database", "get_weather", "fetch_document"],
+      "max_deferred_tools": 10000
+    },
+    "programmatic_calling": {
+      "enabled": true,
+      "container_reuse": true,
+      "container_timeout_seconds": 270
+    },
+    "tool_examples": {
+      "enabled": true,
+      "max_examples_per_tool": 5,
+      "auto_generate": false
+    },
+    "optimization_targets": {
+      "context_reduction": 85,
+      "token_reduction": 37,
+      "accuracy_improvement": 90
+    }
+  },
+
   "remote_mcp_servers": {
     "enabled": true,
     "profile": "hybrid",

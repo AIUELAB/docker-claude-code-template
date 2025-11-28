@@ -1,0 +1,191 @@
+{
+  "$schema": "context_config_schema.json",
+  "_comment": "コンテキスト最適化の指針設定ファイル V2",
+  "_version": "2.0.0",
+
+  "project_context": {
+    "_comment": "プロジェクトの本質的な情報 - Claude Codeが即座に理解するため",
+
+    "type": "template",
+    "domain": "developer-tools",
+    "stack": ["python", "typescript", "mcp", "bash"],
+    "maturity": "production",
+
+    "summary": "Claude Code用のMCP統合テンプレートプロジェクト。新規プロジェクトの雛形として複製し、自動セットアップで即座に開発を開始できる。",
+
+    "key_concepts": [
+      "MCP (Model Context Protocol) - AIとツールを接続するプロトコル",
+      "venv自動セットアップ - uv使用で高速環境構築",
+      "コンテキスト最適化 - Claude Codeの効率的な動作",
+      "セッション管理 - 作業状態の永続化と復元"
+    ],
+
+    "primary_goals": [
+      "新規プロジェクトの雛形として複製可能",
+      "開発環境の完全自動セットアップ",
+      "MCPサーバーの統合管理",
+      "Claude Codeとの最適な連携"
+    ],
+
+    "architecture_notes": [
+      "起動フック: .claude/hooks/on-project-open.sh",
+      "MCP管理: scripts/mcp-unified-manager.py",
+      "セッション: .session/ ディレクトリ",
+      "設定: .claude/context_config.json (このファイル)"
+    ]
+  },
+
+  "context_priority": {
+    "_comment": "Claude Codeが読むべきファイルの優先度制御",
+
+    "always_read": {
+      "_comment": "常に最初に読むべきファイル（最重要）",
+      "files": [
+        "CLAUDE.md",
+        ".claude/context_config.json"
+      ]
+    },
+
+    "read_on_start": {
+      "_comment": "起動時に読むと有用なファイル",
+      "files": [
+        "README.md",
+        "pyproject.toml",
+        ".python-version"
+      ]
+    },
+
+    "read_when_relevant": {
+      "_comment": "特定のタスク時に読むべきファイル",
+      "testing": [
+        "tests/conftest.py",
+        "pytest.ini",
+        "tests/"
+      ],
+      "mcp_development": [
+        "mcp-config/",
+        "src/unified_mcp/",
+        "mcp_unified_config.yaml"
+      ],
+      "deployment": [
+        "Dockerfile",
+        "docker-compose.yml",
+        "deployment/"
+      ],
+      "scripting": [
+        "scripts/",
+        "bin/"
+      ],
+      "frontend": [
+        "frontend/",
+        "package.json"
+      ],
+      "documentation": [
+        "docs/",
+        "mkdocs.yml"
+      ]
+    },
+
+    "avoid_reading": {
+      "_comment": "読む必要がないファイル/ディレクトリ",
+      "directories": [
+        "node_modules",
+        "venv",
+        ".venv",
+        "__pycache__",
+        ".git",
+        "htmlcov",
+        ".pytest_cache",
+        ".mypy_cache",
+        ".ruff_cache"
+      ],
+      "patterns": [
+        "*.pyc",
+        "*.pyo",
+        "*.log",
+        "*.tmp",
+        "*.bak",
+        ".DS_Store"
+      ]
+    },
+
+    "file_hints": {
+      "_comment": "特定ファイルに関するヒント",
+      "CLAUDE.md": "プロジェクトの主要な指示書。必ず最初に参照。",
+      "pyproject.toml": "依存関係とプロジェクト設定。パッケージ追加時に参照。",
+      ".superclaude.json": "SuperClaudeフレームワークの設定。フラグ確認時に参照。",
+      "mcp_unified_config.yaml": "MCPサーバー設定。MCP関連作業時に参照。"
+    }
+  },
+
+  "display": {
+    "_comment": "起動時に表示するサマリーの設定",
+    "show_project_info": true,
+    "show_python_version": true,
+    "show_package_count": true,
+    "show_test_status": true,
+    "show_directory_structure": true,
+    "show_config_files": true,
+    "show_project_summary": true,
+    "compact_mode": true
+  },
+
+  "directories": {
+    "_comment": "重要なディレクトリ（存在確認・表示対象）",
+    "important": [
+      "src",
+      "tests",
+      "scripts",
+      "docs"
+    ],
+    "ignore": [
+      "node_modules",
+      "__pycache__",
+      ".git",
+      "venv",
+      ".venv"
+    ]
+  },
+
+  "config_files": {
+    "_comment": "重要な設定ファイル（存在確認・表示対象）",
+    "important": [
+      "pyproject.toml",
+      "CLAUDE.md",
+      "requirements.txt",
+      ".env"
+    ]
+  },
+
+  "session": {
+    "_comment": "セッション管理の設定",
+    "auto_init_session_dir": true,
+    "session_dir": ".session",
+    "create_initial_log": true
+  },
+
+  "cache": {
+    "_comment": "コンテキストキャッシュの設定",
+    "enabled": true,
+    "cache_file": ".claude/context_cache.json",
+    "include_mcp_status": true,
+    "include_git_info": false,
+    "include_project_context": true
+  },
+
+  "mcp_servers": {
+    "_comment": "監視対象のMCPサーバー",
+    "monitor": [
+      "serena",
+      "codex",
+      "tech_dashboard"
+    ],
+    "pid_dir": ".mcp_pids"
+  },
+
+  "custom_checks": {
+    "_comment": "カスタムチェック項目（将来拡張用）",
+    "enabled": false,
+    "scripts": []
+  }
+}
