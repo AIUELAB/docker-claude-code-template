@@ -5,7 +5,7 @@
 # ヘルプ: make help
 # =============================================================================
 
-.PHONY: help init setup setup-fast validate test lint format run clean
+.PHONY: help init setup setup-fast validate test lint format run clean boost boost-preview
 
 # デフォルトターゲット
 .DEFAULT_GOAL := help
@@ -188,6 +188,18 @@ clean-all: down ## Docker環境を完全削除
 	@echo "$(CYAN)🗑️ Docker環境を完全削除中...$(NC)"
 	$(DOCKER_COMPOSE) down -v --rmi local
 	@echo "$(GREEN)✅ 完全削除完了$(NC)"
+
+# =============================================================================
+# Laravel Boost
+# =============================================================================
+
+boost: ## プロジェクト構成を検出してCLAUDE.mdを更新
+	@echo "$(CYAN)🚀 Laravel Boost 実行中...$(NC)"
+	@bash scripts/laravel-boost.sh --backup
+
+boost-preview: ## Laravel Boostのプレビュー（変更なし）
+	@echo "$(CYAN)🔍 Laravel Boost プレビュー...$(NC)"
+	@bash scripts/laravel-boost.sh --dry-run
 
 # =============================================================================
 # 情報

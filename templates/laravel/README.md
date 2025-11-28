@@ -57,11 +57,34 @@ Claude Codeに話しかけるだけ：
 
 - **Laravel 11 + PHP 8.3** - 最新のLaravelフレームワーク
 - **Claude Code統合** - AI支援開発に最適化されたCLAUDE.md
+- **🆕 Laravel Boost** - プロジェクト構成を自動検出し、動的にガイドライン生成
 - **MCP連携** - filesystem, GitHub, Context7, Supabase対応
 - **Docker環境** - 開発環境を即座に構築
-- **カスタムスラッシュコマンド** - `/artisan`, `/make-feature`, `/test`, `/migrate`, `/deploy`
+- **カスタムスラッシュコマンド** - `/artisan`, `/make-feature`, `/test`, `/migrate`, `/deploy`, `/boost`
 - **CI/CD** - GitHub Actions による自動テスト・デプロイ
 - **Clean Architecture** - Repository + Service パターン
+
+## 🚀 Laravel Boost（自動構成検出）
+
+パッケージをインストールした後、`/boost` コマンドを実行すると：
+
+1. **Laravelバージョン検出**: 10.x / 11.x / 12.x
+2. **パッケージ検出**: Livewire, Inertia, Filament, Pest など
+3. **動的ガイドライン生成**: 検出されたパッケージに最適化されたCLAUDE.mdセクション
+
+```bash
+# プレビュー
+./scripts/laravel-boost.sh --dry-run
+
+# 実行
+./scripts/laravel-boost.sh --backup
+```
+
+対応パッケージ:
+- 認証: Breeze, Jetstream, Sanctum, Passport
+- フロントエンド: Livewire, Inertia.js, Vue.js, React
+- 管理画面: Filament, Nova
+- 開発ツール: Pest, Larastan, Debugbar, Horizon, Telescope
 
 ## 📖 手動セットアップ（Claude Codeを使わない場合）
 
@@ -137,6 +160,7 @@ docker compose exec app php artisan migrate
 | `/test` | PHPUnitテストを実行 |
 | `/migrate` | マイグレーションを実行（安全チェック付き） |
 | `/deploy` | デプロイチェックリストを表示 |
+| `/boost` | 🆕 プロジェクト構成を検出し、動的にCLAUDE.mdを更新 |
 
 ## MCP Profiles
 
