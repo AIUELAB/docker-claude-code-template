@@ -4,11 +4,12 @@
 
 AI支援開発に最適化されたプロジェクトテンプレート集です。
 
-| テンプレート | 用途 | 主要技術 | GitHub |
-|-------------|------|---------|--------|
-| [ios-template](./ios-template/) | iOSアプリ開発 | Swift 6, SwiftUI, MVVM | [AIUELAB/ios-claude-code-template](https://github.com/AIUELAB/ios-claude-code-template) |
-| [laravel-template](./laravel-template/) | Webバックエンド | PHP 8.3, Laravel 11, Docker | [AIUELAB/laravel-claude-code-template](https://github.com/AIUELAB/laravel-claude-code-template) |
-| [nextjs-template](./nextjs-template/) | Webフルスタック | Next.js 15, TypeScript, React 19 | [AIUELAB/nextjs-claude-code-template](https://github.com/AIUELAB/nextjs-claude-code-template) |
+| テンプレート | 用途 | 主要技術 |
+|-------------|------|---------|
+| [swift-ios](./templates/swift-ios/) | iOSアプリ開発 | Swift 6, SwiftUI, Supabase, XcodeGen |
+| [laravel](./templates/laravel/) | Webバックエンド | PHP 8.3, Laravel 11, Supabase, Docker |
+| [nextjs](./templates/nextjs/) | Webフルスタック | Next.js 15, TypeScript, TailwindCSS |
+| [python-cli](./templates/python-cli/) | CLIツール | Python 3.11+, uv, Ruff, pytest |
 
 ### クイックスタート
 
@@ -24,21 +25,29 @@ aiuelab
 # または直接指定
 aiuelab new nextjs my-app
 aiuelab new laravel my-api
-aiuelab new ios MyApp
+aiuelab new swift-ios MyApp
+aiuelab new python-cli my-tool
+
+# エイリアスも使用可能
+aiuelab new ios MyApp      # → swift-ios
+aiuelab new python my-tool # → python-cli
 ```
 
 #### 方法2: 手動コピー
 
 ```bash
 # 1. テンプレートをコピー
-cp -r nextjs-template ~/Projects/my-new-app
+cp -r templates/nextjs ~/Projects/my-new-app
 cd ~/Projects/my-new-app
 
-# 2. 対話式セットアップ
-make init
+# 2. セットアップ
+npm install           # nextjs
+make init             # swift-ios, laravel
+./scripts/setup.sh    # python-cli
 
 # 3. 開発開始
-make run
+npm run dev           # nextjs
+make run              # swift-ios, laravel
 ```
 
 ### テンプレートの特徴

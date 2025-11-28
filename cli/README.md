@@ -33,28 +33,44 @@ aiuelab list
 # プロジェクト作成
 aiuelab new nextjs my-app
 aiuelab new laravel my-api
-aiuelab new ios MyApp --path ~/Projects/MyApp
+aiuelab new swift-ios MyApp --path ~/Projects/MyApp
+aiuelab new python-cli my-tool
+```
+
+### エイリアス
+
+短縮名でも指定可能：
+
+```bash
+aiuelab new ios MyApp      # → swift-ios
+aiuelab new python my-tool # → python-cli
+aiuelab new next my-app    # → nextjs
 ```
 
 ## 利用可能なテンプレート
 
 | テンプレート | 説明 | 技術スタック |
 |-------------|------|-------------|
+| `swift-ios` | iOSアプリ | Swift 6, SwiftUI, Supabase, XcodeGen |
+| `laravel` | Webバックエンド | PHP 8.3, Laravel 11, Supabase, Docker |
 | `nextjs` | Webフルスタック | Next.js 15, TypeScript, React 19, TailwindCSS |
-| `laravel` | Webバックエンド | PHP 8.3, Laravel 11, MySQL, Docker |
-| `ios` | iOSアプリ | Swift 6, SwiftUI, MVVM, XcodeGen |
+| `python-cli` | CLIツール | Python 3.11+, uv, Ruff, pytest |
 
 ## プロジェクト作成後
 
 ```bash
 cd my-app
-make init    # 対話式セットアップ
-make run     # 開発サーバー起動
+
+# テンプレート別の初期化
+make init              # swift-ios, laravel
+npm install            # nextjs
+./scripts/setup.sh     # python-cli
 ```
 
 ## 機能
 
-- ✅ GitHubから最新テンプレートをクローン
+- ✅ ローカルテンプレートから高速コピー
+- ✅ プロジェクト名のプレースホルダー自動置換
 - ✅ 新規gitリポジトリを自動初期化
-- ✅ 対話式セットアップスクリプト連携
-- ✅ CHANGE_MEプレースホルダーで安全な環境変数管理
+- ✅ 不要ファイル（.git, node_modules, venv等）を除外
+- ✅ Claude Codeスラッシュコマンド設定済み
