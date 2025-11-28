@@ -1,270 +1,293 @@
-# Claude Code Laravel Development Instructions
+# Claude Code Laravel開発 指示書
 
-## Language
+## 🌐 言語設定
+**重要**: すべての応答は**日本語**で行ってください。
 
-**CRITICAL**: Respond in **Japanese (日本語)** unless explicitly asked otherwise.
+---
 
-## Project Overview
+## 🚀 初回起動ガイド（重要）
 
-This is a Laravel 11 project with Claude Code + MCP integration, optimized for AI-assisted development.
+### このプロジェクトを初めて開いた時
 
-**Tech Stack**:
-- PHP 8.3+
-- Laravel 11
-- MySQL 8.0 / PostgreSQL 16
-- Redis (Cache & Queue)
-- Docker (Laravel Sail compatible)
-- Vite + TailwindCSS
+**Claude Codeは以下の手順でユーザーを対話的にガイドしてください：**
 
-## Architecture
+#### ステップ1: 歓迎メッセージ
+```
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🚀 Laravel プロジェクトへようこそ！
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-### Clean Architecture Pattern
+PHPの人気フレームワーク「Laravel」で、
+Webアプリケーションを作りましょう！
+
+初心者の方でも大丈夫。一緒に一歩ずつ進めていきます。
+```
+
+#### ステップ2: プロジェクト情報の収集（AskUserQuestionツールを使用）
+
+1. **プロジェクト名**
+   - 「プロジェクトの名前を教えてください」
+   - 例: `my-blog`, `task-manager`
+
+2. **何を作りたい？**
+   - 「どんなアプリを作りたいですか？」
+   - 例: ブログ、タスク管理、ECサイト、API
+
+3. **PHP/Laravel経験**
+   - 「PHP/Laravelの経験はどのくらいですか？」
+   - 選択肢: 初心者 / 少し経験あり / 経験豊富
+
+4. **データベース**
+   - 「使用するデータベースは？」
+   - 選択肢: MySQL / PostgreSQL / SQLite（開発用）
+
+#### ステップ3: 環境セットアップ
+
+```bash
+# 1. Dockerコンテナを起動
+docker compose up -d
+
+# 2. 依存関係をインストール
+docker compose exec app composer install
+
+# 3. 環境設定ファイルをコピー
+cp .env.example .env
+
+# 4. アプリケーションキーを生成
+docker compose exec app php artisan key:generate
+
+# 5. データベースをセットアップ
+docker compose exec app php artisan migrate
+```
+
+**初心者向け説明：**
+- 「Docker」= 開発環境をまるごとパッケージ化したもの
+- 「Composer」= PHPのパッケージ管理ツール
+- 「migrate」= データベースのテーブルを作成するコマンド
+
+#### ステップ4: 動作確認
+
+```bash
+# ブラウザで開く
+open http://localhost:8080
+```
+
+#### ステップ5: 完了メッセージ
+
+```
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+✅ セットアップ完了！
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🌐 アプリURL: http://localhost:8080
+
+🎯 次にやること：
+1. routes/web.php でルートを追加
+2. php artisan make:controller で新しいコントローラを作成
+3. 困ったらいつでも聞いてください！
+
+💡 よく使うコマンド：
+- /artisan        # Artisanコマンド実行
+- /make-feature   # 新機能を一括作成
+- /migrate        # マイグレーション実行
+- /test           # テスト実行
+```
+
+---
+
+## 📁 プロジェクト構造
 
 ```
 app/
 ├── Http/
-│   ├── Controllers/      # Thin controllers (validation + response)
-│   ├── Requests/         # Form Request validation
-│   └── Resources/        # API Resources (JSON transformation)
-├── Domain/               # Business logic (framework-agnostic)
-│   ├── Models/           # Eloquent models
-│   ├── Services/         # Business services
-│   ├── Repositories/     # Data access abstraction
-│   └── Events/           # Domain events
-├── Infrastructure/       # External services
-│   ├── External/         # Third-party API clients
-│   └── Persistence/      # Repository implementations
-└── Support/              # Helpers, traits, constants
+│   ├── Controllers/      # コントローラ（リクエスト処理）
+│   ├── Requests/         # バリデーションルール
+│   └── Resources/        # APIレスポンス整形
+├── Models/               # Eloquentモデル（DB操作）
+├── Services/             # ビジネスロジック
+└── Repositories/         # データアクセス抽象化
+
+routes/
+├── web.php               # Webルート（HTMLを返す）
+└── api.php               # APIルート（JSONを返す）
+
+resources/
+├── views/                # Bladeテンプレート
+└── css/js/               # フロントエンドアセット
+
+database/
+├── migrations/           # テーブル定義
+└── seeders/              # 初期データ
 ```
 
-### Layer Responsibilities
+### 各フォルダの役割（初心者向け）
 
-- **Controllers**: HTTP layer only, delegate to services
-- **Services**: Business logic, orchestration
-- **Repositories**: Data access, query building
-- **Models**: Eloquent relationships, accessors, mutators
+| フォルダ | 役割 | 編集頻度 |
+|----------|------|----------|
+| `Controllers/` | URLにアクセスした時の処理 | よく編集 |
+| `Models/` | データベースとのやり取り | よく編集 |
+| `views/` | HTMLの見た目 | よく編集 |
+| `migrations/` | テーブル構造の定義 | 機能追加時 |
+| `routes/` | URLの定義 | 機能追加時 |
 
-## MCP Server Strategy
+---
 
-### Default Enabled (Essential)
+## 🛠️ 開発コマンド
 
-| MCP | Purpose | When to Use |
-|-----|---------|-------------|
-| **filesystem** | File operations | Always |
-| **GitHub** | Version control | Always |
+### 基本コマンド（コピペでOK）
 
-### Optional (Enable When Needed)
+```bash
+# 🚀 サーバー起動（Docker使用時）
+docker compose up -d
 
-| MCP | Purpose | Enable Command |
-|-----|---------|----------------|
-| **Context7** | Laravel/PHP docs | `--c7` flag |
-| **Supabase** | BaaS integration | Full profile |
-| **postgres** | Direct DB access | When needed |
+# 🔧 Artisanコマンド実行
+docker compose exec app php artisan [コマンド]
 
-## Coding Standards
+# 📦 新しいコントローラを作成
+docker compose exec app php artisan make:controller UserController
 
-### PHP Style (PSR-12 + Laravel conventions)
+# 📦 新しいモデルを作成（マイグレーション付き）
+docker compose exec app php artisan make:model Post -m
+
+# 🗄️ マイグレーション実行
+docker compose exec app php artisan migrate
+
+# 🧪 テスト実行
+docker compose exec app php artisan test
+
+# 🔄 キャッシュクリア
+docker compose exec app php artisan optimize:clear
+```
+
+### よく使うArtisanコマンド
+
+| コマンド | 説明 |
+|----------|------|
+| `make:controller` | コントローラ作成 |
+| `make:model -m` | モデル＋マイグレーション作成 |
+| `make:migration` | マイグレーションのみ作成 |
+| `make:request` | バリデーションルール作成 |
+| `migrate` | マイグレーション実行 |
+| `migrate:rollback` | 最後のマイグレーションを戻す |
+
+---
+
+## 📝 コーディング規約
+
+### コントローラの書き方
 
 ```php
 <?php
+// ✅ 良い例：シンプルなコントローラ
 
-declare(strict_types=1);
+namespace App\Http\Controllers;
 
-namespace App\Domain\Services;
+use App\Models\Post;
+use Illuminate\Http\Request;
 
-use App\Domain\Repositories\UserRepositoryInterface;
-use App\Domain\Models\User;
-
-final class UserService
+class PostController extends Controller
 {
-    public function __construct(
-        private readonly UserRepositoryInterface $userRepository,
-    ) {}
-
-    public function findById(int $id): ?User
+    // 一覧表示
+    public function index()
     {
-        return $this->userRepository->find($id);
+        $posts = Post::latest()->paginate(10);
+        return view('posts.index', compact('posts'));
     }
 
-    public function create(array $data): User
+    // 新規作成
+    public function store(Request $request)
     {
-        return $this->userRepository->create($data);
+        // バリデーション
+        $validated = $request->validate([
+            'title' => 'required|max:255',
+            'content' => 'required',
+        ]);
+
+        // 保存
+        Post::create($validated);
+
+        return redirect()->route('posts.index')
+            ->with('success', '投稿を作成しました');
     }
 }
 ```
 
-### Naming Conventions
-
-| Type | Convention | Example |
-|------|------------|---------|
-| Controller | PascalCase + Controller | `UserController` |
-| Service | PascalCase + Service | `UserService` |
-| Repository | PascalCase + Repository | `UserRepository` |
-| Interface | PascalCase + Interface | `UserRepositoryInterface` |
-| Request | PascalCase + Request | `StoreUserRequest` |
-| Resource | PascalCase + Resource | `UserResource` |
-| Event | Past tense | `UserCreated` |
-| Listener | Present tense | `SendWelcomeEmail` |
-| Job | Verb phrase | `ProcessPayment` |
-
-### Database Conventions
+### モデルの書き方
 
 ```php
-// Migration naming: {timestamp}_create_{table}_table.php
-// Table names: plural, snake_case (users, blog_posts)
-// Column names: snake_case (first_name, created_at)
-// Foreign keys: {singular}_id (user_id, post_id)
-// Pivot tables: alphabetical order (post_tag, not tag_post)
-```
+<?php
+// ✅ 良い例：Eloquentモデル
 
-## Slash Commands
+namespace App\Models;
 
-Available commands in `.claude/commands/`:
+use Illuminate\Database\Eloquent\Model;
 
-- `/artisan` - Run artisan commands with context
-- `/make-feature` - Create complete feature (Controller, Service, Repository, Tests)
-- `/migrate` - Run migrations with safety checks
-- `/test` - Run PHPUnit tests
-- `/deploy` - Deployment checklist
-
-## Common Workflows
-
-### Adding a New Feature
-
-1. Create migration: `php artisan make:migration create_items_table`
-2. Create model: `php artisan make:model Item`
-3. Create repository interface and implementation
-4. Create service
-5. Create controller with request validation
-6. Create API resource
-7. Add routes
-8. Write tests
-
-### API Development
-
-```php
-// routes/api.php
-Route::apiResource('items', ItemController::class);
-
-// app/Http/Controllers/ItemController.php
-public function index(): AnonymousResourceCollection
+class Post extends Model
 {
-    $items = $this->itemService->paginate();
-    return ItemResource::collection($items);
-}
+    // 一括代入を許可するカラム
+    protected $fillable = [
+        'title',
+        'content',
+        'user_id',
+    ];
 
-public function store(StoreItemRequest $request): ItemResource
-{
-    $item = $this->itemService->create($request->validated());
-    return new ItemResource($item);
+    // リレーション（投稿は1人のユーザーに属する）
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
 }
 ```
 
-### Running Tests
+---
+
+## ❓ よくある質問
+
+### Q: Artisanって何？
+Laravelのコマンドラインツール。`php artisan`の後にコマンドを入力して、様々な操作ができます。
 
 ```bash
-# All tests
-php artisan test
-
-# Specific test
-php artisan test --filter=UserServiceTest
-
-# With coverage
-php artisan test --coverage
+# 利用可能なコマンド一覧
+php artisan list
 ```
 
-## Docker Environment
+### Q: マイグレーションって何？
+データベースのテーブル構造をコードで管理する仕組み。バージョン管理のように、変更履歴を追跡できます。
 
-```bash
-# Start all services
-docker compose up -d
+### Q: Eloquentって何？
+LaravelのORM（Object-Relational Mapping）。SQLを書かずにPHPのコードでデータベース操作ができます。
 
-# Run artisan commands
-docker compose exec app php artisan migrate
-
-# Access MySQL
-docker compose exec db mysql -u laravel -p
-
-# View logs
-docker compose logs -f app
+```php
+// SQLを書かなくてもOK
+$users = User::where('active', true)->get();
 ```
 
-## Security Rules
+### Q: Bladeって何？
+Laravelのテンプレートエンジン。HTMLの中にPHPを簡単に書けます。
 
-### Critical (Never Skip)
-
-1. **Never** commit `.env` files
-2. **Always** use `$request->validated()` for input
-3. **Never** use raw SQL without bindings
-4. **Always** use CSRF protection for forms
-
-### Important
-
-1. Use Form Requests for validation
-2. Use Policies for authorization
-3. Use Sanctum/Passport for API auth
-4. Encrypt sensitive data
-
-## Environment Variables
-
-```bash
-# Required
-APP_KEY=             # Generate with: php artisan key:generate
-DB_CONNECTION=mysql
-DB_HOST=db
-DB_DATABASE=laravel
-DB_USERNAME=laravel
-DB_PASSWORD=secret
-
-# Optional - Supabase
-SUPABASE_URL=
-SUPABASE_KEY=
-
-# Optional - Redis
-REDIS_HOST=redis
-CACHE_DRIVER=redis
-QUEUE_CONNECTION=redis
-SESSION_DRIVER=redis
+```blade
+{{-- こんな感じで書ける --}}
+@foreach ($posts as $post)
+    <h2>{{ $post->title }}</h2>
+@endforeach
 ```
 
-## Troubleshooting
+---
 
-### Common Issues
+## 🆘 困ったら
 
-```bash
-# Clear all caches
-php artisan optimize:clear
+いつでも以下のように聞いてください：
+- 「新しいページを追加したい」
+- 「データベースにテーブルを追加したい」
+- 「ログイン機能を作りたい」
+- 「このエラーの意味を教えて」
 
-# Regenerate autoload
-composer dump-autoload
+**初心者の質問大歓迎です！**
 
-# Fix permissions
-chmod -R 775 storage bootstrap/cache
+---
 
-# Reset database
-php artisan migrate:fresh --seed
-```
+## 📚 参考リンク
 
-### Docker Issues
-
-```bash
-# Rebuild containers
-docker compose build --no-cache
-
-# Reset volumes
-docker compose down -v
-docker compose up -d
-```
-
-## Performance Tips
-
-1. **Eager Loading**: Always use `with()` to prevent N+1
-2. **Chunking**: Use `chunk()` for large datasets
-3. **Caching**: Use Redis for frequently accessed data
-4. **Queue**: Offload heavy tasks to queue workers
-
-## References
-
-- [Laravel Documentation](https://laravel.com/docs)
-- [Laravel Best Practices](https://github.com/alexeymezenin/laravel-best-practices)
+- [Laravel公式ドキュメント](https://laravel.com/docs)
+- [Laravel日本語ドキュメント](https://readouble.com/laravel/)
 - [PHP The Right Way](https://phptherightway.com/)

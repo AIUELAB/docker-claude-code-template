@@ -1,256 +1,255 @@
-# Claude Code iOS Development Instructions
+# Claude Code iOS開発 指示書
 
-## Language
+## 🌐 言語設定
+**重要**: すべての応答は**日本語**で行ってください。
 
-**CRITICAL**: Respond in **Japanese (日本語)** unless explicitly asked otherwise.
+---
 
-## Project Overview
+## 🚀 初回起動ガイド（重要）
 
-This is an iOS app project using Swift and SwiftUI with MVVM + Repository pattern architecture.
+### このプロジェクトを初めて開いた時
 
-**Tech Stack**:
-- Swift 5.9+
-- SwiftUI (iOS 17+)
-- MVVM + Repository Pattern
-- Backend: Supabase/Firebase (optional)
-- CI/CD: GitHub Actions
+**Claude Codeは以下の手順でユーザーを対話的にガイドしてください：**
 
-## Architecture
-
-### MVVM + Repository Pattern
-
+#### ステップ1: 歓迎メッセージ
 ```
-View (SwiftUI)
-    ↓ binds to
-ViewModel (@Observable)
-    ↓ calls
-Repository (Protocol)
-    ↓ implements
-LocalRepository / RemoteRepository
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🍎 iOS アプリプロジェクトへようこそ！
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+SwiftUIを使って、あなただけのiOSアプリを作りましょう！
+初心者の方でも大丈夫。一緒に一歩ずつ進めていきます。
+
+まず、いくつか質問させてください。
 ```
 
-**Layer Responsibilities**:
-- **View**: UI only, no business logic
-- **ViewModel**: State management, business logic
-- **Repository**: Data access abstraction
-- **Service**: External API calls, SDK integrations
+#### ステップ2: プロジェクト情報の収集（AskUserQuestionツールを使用）
 
-### Directory Structure
+1. **アプリ名**
+   - 「アプリの名前を教えてください」
+   - 例: `MyTodoApp`, `PhotoGallery`
+
+2. **何を作りたい？**
+   - 「どんなアプリを作りたいですか？」
+   - 例: ToDoリスト、メモアプリ、写真管理
+
+3. **Swift/SwiftUI経験**
+   - 「Swift/SwiftUIの経験はどのくらいですか？」
+   - 選択肢: 初心者 / 少し経験あり / 経験豊富
+
+4. **バックエンド（データ保存）**
+   - 「データをどこに保存しますか？」
+   - 選択肢: ローカルのみ / Supabase / Firebase / 未定
+
+#### ステップ3: 環境セットアップ
+
+```bash
+# 1. Xcodeプロジェクトを生成（XcodeGenを使用）
+cd App && xcodegen generate
+
+# 2. Xcodeでプロジェクトを開く
+open App/MyApp.xcodeproj
+```
+
+**初心者向け説明：**
+- 「XcodeGen」= プロジェクト設定をコードで管理するツール
+- 「.xcodeproj」= Xcodeで開くプロジェクトファイル
+
+#### ステップ4: 完了メッセージ
+
+```
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+✅ セットアップ完了！
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🎯 次にやること：
+1. Xcodeで ▶️ ボタンを押してシミュレータで実行
+2. App/Sources/Features/ に新しい画面を追加
+3. 困ったらいつでも聞いてください！
+
+💡 よく使うコマンド：
+- /add-screen     # 新しい画面を追加
+- /build          # ビルド
+- /run-tests      # テスト実行
+```
+
+---
+
+## 📁 プロジェクト構造
 
 ```
 App/Sources/
-├── App/                    # Entry point (AppMain.swift)
-├── Features/               # Feature modules (MVVM per feature)
-│   ├── Home/
-│   │   ├── HomeView.swift
-│   │   └── HomeViewModel.swift
-│   └── Settings/
+├── App/                    # アプリのエントリーポイント
+│   └── AppMain.swift       # @main（アプリの起動点）
+├── Features/               # 機能ごとのフォルダ
+│   ├── Home/               # ホーム画面
+│   │   ├── HomeView.swift      # 見た目（View）
+│   │   └── HomeViewModel.swift # ロジック（ViewModel）
+│   └── Settings/           # 設定画面
 ├── Core/
-│   ├── Models/            # Data models
-│   ├── Services/          # API, SDK integrations
-│   ├── Repositories/      # Data access layer
-│   └── Extensions/        # Swift extensions
-└── Resources/             # Assets, Localization
+│   ├── Models/             # データの型定義
+│   ├── Services/           # API通信など
+│   └── Repositories/       # データ取得の抽象化
+└── Resources/              # 画像、色などのアセット
 ```
 
-## MCP Server Strategy (Context Optimization)
+### 各フォルダの役割（初心者向け）
 
-### Default Enabled (Essential)
+| フォルダ | 役割 | 例 |
+|----------|------|-----|
+| `Features/` | 画面ごとのコード | Home, Settings |
+| `Models/` | データの形を定義 | User, Item |
+| `Services/` | 外部通信 | API呼び出し |
+| `Repositories/` | データ取得 | ローカル/リモート切り替え |
 
-| MCP | Purpose | When to Use |
-|-----|---------|-------------|
-| **XcodeBuildMCP** | Build, test, simulator control | Always |
-| **GitHub** | Version control, CI/CD | Always |
+---
 
-### Optional (Enable When Needed)
+## 🏗️ MVVM + Repository パターン
 
-| MCP | Purpose | Enable Command |
-|-----|---------|----------------|
-| **Context7** | SwiftUI/UIKit docs | `./scripts/switch-mcp-profile.sh standard` |
-| **Supabase** | Backend integration | `./scripts/switch-mcp-profile.sh full` |
+### 図解
 
-### Disabled by Default
+```
+┌─────────────────┐
+│      View       │  ← 見た目だけ（HomeView.swift）
+│   (SwiftUI)     │
+└────────┬────────┘
+         │ binds to（データをつなぐ）
+┌────────▼────────┐
+│   ViewModel     │  ← ロジック（HomeViewModel.swift）
+│  (@Observable)  │
+└────────┬────────┘
+         │ calls（呼び出す）
+┌────────▼────────┐
+│   Repository    │  ← データ取得（どこから取るか隠す）
+└────────┬────────┘
+         │
+    ┌────┴────┐
+    ▼         ▼
+ ローカル   リモート（API）
+```
 
-- **Serena** - XcodeBuildMCP handles Swift projects better
-- **brave-search** - Use only when searching docs
-- **fetch** - Use only when fetching web content
+### 初心者向け説明
 
-**Total Token Usage**: ~2,600 tokens (40% reduction from full config)
+- **View**: 画面の見た目。ボタンやテキストを配置
+- **ViewModel**: 「何を表示するか」のロジック。Viewから呼び出される
+- **Repository**: データをどこから取るか。ローカルかAPIかを隠す
 
-## Coding Standards
+---
 
-### Swift Style
+## 🛠️ 開発コマンド
+
+### 基本コマンド
+
+```bash
+# 🔨 ビルド
+xcodebuild -scheme MyApp build
+
+# 🧪 テスト実行
+xcodebuild test -scheme MyApp -destination 'platform=iOS Simulator,name=iPhone 15'
+
+# ✨ SwiftLint（コードチェック）
+swiftlint
+```
+
+### Xcodeでの操作
+
+| 操作 | ショートカット |
+|------|---------------|
+| ビルド＆実行 | `⌘ + R` |
+| ビルドのみ | `⌘ + B` |
+| テスト実行 | `⌘ + U` |
+| クリーン | `⌘ + Shift + K` |
+
+---
+
+## 📝 コーディング規約
+
+### SwiftUIの基本
 
 ```swift
-// MARK: - Good Example
-@Observable
-final class HomeViewModel {
-    private let repository: HomeRepositoryProtocol
+// ✅ 良い例：シンプルなView
+struct HomeView: View {
+    @State private var items: [Item] = []
 
-    var items: [Item] = []
-    var isLoading = false
-    var errorMessage: String?
-
-    init(repository: HomeRepositoryProtocol = HomeRepository()) {
-        self.repository = repository
-    }
-
-    func loadItems() async {
-        isLoading = true
-        defer { isLoading = false }
-
-        do {
-            items = try await repository.fetchItems()
-        } catch {
-            errorMessage = error.localizedDescription
+    var body: some View {
+        List(items) { item in
+            Text(item.name)
         }
     }
 }
 ```
 
-### Naming Conventions
+```swift
+// ✅ 良い例：ViewModelを使う場合
+@Observable
+final class HomeViewModel {
+    var items: [Item] = []
+    var isLoading = false
 
-- **Views**: `HomeView`, `SettingsView` (suffix: View)
-- **ViewModels**: `HomeViewModel` (suffix: ViewModel)
-- **Repositories**: `HomeRepository`, `HomeRepositoryProtocol`
-- **Services**: `AuthService`, `APIService`
-
-### SwiftUI Best Practices
-
-1. **Extract subviews** when a view exceeds 100 lines
-2. **Use @Observable** (iOS 17+) instead of ObservableObject
-3. **Prefer value types** (struct) over reference types (class)
-4. **Use async/await** for asynchronous code
-
-## Slash Commands
-
-Available commands in `.claude/commands/`:
-
-- `/add-screen` - Add a new screen (View + ViewModel)
-- `/add-feature` - Add a new feature module
-- `/run-tests` - Run unit tests
-- `/build` - Build the project
-- `/lint` - Run SwiftLint
-
-## Common Workflows
-
-### Adding a New Screen
-
-1. Create View file in `Features/[FeatureName]/`
-2. Create ViewModel file
-3. Add to navigation
-4. Write tests
-
-### API Integration
-
-1. Define model in `Core/Models/`
-2. Create service in `Core/Services/`
-3. Create repository protocol and implementation
-4. Inject into ViewModel
-
-### Running Tests
-
-```bash
-# Via XcodeBuildMCP
-"Run all unit tests for the App target"
-
-# Via command line
-xcodebuild test -scheme App -destination 'platform=iOS Simulator,name=iPhone 15'
+    func loadItems() async {
+        isLoading = true
+        // データを取得...
+        isLoading = false
+    }
+}
 ```
 
-## LLM Usage Guidelines
+### 命名規則
 
-### When to Use Claude Code
+| 種類 | 規則 | 例 |
+|------|------|-----|
+| View | 〜View | `HomeView`, `SettingsView` |
+| ViewModel | 〜ViewModel | `HomeViewModel` |
+| Model | 名詞 | `User`, `Item` |
+| Service | 〜Service | `AuthService` |
 
-1. **Code Generation**: New features, views, models
-2. **Refactoring**: Extract methods, apply patterns
-3. **Debugging**: Analyze errors, suggest fixes
-4. **Documentation**: Generate inline comments, README updates
+---
 
-### Effective Prompts
+## ❓ よくある質問
 
-```
-# Feature Addition
-"Add a new Settings screen with the following options:
-- Dark mode toggle
-- Notification preferences
-- Account management
-Follow MVVM pattern and add corresponding tests."
+### Q: @Stateと@Observableの違いは？
 
-# Refactoring
-"Refactor HomeViewModel to use Repository pattern.
-Current implementation directly calls APIService.
-Extract to HomeRepository protocol."
-
-# Debugging
-"This SwiftUI view is not updating when the data changes.
-Here's the code: [paste code]
-Analyze and suggest fixes."
+**@State**: View内で完結する簡単な状態管理
+```swift
+@State private var count = 0  // このView内だけで使う
 ```
 
-## Safety Rules
-
-### Critical (Never Skip)
-
-1. **Never** commit API keys or secrets
-2. **Always** use environment variables for sensitive data
-3. **Test** before pushing to main branch
-
-### Supabase Configuration Security
-
-⚠️ **重要**: Supabaseキーは**セキュリティのため自動読み込みされません**。
-
-**理由**:
-- このテンプレートは複製して別プロジェクトで使用することが前提
-- 異なるプロジェクト間でDBキーを共有すると**データ汚染**のリスク
-- 誤って他プロジェクトのDBに接続する事故を防止
-
-**設定方法**:
-```bash
-# 1. .env.mcp を開く
-# 2. Supabaseセクションのコメントを解除
-# 3. あなたのプロジェクト固有の値を設定
-
-SUPABASE_URL=https://your-project.supabase.co
-SUPABASE_ANON_KEY=your_anon_key
-SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
+**@Observable**: 複数のViewで共有する状態（ViewModel向け）
+```swift
+@Observable
+class SharedData {
+    var user: User?  // 複数の画面で使う
+}
 ```
 
-**チェックリスト**:
-- [ ] 新しいSupabaseプロジェクトを作成したか？
-- [ ] `.env.mcp`に正しいURLとキーを設定したか？
-- [ ] `.env.mcp`は`.gitignore`に含まれているか？
+### Q: シミュレータが遅い
 
-### Important
+1. Xcodeメニュー → Product → Clean Build Folder
+2. シミュレータをリセット: `xcrun simctl erase all`
 
-1. Follow existing code patterns
-2. Write tests for new features
-3. Use Swift Package Manager for dependencies
+### Q: ビルドエラーが出た
 
-## Troubleshooting
+まず以下を試してください：
+1. `⌘ + Shift + K` でクリーン
+2. Xcodeを再起動
+3. それでもダメなら聞いてください！
 
-### Build Failures
+---
 
-```bash
-# Clean build folder
-xcodebuild clean -scheme App
+## 🆘 困ったら
 
-# Delete derived data
-rm -rf ~/Library/Developer/Xcode/DerivedData
-```
+いつでも以下のように聞いてください：
+- 「新しい画面を追加したい」
+- 「ボタンを押したら〇〇したい」
+- 「データを保存したい」
+- 「このエラーの意味を教えて」
 
-### Simulator Issues
+**初心者の質問大歓迎です！**
 
-```bash
-# Reset simulator
-xcrun simctl erase all
+---
 
-# List available simulators
-xcrun simctl list devices
-```
+## 📚 参考リンク
 
-## References
-
-- [Swift API Design Guidelines](https://swift.org/documentation/api-design-guidelines/)
-- [SwiftUI Documentation](https://developer.apple.com/documentation/swiftui)
+- [SwiftUI公式ドキュメント](https://developer.apple.com/documentation/swiftui)
+- [Swift言語ガイド](https://docs.swift.org/swift-book/)
 - [Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/)
