@@ -1,8 +1,46 @@
 # 🚀 AIUELAB Claude Code テンプレート & Tech Auto-Adopter
 
+## 🤖 Claude Codeとは？
+
+**Claude Code**は、AIアシスタントがターミナルで対話形式で開発をサポートしてくれるCLIツールです。
+
+「テストを書いて」「バグを直して」と自然言語で指示するだけで、コードを理解し、編集し、実行してくれます。
+
+### 📥 Claude Codeの導入（3ステップ）
+
+**Step 1: インストール**
+
+```bash
+# macOS/Linux/WSL
+curl -fsSL https://claude.ai/install.sh | bash
+
+# Windows PowerShell
+irm https://claude.ai/install.ps1 | iex
+
+# Homebrew (macOS)
+brew install --cask claude-code
+```
+
+**Step 2: 確認**
+
+```bash
+claude doctor
+```
+
+**Step 3: プロジェクトで起動**
+
+```bash
+cd /path/to/your-project
+claude
+```
+
+> **Note**: Claude Code利用には[Anthropic Console](https://console.anthropic.com/)アカウント、または Claude Pro/Max サブスクリプションが必要です。
+
+---
+
 ## 📦 Claude Code プロジェクトテンプレート
 
-AI支援開発に最適化されたプロジェクトテンプレート集です。
+AI支援開発に最適化されたプロジェクトテンプレート集です。各テンプレートには**CLAUDE.md**（Claude Code用の指示書）が含まれており、Claude Codeと組み合わせることで開発効率が大幅に向上します。
 
 | テンプレート | 用途 | 主要技術 |
 |-------------|------|---------|
