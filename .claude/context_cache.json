@@ -1,0 +1,18 @@
+{
+  "generated_at": "2025-11-27T23:57:33Z",
+  "config_file": "/Users/admin/Documents/AIUELAB/000-docker-claude-code-template/.claude/context_config.json",
+  "project": {
+    "name": "claude-code-template-mcp",
+    "version": "2.0.0",
+    "python_version": "3.11",
+    "package_count": 111
+  },
+  "project_context": {
+    "type": "template",
+    "domain": "developer-tools",
+    "summary": "Claude Code用のMCP統合テンプレートプロジェクト。新規プロジェクトの雛形として複製し、自動セットアップで即座に開発を開始できる。"
+  },
+  "structure": {"has_src": true,"has_tests": true,"has_scripts": true,"has_docs": true},
+  "config_files": {"pyproject_toml": true,"CLAUDE_md": true,"requirements_txt": true,"_env": true},
+  "mcp_servers": {"serena": true,"codex": true,"tech_dashboard": true}
+}
