@@ -20,14 +20,14 @@ classifiers = [
 
 dependencies = [
     # Core dependencies
-    "requests==2.32.3",
+    "requests==2.33.0",
     "pydantic==2.8.2",
     "click==8.1.7",
     "rich==13.7.1",
-    "python-dotenv==1.0.1",
+    "python-dotenv==1.2.2",
 
     # Async support
-    "aiohttp==3.10.2",
+    "aiohttp==3.13.4",
     "aiofiles==23.2.1",
     "websockets==12.0",
 
