@@ -30,7 +30,7 @@
     "openai": "^4.78.0",
     "@google/generative-ai": "^0.21.0",
     "minimatch": "^10.0.1",
-    "diff": "^7.0.0"
+    "diff": "^9.0.0"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
