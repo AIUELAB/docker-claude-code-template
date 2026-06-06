@@ -211,3 +211,7 @@ mcp_unified_config.local.yaml
 
 # Git filter-repo artifacts
 .git-rewrite/
+
+# >>> claude-worktree gitignore (managed by wt-apply.sh) >>>
+.claude/worktrees/
+# <<< claude-worktree gitignore <<<
