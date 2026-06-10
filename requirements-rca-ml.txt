@@ -8,8 +8,8 @@
 
 # セマンティック検索・エンベディング
 sentence-transformers==2.7.0  # 軽量版: all-MiniLM-L6-v2
-transformers==4.41.0
-torch==2.3.0  # CPU版（GPUが必要な場合は+cu118等を追加）
+transformers==5.0.0rc3
+torch==2.12.0  # CPU版（GPUが必要な場合は+cu118等を追加）
 
 # 機械学習
 scikit-learn==1.5.0
@@ -20,7 +20,7 @@ networkx==3.3
 # neo4j==5.20.0  # オプション: 大規模グラフDB
 
 # 可視化・ダッシュボード
-streamlit==1.35.0
+streamlit==1.54.0
 plotly==5.22.0
 dash==2.17.0  # オプション: より高度なダッシュボード
 
@@ -33,7 +33,7 @@ implicit==0.7.2  # 協調フィルタリング
 surprise==0.1  # レコメンデーション（オプション）
 
 # NLPユーティリティ
-nltk==3.8.1
+nltk==3.9.4
 spacy==3.7.4  # オプション: 高度なNLP
 
 # モデルキャッシング
